@@ -85,6 +85,7 @@ on the trainer the next time you lift. The watch talks to the trainer directly a
 - Free lift, your own workouts, eight short workouts, three programs of four weeks and 63 movements with drawings of our own.
 - Weight modes, a rep counter, a rest timer and a ghost of your last time to race against.
 - Two people take turns on one machine, each with their own weights and history. Add or remove someone in the middle of a workout.
+- Your heart rate from an Apple Watch or a Bluetooth heart rate strap.
 - Beat your one-rep max, power or volume and it takes over the whole screen, with a different animation for each:
 
 <p align="center">
