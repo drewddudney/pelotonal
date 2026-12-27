@@ -220,8 +220,7 @@ function watchForm() {
     values[machine] = [0, 1].map(slot => select(options, home.people.find(p => p[machine + 'Slot'] === slot)?.key));
     fields.append(pair(...values[machine].map((el, index) => label(title + (index ? ' · second' : ' · first'), el))));
   }
-  fields.append(note('For lifts without a trainer slot, keep Home Gym open on the iPhone so it can check the server. Turn off automatic starts in the phone’s Apple Watch settings if needed.'),
-    note('After changing slots, refresh the machines and the phones before the next workout.'));
+  fields.append(note('After changing slots, refresh the machines before the next workout.'));
 }
 
 function prizeForm() {
@@ -246,7 +245,7 @@ function prizeForm() {
 
 function chooseDevice() {
   show('Connect a device');
-  const choices = [['phone', 'iPhone', 'Create a personal access token.'],
+  const choices = [['phone', 'iPhone', 'Make a key for this phone.'],
     ['bike', 'Bike', 'Choose riders and get a pairing code.']];
   if (home.mode === 'tailscale') choices.push(['login', 'Tailscale login', 'Allow a phone to use its network identity.']);
   for (const [kind, title, subtitle] of choices) {
@@ -354,15 +353,15 @@ function copyButton(text) {
 
 function showSecret({code, token}) {
   const output = (text, cls = '') => element('div', 'output', element('code', cls, text), copyButton(text));
-  show(code ? 'Pairing code' : 'Phone access token');
+  show(code ? 'Pairing code' : 'Phone key');
   if (home.url) fields.append(output(home.url));
   else fields.append(note('Set up HTTPS on the server before connecting the device.'));
   if (code) {
     fields.append(note('On the bike, open Connect Home Gym. Enter the gym address and this code within 10 minutes.'),
       output(code, 'code'), note('Select a rider for each profile on the bike, then refresh this page to check access.'));
   } else {
-    fields.append(note('On the iPhone, choose Connect your gym and enter the gym address. Turn on Use an access token and paste this value.'),
-      output(token), note('This is the only time the token is shown. Treat it as a password.'));
+    fields.append(note('On the iPhone, open the app, tap Connect to your server and enter the address and this key.'),
+      output(token), note('This is the only time the key is shown. Treat it as a password.'));
   }
   buttons.append(button('Done', () => modal.close(), 'primary'));
 }

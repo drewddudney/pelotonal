@@ -1,6 +1,8 @@
 # Safety
 
-This software turns a motor on and off that can pull harder than you can hold. Please take this page seriously.
+The trainer app turns a motor on and off that can pull harder than you can hold. The bike app can change the resistance while you pedal. Please take this page seriously.
+
+This page is about the trainer. For the bike, read [Safety in bike-app/README.md](bike-app/README.md#safety).
 
 ## What can go wrong
 

@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS competition (
 
 MAX_PAGE = 100
 MAX_DAY = 86_400_000
-METERS_PER_SECOND = 79.615 * .44704   # same 2500 W ceiling as the bike and RideCore
+METERS_PER_SECOND = 23.13   # 2500 W on a flat road without wind, see RoadSpeed.java in the bike app; the phone app uses the same
 FIELDS = {'id', 'rider', 'completedAtMs', 'durationMs', 'measuredMs', 'workJoules', 'distanceMeters',
           'averageCadence', 'maxWatts', 'averageHeart', 'maxHeart', 'zoneMs', 'zoneMax', 'title', 'mode', 'revision'}
 PREFERENCES = {'goalMinutes', 'fundName', 'fundTarget'}
@@ -209,7 +209,7 @@ class Bikes:
                    for k, p in self.home.assigned('bike').items() if k in allowed]
         with self.home.connect() as db:
             settings = self.settings(db, allowed)
-        return {'version': 1, 'householdId': str(self.home.namespace), 'profiles': members, 'settings': settings}
+        return {'version': 1, 'householdId': str(self.home.namespace), 'timeZone': self.home.home['timeZone'], 'profiles': members, 'settings': settings}
 
     @staticmethod
     def prize(db):

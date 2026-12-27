@@ -76,9 +76,9 @@ An Apple Watch links to the trainer over Bluetooth and needs neither a phone nor
 
 ## 5. Phones and bikes (optional)
 
-Nothing on the trainer needs this. The apps for them aren't part of this repository, but the interface is, and it's
-described in [server/companion/README.md](../server/companion/README.md). It is a second service with its own port, and
-here every device needs a key.
+Nothing on the trainer needs this. It's for the [phone app](../phone-app/README.md) and the [bike app](../bike-app/README.md):
+a second service with its own port, where every device needs a key. If you want to write an app of your own, the interface is
+described in [server/companion/README.md](../server/companion/README.md).
 
     python3 server/setup_server.py --data ~/home-gym-data --upgrade --tailscale
 
