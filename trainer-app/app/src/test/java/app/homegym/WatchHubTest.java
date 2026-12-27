@@ -59,6 +59,8 @@ public class WatchHubTest {
         boolean dead;                                          // a fourth link came through this advertisement
         int quick,room=3;
         final List<String> away=new ArrayList<>();             // phones that were sent away
+        int straps;                                            // links the trainer made itself
+        @Override public int taken(){return straps;}
         @Override public boolean quiet(){return quiet;}
         @Override public void hangUp(String a){assertTrue(up.containsKey(a));away.add(a);w.later(()->drop(a,22),30);}
         String patience="";                                    // what asking for a longer silence gives
@@ -120,7 +122,7 @@ public class WatchHubTest {
         /** The trainer bears three. A fourth dies at once and takes the advertisement with it. */
         void link(String a) {
             assertFalse(up.containsKey(a));up.put(a,w.now);spoke.put(a,false);hub.connected(a,0);
-            if(up.size()>room){dead=true;w.later(()->drop(a,8),780);}
+            if(up.size()+straps>room){dead=true;w.later(()->drop(a,8),780);}
         }
         void drop(String a,int status){if(up.remove(a)==null)return;hub.disconnected(a,status);Runnable e=ended.remove(a);if(e!=null)e.run();}
         /** Bluetooth is switched off: everything ends and nobody says so. */
@@ -774,6 +776,29 @@ public class WatchHubTest {
         air.drop("Q",8);
         w.run(1500);
         assertEquals(2,air.starts);assertTrue(air.onAir());assertEquals(1,w.lines("ADVERT_RENEW full"));
+    }
+    /** The hub never hears of a strap, but it takes one of the three places all the same. */
+    @Test public void aStrapTakesAPlaceToo() {
+        air.quiet=true;air.stopCuts=false;
+        hub.ready();
+        air.straps=2;
+        for(String p:new String[]{"P","Q"})air.link(p);
+        w.run(2000);
+        assertEquals("[P]",air.up.keySet().toString());assertEquals("no room yet",1,air.starts);
+        air.straps=1;
+        w.run(3000);
+        assertEquals(2,air.starts);assertTrue(air.onAir());assertEquals(1,w.lines("ADVERT_RENEW full"));
+    }
+    @Test public void aPhoneMakesRoomForTheWatchBesideAStrap() {
+        air.quiet=true;air.stopCuts=false;air.straps=1;
+        hub.ready();
+        for(String p:new String[]{"P","Q"}){air.link(p);air.listen(p,WatchPackets.STATE_OUT,new byte[]{1,0});}
+        w.run(60000);
+        hub.show(open(1));
+        WatchModel a=new WatchModel(air,"A",0);
+        w.run(90000);
+        assertTrue(air.up.keySet()+"\n"+String.join("\n",w.log),a.ready());
+        assertTrue(a.longest+" ms",a.longest<45000);
     }
     @Test public void aPartnerWithoutAWatchIsNotWaitedForForever() {
         air.quiet=true;air.stopCuts=false;

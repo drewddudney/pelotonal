@@ -275,6 +275,8 @@ public final class MainActivity extends GymScreen {
             @Override public void dim(){dark();}
             @Override public void hold(){lift.hold();}
             @Override public boolean lifting(){Record r=session==null?null:session.snapshot();return r!=null && !r.paused && !r.complete();}
+            @Override public String personId(){return activePersonId();}
+            @Override public String personName(){return activePersonName();}
         },sounds);
         ProgramDesk.open(this,programs);
         restarted(getIntent());
@@ -1020,6 +1022,16 @@ public final class MainActivity extends GymScreen {
         video=null;hud=null;overlay=false;
         visibleSummary=null;
         stage.removeAllViews(); back=onBack;
+    }
+    private String activePersonId() {
+        if(stage.getChildCount()>0 && stage.getChildAt(0) instanceof Welcome)return "";
+        if(household())return primary==null || Guest.is(primary.uid)?"":primary.uid;
+        return names[0]==null || names[0].isEmpty()?"":"local:"+names[0];
+    }
+    private String activePersonName() {
+        if(stage.getChildCount()>0 && stage.getChildAt(0) instanceof Welcome)return "";
+        if(household())return primary==null || Guest.is(primary.uid)?"":primary.name;
+        return names[0]==null?"":names[0];
     }
     void home() { disconnectBoard();session=null;showTab(0); }
     void choosePlan() { showTab(1); }

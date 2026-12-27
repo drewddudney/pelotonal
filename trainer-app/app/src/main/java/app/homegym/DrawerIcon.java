@@ -8,12 +8,16 @@ import android.view.View;
 
 /** Icons of the drawer and the music card, drawn on one 24-unit grid. From the household's own ControlIcon. */
 final class DrawerIcon extends View {
-    enum Kind {PREVIOUS,PLAY,PAUSE,NEXT,VOLUME,MUTED,DISPLAY,MIX,WIFI,BLUETOOTH,TRAINER,SLEEP,NOTE,BACK,HEADPHONES,POWER,UPDATE}
+    enum Kind {PREVIOUS,PLAY,PAUSE,NEXT,VOLUME,MUTED,DISPLAY,MIX,WIFI,BLUETOOTH,TRAINER,SLEEP,NOTE,BACK,HEADPHONES,POWER,UPDATE,HEART}
     private final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static final Path MOON=new Path();
+    private static final Path MOON=new Path(),HEART=new Path();
     static {
         MOON.moveTo(10,2.5f);
         MOON.cubicTo(5,13,15,18,21.3f,15);MOON.cubicTo(16.6f,26.3f,1,21.5f,2.7f,10.7f);MOON.quadTo(3.7f,4.4f,10,2.5f);
+        HEART.moveTo(12,20.5f);
+        HEART.cubicTo(4,14.5f,2,10.2f,2,7.5f);HEART.cubicTo(2,4.4f,4.5f,2.5f,7.2f,2.5f);
+        HEART.cubicTo(9.2f,2.5f,10.9f,3.6f,12,5.3f);HEART.cubicTo(13.1f,3.6f,14.8f,2.5f,16.8f,2.5f);
+        HEART.cubicTo(19.5f,2.5f,22,4.4f,22,7.5f);HEART.cubicTo(22,10.2f,20,14.5f,12,20.5f);HEART.close();
     }
     private final float size;
     private Kind kind;
@@ -81,6 +85,7 @@ final class DrawerIcon extends View {
                 c.drawRoundRect(4,14,7,20,1,1,ink);c.drawRoundRect(17,14,20,20,1,1,ink);break;
             case UPDATE: c.drawLine(12,3,12,14.5f,ink);draw(c,7,10,12,15,17,10);c.drawLine(4.5f,20.5f,19.5f,20.5f,ink);break;
             case POWER: c.drawArc(4,5,20,21,-58,296,false,ink);c.drawLine(12,2.5f,12,11,ink);break;
+            case HEART: c.drawPath(HEART,ink);break;
         }
         if(badge>0) {
             ink.setStyle(Paint.Style.FILL);
