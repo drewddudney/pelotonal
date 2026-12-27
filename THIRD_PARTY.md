@@ -10,7 +10,12 @@
 | Gradle wrapper | `gradle/wrapper/` and `gradlew` in `trainer-app/` and `bike-app/` | Apache License 2.0 |
 
 The bike app is built with [GeckoView](https://mozilla.github.io/geckoview/) (Mozilla Public License 2.0), Firefox's engine. Gradle downloads it, together with the libraries it
-needs from Google (AndroidX, Apache License 2.0, and Google Play services, under Google's own terms). They end up in the app you build and aren't part of this repository.
+needs from Google (AndroidX, Apache License 2.0, and Google Play services, under Google's own terms). They end up in the app and aren't part of this repository.
+
+The ready-made bike app under Releases contains them, unchanged except for Firefox's crash uploader, which is left out: GeckoView 158.0
+([source code](https://hg.mozilla.org/releases/mozilla-release/rev/48a735cc74a7e6d730f9bf59c3de58f750287a23)), with parts under the LGPL such as FFmpeg's decoders; AndroidX, Media3,
+Guava, Kotlin, SnakeYAML and JSpecify (Apache License 2.0); and Google Play services. Firefox's own list of licenses is in the app, in `assets/omni.ja` under
+`chrome/toolkit/content/global/license.html`.
 
 Used for building or testing, not included: Android Gradle plugin and SDK, JUnit 4 (EPL 1.0), Hamcrest (BSD), JSON-java (public domain).
 

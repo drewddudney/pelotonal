@@ -48,13 +48,20 @@ None of this is a safety system. Ride with Auto off first and check that the rea
 maximum and keep a hand near the knob. Pushing the knob down is the bike's own brake and doesn't need the app. Keep children and pets away from
 the wheel and the pedals.
 
-## Build it
+## Get the ready-made app
+
+Download the newest `home-gym-bike-….apk` from [Releases](https://github.com/drewddudney/pelotonal/releases?q=bike), about 100 MB. It's marked **Pre-release** because it has never run on a real
+bike. Compare its SHA-256 with the one in the release text (`shasum -a 256 home-gym-bike-*.apk`), then [put it on the bike](#put-it-on-the-bike).
+
+The app doesn't look for updates by itself. For a newer version, download it and install it the same way. Your rides stay.
+
+## Or build it yourself
 
 JDK 17 and the Android SDK with platform 37.2. The first build fetches GeckoView (Firefox's engine), so the app is about 110 MB.
 
     ./gradlew :app:testDebugUnitTest :app:assembleDebug
 
-For the bike you want a release build, signed with a key of your own. Make one and keep a copy somewhere safe, because
+For the bike you want a release build, signed with a key of your own (the ready-made app has ours). Make one and keep a copy somewhere safe, because
 every update has to be signed with the same key:
 
     keytool -genkeypair -keystore home-gym-bike.jks -alias bike -keyalg RSA -keysize 4096 -validity 10000
@@ -85,14 +92,14 @@ At your own risk. It can cost you Peloton's warranty or support.
 
 1. Turn on developer options and USB debugging in the Android settings of the tablet.
 2. Connect a computer with `adb`, allow it on the tablet, and check with `adb devices` that it is the bike.
-3. `adb install app/build/outputs/apk/release/app-release.apk`
+3. `adb install -r home-gym-bike-0.1.0.apk`, with the name of the file you downloaded. Your own build is `app/build/outputs/apk/release/app-release.apk`.
 4. Open **Home Gym** and make a profile.
 
 Peloton's app stays installed. If you want the bike to start with this one, open Control Center and **Home setup**.
 
 **Going back.** Control Center, **Home app** opens Android's setting: choose the bike's own home app there. To remove this app use
-`adb uninstall app.homegym.bike`. **That deletes the rides stored on the bike.** You also have to uninstall when you change from a
-debug build to a release build, because they have different keys.
+`adb uninstall app.homegym.bike`. **That deletes the rides stored on the bike.** You also have to uninstall when you change between
+the ready-made app, a release build of your own and a debug build, because they have different keys.
 
 ## Your data
 

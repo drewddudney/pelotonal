@@ -64,7 +64,7 @@ on the trainer the next time you lift. The watch talks to the trainer directly a
    All about the server, starting it by itself and backups: [docs/HOUSEHOLD.md](docs/HOUSEHOLD.md).
 2. **The trainer**, only if you are used to `adb` and root. A tool on your computer fetches the newest release and puts it on the trainer. The app starts **read-only**, and
    each step towards real weight has to be proven before the next one opens: [docs/TRAINER.md](docs/TRAINER.md).
-3. **The bike.** It needs `adb`, no root: [bike-app/README.md](bike-app/README.md).
+3. **The bike.** [Download the app](https://github.com/drewddudney/pelotonal/releases?q=bike) or build it, and install it with `adb`. No root: [bike-app/README.md](bike-app/README.md).
 4. **Phones and the bike's connection to the server.** One command opens the settings page, where you make a key for each phone and a code for the bike:
    [step 5 of docs/HOUSEHOLD.md](docs/HOUSEHOLD.md#5-phones-and-bikes-optional). Then build the [phone app](phone-app/README.md).
 5. **Watches.** Build the [watch app](watch-app/README.md) for yours.
