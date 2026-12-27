@@ -34,6 +34,8 @@ interface WatchRadio {
     void silence();
     /** silence() costs nobody their link. */
     default boolean quiet(){return false;}
+    /** Links of the trainer that are none of ours, straps: the hub does not hear of them, but they take a place. */
+    default int taken(){return 0;}
     /** Ends the link of a phone. */
     void hangUp(String address);
     /** Keeps the link when nothing else on this tablet uses it. false = it is gone already. */

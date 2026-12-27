@@ -364,6 +364,7 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
         if(session==null)return;
         main.postDelayed(this,TICK_MS);
         session.tick();
+        straps.tick();
         if(session==null || hud==null)return;
         hud.refresh();
         if(menu!=null && menu.over())closeMenu();

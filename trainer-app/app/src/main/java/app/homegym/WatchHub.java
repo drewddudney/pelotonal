@@ -269,10 +269,11 @@ final class WatchHub implements WatchRadio.Ear {
         if(links.containsKey(address))return;          // holding a link is answered like this too
         link(address).connected=status==0;
         used=true;idle=0;
-        if(links.size()>ROOM)crowded=true;
+        if(places()>ROOM)crowded=true;
         w.journal("HR_BRIDGE_WATCH connected status="+status+" "+address+" links="+links.size()+" adverts="+(advert>0?1:0));
         count();
     }
+    private int places(){return links.size()+radio.taken();}
     private Link link(String address) {
         Link l=links.get(address);
         if(l!=null)return l;
@@ -505,7 +506,7 @@ final class WatchHub implements WatchRadio.Ear {
         for(Link l:links.values())if(now-l.since>=rules.shortMs)rows.remove(l.address);
         for(Iterator<long[]> i=rows.values().iterator();i.hasNext();)if(now-i.next()[1]>rules.window)i.remove();
         for(Iterator<Long> i=ended.values().iterator();i.hasNext();)if(now-i.next()>=TRIES_TO_MS)i.remove();
-        if(openAt>=0 && now-openAt>=OPENING_MS && links.size()>=ROOM && awaited(now)>=0)sendAway("room");
+        if(openAt>=0 && now-openAt>=OPENING_MS && places()>=ROOM && awaited(now)>=0)sendAway("room");
         if(hidden) {
             if(hide(now)){if(now-stoppedAt>=HANG_MS)sendAway("all here");return;}
             hidden=false;
@@ -577,7 +578,7 @@ final class WatchHub implements WatchRadio.Ear {
     /** Why the advertisement needs to be a fresh one, null = leave it. */
     private String stale(long now) {
         // Nobody can be on the way in through a dead one.
-        if(crowded && links.size()<ROOM && (quiet() || calm(now) && !live.on && (sharedAt<0 || now-sharedAt>=30000)))return "full";
+        if(crowded && places()<ROOM && (quiet() || calm(now) && !live.on && (sharedAt<0 || now-sharedAt>=30000)))return "full";
         if(coming(now))return null;
         int row=row();
         if(links.isEmpty() || quiet() && awaited(now)>=0) {

@@ -51,9 +51,16 @@ final class HeartPage extends FrameLayout {
         refresh();
     }
 
+    /** Also when the screen goes to sleep on this page. */
+    @Override protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        straps.look(visibility==VISIBLE?memberId:"");
+    }
+
     @Override protected void onDetachedFromWindow() {
         stopScan();
         straps.unwatch(onUpdate);
+        straps.look("");
         super.onDetachedFromWindow();
     }
 
@@ -170,7 +177,7 @@ final class HeartPage extends FrameLayout {
             }
             y+=ROW*found.size()+20;
         }
-        y=Rows.foot(a,list,"Standard Bluetooth heart rate straps (Polar, Garmin, Wahoo, Coospo) work alongside or instead of an Apple Watch. Each person in the household keeps their own strap.",y,4);
+        y=Rows.foot(a,list,"Standard Bluetooth heart rate straps (Polar, Garmin, Wahoo, Coospo) work instead of an Apple Watch or beside one. Each person keeps their own. It links while this page is open and during your workout, and rests while your watch measures.",y,4);
         Look.space(list,y,60);
     }
 }

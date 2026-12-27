@@ -97,7 +97,7 @@ final class Drawer {
     void resume(){volume.follow(a);wifi.start();music.start();screen.resume();layer.removeCallbacks(awake);awake.run();if(!weightOn())HeadsetDesk.get(a).woke();}
     void pause(){volume.unfollow(a);wifi.stop();layer.removeCallbacks(awake);shut();if(trainer!=null)trainer.close();}
     /** The lifter whose levels apply, "" at the picker. */
-    void person(String id){volume.person(id);HeartStraps.get(a).person(id);}
+    void person(String id){volume.person(id);}
     boolean isOpen(){return panel!=null || trainer!=null;}
     /** One of its whole pages is over everything. */
     boolean covers(){return whole!=null || trainer!=null;}

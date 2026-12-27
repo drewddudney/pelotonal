@@ -42,6 +42,7 @@ final class HeartMonitor {
     private static UUID id(String s){return UUID.fromString("0000"+s+"-0000-1000-8000-00805f9b34fb");}
     static final UUID SERVICE=id("180d"),MEASUREMENT=id("2a37"),CONFIG=id("2902");
     static final int MIN_BPM=30,MAX_BPM=240;
+    static final String CONNECTED="Strap connected";
     private static final long SCAN_MS=12000;
 
     private final Context context;
@@ -116,7 +117,7 @@ final class HeartMonitor {
             try {
                 if(state==BluetoothProfile.STATE_CONNECTED) {
                     g.discoverServices();
-                    main.post(()->{if(g==gatt)listener.strapStatus("Strap connected");});
+                    main.post(()->{if(g==gatt)listener.strapStatus(CONNECTED);});
                 } else if(state==BluetoothProfile.STATE_DISCONNECTED) {
                     main.post(()->{if(g==gatt)listener.strapStatus("Strap not in range");});
                 }

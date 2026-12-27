@@ -1033,7 +1033,7 @@ public final class MainActivity extends GymScreen {
         if(household())return primary==null || Guest.is(primary.uid)?"":primary.name;
         return names[0]==null?"":names[0];
     }
-    void home() { disconnectBoard();session=null;showTab(0);if(drawer!=null && !household())drawer.person(activePersonId()); }
+    void home() { disconnectBoard();session=null;showTab(0); }
     void choosePlan() { showTab(1); }
     void custom() { showTab(2); }
     private void showTab(int index) {

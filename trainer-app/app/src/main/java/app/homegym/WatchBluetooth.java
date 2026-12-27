@@ -110,6 +110,7 @@ final class WatchBluetooth implements WatchRadio {
     @Override public void advertise(boolean quick){if(advert!=null)advert.start(quick);}
     @Override public void silence(){if(advert!=null)advert.stop();}
     @Override public boolean quiet(){return advert!=null && advert.quiet();}
+    @Override public int taken(){return HeartStraps.links();}
     @Override public void hangUp(String address) {
         BluetoothDevice d=devices.get(address);
         if(server==null || d==null)return;
@@ -218,6 +219,7 @@ final class WatchBluetooth implements WatchRadio {
             });
         }
         @Override public synchronized void onConnectionStateChange(BluetoothDevice d,int status,int state) {
+            if(HeartStraps.owns(d.getAddress()))return;    // Android tells a server of every link, also of those we made ourselves
             if(state==BluetoothProfile.STATE_CONNECTED && status==0)links.putIfAbsent(d.getAddress(),new Object());
             else links.remove(d.getAddress());
             Object token=links.get(d.getAddress());
