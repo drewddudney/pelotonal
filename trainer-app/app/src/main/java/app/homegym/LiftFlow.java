@@ -640,6 +640,7 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
         if(session==null || lifter<0 || lifter>=beats.length || bpm<30 || bpm>240)return;
         beats[lifter]=bpm;beatAt[lifter]=now();
         session.heart(lifter,bpm);
+        if(hud!=null)hud.refresh();
     }
     @Override public void energy(int lifter,double kcal){if(session!=null)session.energy(lifter,kcal);}
     @Override public void say(String text){trouble(text);}
