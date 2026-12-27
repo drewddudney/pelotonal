@@ -10,16 +10,16 @@ You need Python 3.11 or newer, JDK 17, and the Android SDK with platform 35, bui
 Take `arm64-v8a` on a Mac with an Apple chip or another ARM computer, otherwise `x86_64`:
 
     sdkmanager "system-images;android-23;default;arm64-v8a"
-    avdmanager create avd --name home-gym --package "system-images;android-23;default;arm64-v8a"
+    avdmanager create avd --name pelotonal --package "system-images;android-23;default;arm64-v8a"
 
-Set these four lines in `~/.android/avd/home-gym.avd/config.ini`, then start it:
+Set these four lines in `~/.android/avd/pelotonal.avd/config.ini`, then start it:
 
     hw.lcd.width=1080
     hw.lcd.height=1920
     hw.lcd.density=213
     hw.ramSize=3072
 
-    emulator -avd home-gym
+    emulator -avd pelotonal
 
 ## 2. Build both apps
 
@@ -31,7 +31,7 @@ Both have to be built on the same computer: the app only accepts a simulator tha
 
 ## 3. Let the script play it through
 
-    python3 trainer-app/tools/try_it.py --pictures /tmp/home-gym-pictures
+    python3 trainer-app/tools/try_it.py --pictures /tmp/pelotonal-pictures
 
 It makes a new household with two made-up people, starts a server for it, installs both apps and then uses the app like a person would: a program is
 started, a free lift, a workout put together from two movements, that workout done rep by rep, the same with a partner, and at last the app dies and
@@ -43,9 +43,9 @@ so that you can look around.
 
 ## Or by hand
 
-    python3 server/setup_server.py --data ~/home-gym-try --time-zone Europe/London --person Alex --person Sam \
+    python3 server/setup_server.py --data ~/pelotonal-try --time-zone Europe/London --person Alex --person Sam \
         --trainer-serial test-tablet --trainer-only
-    python3 server/run_server.py --data ~/home-gym-try
+    python3 server/run_server.py --data ~/pelotonal-try
 
 and in another terminal:
 
@@ -61,4 +61,4 @@ repetitions and turns it off again:
 
     python3 trainer-app/tools/try_it.py --pull 10
 
-**Practice mode** (hold **HOME GYM** on the first page) needs neither a server nor a simulator.
+**Practice mode** (hold **PELOTONAL** on the first page) needs neither a server nor a simulator.

@@ -580,7 +580,7 @@ public final class MainActivity extends GymScreen {
         refreshing=true;
         resumeOnly=false;
         Welcome.today(this,stage);
-        Look.middle(stage,"Home Gym",0,800,1080,70,46,Look.title(this),WHITE);
+        Look.middle(stage,"Pelotonal",0,800,1080,70,46,Look.title(this),WHITE);
         Look.middle(stage,"Getting everybody’s workouts…",0,880,1080,44,26,Look.medium(this),Look.SECOND);
         Look.button(this,stage,"Practice Mode",340,1040,400,76,Look.FILL,this::local);
         HouseholdLoader.load(this,new HouseholdLoader.Listener() {

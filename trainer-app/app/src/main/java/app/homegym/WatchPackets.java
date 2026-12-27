@@ -3,13 +3,13 @@ package app.homegym;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
-/** The bytes of the watch link, as the Home Gym watch and iPhone apps know them, and what the watches were told last.
+/** The bytes of the watch link, as the Pelotonal watch and iPhone apps know them, and what the watches were told last.
  *  Keep the legacy layout until an introduced watch opts in. Pure Java, used by one thread. */
 final class WatchPackets {
     /** Characteristics by their last digit. IN = the watch writes, OUT = it reads or is told. */
     static final int SERVICE=1,HEART_IN=2,STATE_OUT=3,LIVE_OUT=4,COMMAND_IN=5,TEXT_OUT=6,CUE_OUT=7,HELLO_IN=8;
     static final int SET_WEIGHT=1,WEIGHT=2,PAUSE=3,RESUME=4,BACK=5,NEXT=6,MUSIC_PLAY=7,MUSIC_PAUSE=8,MUSIC_BACK=9,MUSIC_NEXT=10,ENERGY=11,
-            END=12;                                // from Home Gym 0.4.0 (76) on; older watches end only their own workout
+            END=12;                                // from Pelotonal 0.4.0 (76) on; older watches end only their own workout
     /** Answers to a command; the watch has a sentence for each. */
     static final int OK=0,NO_WORKOUT=0x80,NOT_NOW=0x81,FAILED=0x82,UNKNOWN=0x83,PARTNERS_SET=0x84;
     private static final int REST=1,FROZEN=2,MOVED_MS=500,WORDS=60;

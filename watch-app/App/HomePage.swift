@@ -101,6 +101,6 @@ private struct SettingsPage: View {
     }
     private static var version: String {
         let info = Bundle.main.infoDictionary
-        return "Home Gym \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))"
+        return "Pelotonal \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))"
     }
 }

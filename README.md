@@ -1,4 +1,4 @@
-# Pelotonal: Home Gym
+# Pelotonal
 
 **Open-source software for the smart gym you already own.** One app for your Tonal, one for your Peloton Bike+, one for your iPhone and
 one for your Apple Watch, and a small server in your home that holds it all together. No subscription, no cloud, no account.
@@ -58,8 +58,8 @@ on the trainer the next time you lift. The watch talks to the trainer directly a
 1. **Get the code and make your household.** Python 3.11 or newer, nothing else to install:
 
        git clone https://github.com/drewddudney/pelotonal.git && cd pelotonal
-       python3 server/setup_server.py --data ~/home-gym-data --time-zone Europe/London --person Alex --person Sam
-       python3 server/run_server.py --data ~/home-gym-data
+       python3 server/setup_server.py --data ~/pelotonal-data --time-zone Europe/London --person Alex --person Sam
+       python3 server/run_server.py --data ~/pelotonal-data
 
    All about the server, starting it by itself and backups: [docs/HOUSEHOLD.md](docs/HOUSEHOLD.md).
 2. **The trainer**, only if you are used to `adb` and root. A tool on your computer fetches the newest release and puts it on the trainer. The app starts **read-only**, and

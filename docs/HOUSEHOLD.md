@@ -9,7 +9,7 @@ Run all commands from the top folder of this repository.
 
 ## 1. Make a household
 
-    python3 server/setup_server.py --data ~/home-gym-data --time-zone Europe/London \
+    python3 server/setup_server.py --data ~/pelotonal-data --time-zone Europe/London \
         --person Alex --person Sam --trainer-serial YOUR_SERIAL --trainer-only
 
 - `--data`: a new folder outside this repository. Everything private goes there.
@@ -18,7 +18,7 @@ Run all commands from the top folder of this repository.
 - `--person`: once for each person, up to 32. More can be added later, here or on the trainer.
 - `--trainer-serial`: what `adb shell getprop ro.serialno` prints. Workouts are only accepted from this trainer. For the
   emulator it is `test-tablet`. Don't have it yet? Leave it out and add it later, with the server stopped:
-  `python3 server/manage_gym.py --data ~/home-gym-data trainer YOUR_SERIAL`
+  `python3 server/manage_gym.py --data ~/pelotonal-data trainer YOUR_SERIAL`
 - `--trainer-only`: no access for phones. That can come later, see step 5.
 
 Everybody begins with the same 63 movements, eight short workouts and three programs, and with no weights: see
@@ -26,18 +26,18 @@ Everybody begins with the same 63 movements, eight short workouts and three prog
 
 ## 2. Start it
 
-    python3 server/run_server.py --data ~/home-gym-data
+    python3 server/run_server.py --data ~/pelotonal-data
 
-It says `Home Gym ... for the trainer on 127.0.0.1:8744`. Stop it with Ctrl-C.
+It says `Pelotonal ... for the trainer on 127.0.0.1:8744`. Stop it with Ctrl-C.
 
-On a Linux computer that is always on, let systemd start it. Save this as `~/.config/systemd/user/home-gym.service` with your
+On a Linux computer that is always on, let systemd start it. Save this as `~/.config/systemd/user/pelotonal.service` with your
 own folders (`%h` is your home folder):
 
     [Unit]
-    Description=Home Gym
+    Description=Pelotonal
 
     [Service]
-    ExecStart=/usr/bin/python3 -B %h/home-gym/server/run_server.py --data %h/home-gym-data
+    ExecStart=/usr/bin/python3 -B %h/pelotonal/server/run_server.py --data %h/pelotonal-data
     Restart=on-failure
 
     [Install]
@@ -45,7 +45,7 @@ own folders (`%h` is your home folder):
 
 Then switch it on. The second line lets it run while nobody is signed in:
 
-    systemctl --user enable --now home-gym
+    systemctl --user enable --now pelotonal
     sudo loginctl enable-linger $USER
 
 Run only one server for a data folder.
@@ -72,7 +72,7 @@ An Apple Watch links to the trainer over Bluetooth and needs neither a phone nor
 [watch-app](../watch-app/README.md). Each machine has two places for watches, and you choose who gets them. The first name is
 `Watch 1` in the watch app and the second is `Watch 2`; a dash leaves a place empty:
 
-    python3 server/manage_gym.py --data ~/home-gym-data slots --trainer Alex Sam
+    python3 server/manage_gym.py --data ~/pelotonal-data slots --trainer Alex Sam
 
 ## 5. Phones and bikes (optional)
 
@@ -80,7 +80,7 @@ Nothing on the trainer needs this. It's for the [phone app](../phone-app/README.
 a second service with its own port, where every device needs a key. If you want to write an app of your own, the interface is
 described in [server/companion/README.md](../server/companion/README.md).
 
-    python3 server/setup_server.py --data ~/home-gym-data --upgrade --tailscale
+    python3 server/setup_server.py --data ~/pelotonal-data --upgrade --tailscale
 
 Do this while the server is stopped. Choose one way to reach it, always with HTTPS:
 
@@ -95,7 +95,7 @@ You can change it later with `manage_gym.py ... network` and one of the first th
 
 **Give a device access.** The easiest way is the settings page. It prints a link that works once, on this computer only:
 
-    python3 server/manage_gym.py --data ~/home-gym-data dashboard
+    python3 server/manage_gym.py --data ~/pelotonal-data dashboard
 
 On a computer without a screen, add `--port 8790` and open the link on your own computer through
 `ssh -L 127.0.0.1:8790:127.0.0.1:8790 you@your-server`.
@@ -108,16 +108,16 @@ You also choose there who gets the two places for watches on each machine.
 
 ## The same without a browser
 
-    python3 server/manage_gym.py --data ~/home-gym-data status
-    python3 server/manage_gym.py --data ~/home-gym-data add Casey --color '#22634D'
-    python3 server/manage_gym.py --data ~/home-gym-data edit Casey 'Casey Lee'
-    python3 server/manage_gym.py --data ~/home-gym-data phone Alex --name 'Alex phone' --read Sam
-    python3 server/manage_gym.py --data ~/home-gym-data login Sam TAILSCALE_LOGIN --read Alex
-    python3 server/manage_gym.py --data ~/home-gym-data permissions DEVICE_ID --write Alex --read Sam
-    python3 server/manage_gym.py --data ~/home-gym-data revoke DEVICE_ID
-    python3 server/manage_gym.py --data ~/home-gym-data slots --trainer Alex Sam --bike Sam -
-    python3 server/manage_gym.py --data ~/home-gym-data bike Studio --person Alex --person Sam
-    python3 server/manage_gym.py --data ~/home-gym-data competition --monthly-dollars 25 --start 2027-01
+    python3 server/manage_gym.py --data ~/pelotonal-data status
+    python3 server/manage_gym.py --data ~/pelotonal-data add Casey --color '#22634D'
+    python3 server/manage_gym.py --data ~/pelotonal-data edit Casey 'Casey Lee'
+    python3 server/manage_gym.py --data ~/pelotonal-data phone Alex --name 'Alex phone' --read Sam
+    python3 server/manage_gym.py --data ~/pelotonal-data login Sam TAILSCALE_LOGIN --read Alex
+    python3 server/manage_gym.py --data ~/pelotonal-data permissions DEVICE_ID --write Alex --read Sam
+    python3 server/manage_gym.py --data ~/pelotonal-data revoke DEVICE_ID
+    python3 server/manage_gym.py --data ~/pelotonal-data slots --trainer Alex Sam --bike Sam -
+    python3 server/manage_gym.py --data ~/pelotonal-data bike Studio --person Alex --person Sam
+    python3 server/manage_gym.py --data ~/pelotonal-data competition --monthly-dollars 25 --start 2027-01
 
 `login` works only with `--tailscale`. `permissions` replaces the whole list, and `--write` includes reading. With `slots`
 the first name gets the first place, and a dash leaves a place empty. A key is shown once, when it's made: don't keep it in a log.
@@ -136,20 +136,20 @@ the first name gets the first place, and a dash leaves a place empty. A key is s
 **The server.** Nobody should be lifting. Stop it, copy the data folder as above, then get the new version and start it again:
 
     git pull
-    python3 server/run_server.py --data ~/home-gym-data
+    python3 server/run_server.py --data ~/pelotonal-data
 
-With systemd: `systemctl --user stop home-gym`, copy, `git pull`, `systemctl --user start home-gym`.
+With systemd: `systemctl --user stop pelotonal`, copy, `git pull`, `systemctl --user start pelotonal`.
 
 **The app on the trainer.** You can let the server look for new versions. That is off until you turn it on, and it needs no restart:
 
-    python3 server/manage_gym.py --data ~/home-gym-data updates on
-    python3 server/manage_gym.py --data ~/home-gym-data updates check
-    python3 server/manage_gym.py --data ~/home-gym-data updates off
+    python3 server/manage_gym.py --data ~/pelotonal-data updates on
+    python3 server/manage_gym.py --data ~/pelotonal-data updates check
+    python3 server/manage_gym.py --data ~/pelotonal-data updates off
 
 - `on`: while it runs, the server asks GitHub once a day for the newest release of this project, and also when somebody taps **Look now** on the
   trainer. After a failure it tries again an hour later. `check` looks right away and says what it found.
 - Only the computer with the server contacts GitHub (`api.github.com`, `github.com` and `*.githubusercontent.com`, always HTTPS). It is an ordinary
-  download: GitHub sees your internet address, as with every page you open, and the name `home-gym`. No name, serial number, workout or key goes
+  download: GitHub sees your internet address, as with every page you open, and the name `pelotonal`. No name, serial number, workout or key goes
   along. The trainer itself never contacts the internet; it gets the file from your server.
 - The file waits in the folder `updates` of your data folder. `off` stops the questions.
 - Where the releases are is in `release.json` in the top folder. A copy of this project with its own releases changes that one line, and both the server and

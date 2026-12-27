@@ -10,8 +10,8 @@ Needs Python 3.11 and adb, nothing else.
                                               after your check of this stage: keeps the proof and opens the next stage
   commission.py apply                         gives the app the ports and other apps of trainer.json, or ends what a pulled cable cut off
   commission.py update [--apk APP.apk]        a newer version for an app at full. The old one comes back when the new one does not answer
-  commission.py back [--unseen]               weight proven off, Home Gym off, the maker's app on
-  commission.py forth                         weight proven off, the maker's app off, Home Gym on
+  commission.py back [--unseen]               weight proven off, Pelotonal off, the maker's app on
+  commission.py forth                         weight proven off, the maker's app off, Pelotonal on
 
 What the app may do is in one file on the trainer, the permit, which only root can write. Everything that talks to the trainer needs
 --owner-approved and a USB cable (or --device with the name "adb devices" shows).
@@ -110,7 +110,7 @@ def validate(raw):
         need(type(c[key]) is type(usual), key + ' must be ' + type(usual).__name__)
     for key in ('unit', 'motor', 'signer', 'installed'):
         need(not c[key] or re.fullmatch('[a-f0-9]{64}', c[key]), key + ' must be a SHA-256: 64 lowercase hexadecimal characters')
-    need(not c['repository'] or re.fullmatch(release.REPOSITORY, c['repository'], re.A), 'repository must be a name like somebody/home-gym-trainer')
+    need(not c['repository'] or re.fullmatch(release.REPOSITORY, c['repository'], re.A), 'repository must be a name like somebody/pelotonal')
     for key in ('serverPort', 'musicPort'):
         need(1 <= c[key] <= 65535, key + ' must be between 1 and 65535')
     need(c['serverPort'] != c['musicPort'], 'serverPort and musicPort must differ')
@@ -482,7 +482,7 @@ def check(usb, path, c):
     said = words(usb.ask(uuid.uuid4().hex))
     need(said, 'the app does not answer')
     stage = said.get('permit', 'an older app')
-    lines = ['Home Gym, version code %s, stage %s.' % (said.get('code'), stage),
+    lines = ['Pelotonal, version code %s, stage %s.' % (said.get('code'), stage),
              dict(OFF='The weight is off' + (' and the handles are docked.' if said.get('docked') == '1' else ', but the handles are not docked.'), ON='THE WEIGHT IS ON.')
              .get(said.get('verdict'), 'The app cannot say whether the weight is off.'),
              'The app and its guard hold the motor.' if said.get('app') == 'ok' and said.get('guard') == 'armed' else '']
@@ -501,12 +501,12 @@ def back(usb, unseen):
     if PACKAGE in usb.on():
         usb.released(unseen)
     else:
-        need(unseen, 'Home Gym is switched off already. If the weight is off and the handles are docked, use --unseen')
+        need(unseen, 'Pelotonal is switched off already. If the weight is off and the handles are docked, use --unseen')
     usb.root('am force-stop %s; pm disable-user --user 0 %s; pm enable %s' % (PACKAGE, PACKAGE, MAKER))
     on = usb.on()
     need(MAKER in on and PACKAGE not in on, "the maker's app could not be switched on")
     usb.open(MAKER)
-    return "The maker's app has the trainer. Home Gym keeps its stage: forth"
+    return "The maker's app has the trainer. Pelotonal keeps its stage: forth"
 
 
 def forth(usb, path, c):
@@ -521,7 +521,7 @@ def forth(usb, path, c):
     usb.root('pm disable-user --user 0 %s; am force-stop %s' % (MAKER, MAKER))
     need(MAKER not in usb.on(), "the maker's app is still switched on")
     usb.open(PACKAGE)
-    return 'Home Gym has the trainer, stage %s.' % said['permit']
+    return 'Pelotonal has the trainer, stage %s.' % said['permit']
 
 
 def run(args, usb=None):

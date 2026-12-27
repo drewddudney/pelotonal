@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the private folder of one household.
 
-    python3 setup_server.py --data ~/home-gym-data --time-zone Europe/London --person Alex --person Sam \\
+    python3 setup_server.py --data ~/pelotonal-data --time-zone Europe/London --person Alex --person Sam \\
         --trainer-serial YOUR_SERIAL
 
 Everybody begins with the starter movements and workouts. Phones and bikes are optional: --trainer-only leaves them out,
@@ -25,7 +25,7 @@ REPO = Path(__file__).resolve().parents[1]
 def outside(data):
     """Refuses a place inside this repository: git would offer the private data for a commit."""
     if any(folder.exists() and folder.samefile(REPO) for folder in (data, *data.parents)):
-        raise ValueError('Choose a folder outside this repository, for example ~/home-gym-data. Its private data must not '
+        raise ValueError('Choose a folder outside this repository, for example ~/pelotonal-data. Its private data must not '
                          'get into git')
 
 

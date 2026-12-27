@@ -14,7 +14,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** The Home Gym watch and iPhone apps find this trainer here: heart rate and wishes come in,
+/** The Pelotonal watch and iPhone apps find this trainer here: heart rate and wishes come in,
  *  the workout goes out. One per process and there as long as the app is, not only during a workout: the watch waits for one
  *  to begin. Calls on the main thread; Bluetooth has its own. */
 final class WatchLink {

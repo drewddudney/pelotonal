@@ -119,7 +119,7 @@ class MusicTests(unittest.TestCase):
     def test_without_a_speaker_the_app_sees_no_phone(self):
         self.attach()
         state = self.state()
-        self.assertEqual(('NO_MEDIA_PRESENT', False, False, 100, False, '', None, 'Home Gym'),
+        self.assertEqual(('NO_MEDIA_PRESENT', False, False, 100, False, '', None, 'Pelotonal'),
                          tuple(state[key] for key in ('transportState', 'hasMedia', 'live', 'volume', 'mute', 'title',
                                                       'livePcmPath', 'friendlyName')))
         began = time.monotonic()

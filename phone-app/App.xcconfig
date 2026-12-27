@@ -1,5 +1,5 @@
 // The app's name, in one place. The icon, the pages and the permission questions all take it from here.
-APP_NAME = Home Gym
+APP_NAME = Pelotonal
 
 // Change this to one of your own, such as org.example.yourname.gym, if Xcode says that it is taken.
 PRODUCT_BUNDLE_IDENTIFIER = org.homegym.phone

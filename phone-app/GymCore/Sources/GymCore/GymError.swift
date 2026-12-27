@@ -12,7 +12,7 @@ public enum GymError: Error, LocalizedError, Equatable, Sendable {
     case wrongKey
     /// The key is known, but it may not see or change this.
     case notAllowed
-    /// Something answered, but it isn't a Home Gym server.
+    /// Something answered, but it isn't a Pelotonal server.
     case notAGymServer
     /// The server was set up with another address and refuses this one.
     case otherName

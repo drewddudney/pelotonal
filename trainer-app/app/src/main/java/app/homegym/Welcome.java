@@ -71,9 +71,9 @@ final class Welcome extends FrameLayout {
         if(home) {
             small(a,Mark.PERSON,Guest.NAME,360,low,a::guest);
             small(a,Mark.ADD,"Add Profile",560,low,a::addProfile);
-            middle(this,"Home Gym",390,1806,300,64,24,semi(a),SECOND);
+            middle(this,"Pelotonal",390,1806,300,64,24,semi(a),SECOND);
             View logo=place(this,new View(a),390,1796,300,84);
-            logo.setContentDescription("Home Gym settings");
+            logo.setContentDescription("Pelotonal settings");
             logo.setOnLongClickListener(v->{a.householdSettings();return true;});
             retry=middle(this,"",80,1740,920,56,22,medium(a),WARN);
             Look.tap(a,retry,"Household settings",28,a::householdSettings);
@@ -134,7 +134,7 @@ final class Welcome extends FrameLayout {
     private static void notice(MainActivity a,TextView t) {
         if(t==null)return;                                  // state() is first called before the page has it
         String s=Commissioning.notice(a);
-        if(s.isEmpty() && a.household() && !(s=WeightLimit.again(a)).isEmpty())s+=" Hold Home Gym below to choose it.";
+        if(s.isEmpty() && a.household() && !(s=WeightLimit.again(a)).isEmpty())s+=" Hold Pelotonal below to choose it.";
         t.setText(s);
         t.setVisibility(s.isEmpty()?GONE:VISIBLE);
     }

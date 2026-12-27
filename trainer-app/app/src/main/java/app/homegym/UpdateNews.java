@@ -94,7 +94,7 @@ final class UpdateNews {
             case OFF: return "Nobody looks for new versions, and nothing here contacts the internet. To have your home server look on GitHub once a day, type this on the computer with the server:";
             case NONE: return checkedAt==0?"Your home server looks on GitHub once a day.":"You have the newest version.";
             case LOOKING: return "Your home server asks GitHub. If there is a new version, it downloads it. That can take a few minutes.";
-            case READY: return "Nobody may be lifting. It takes about a minute: Home Gym closes and opens again by itself. Your workouts and settings stay.";
+            case READY: return "Nobody may be lifting. It takes about a minute: Pelotonal closes and opens again by itself. Your workouts and settings stay.";
             case FAILED: return why;
             case SERVER_OLD: return "Version "+version()+" needs server "+offer.server+" or newer. How to update it is in docs/HOUSEHOLD.md under “Updating”.";
             case SERVER_BEFORE: return "It does not know about updates yet. How to update it is in docs/HOUSEHOLD.md under “Updating”.";
@@ -102,7 +102,7 @@ final class UpdateNews {
             case FETCHING: return "From your home server. "+percent+"%";
             case CHECKING: return "Is it whole, newer, and signed by the same people as this one?";
             case WAITING: return "The weight goes off, and the trainer’s helper looks for itself whether it is. Then it begins.";
-            case INSTALLING: return "Home Gym closes in a moment and opens again by itself. Leave the trainer plugged in.";
+            case INSTALLING: return "Pelotonal closes in a moment and opens again by itself. Leave the trainer plugged in.";
             case NO_HELPER: return "Nothing was changed. The helper on this trainer does not answer, or could not prove that the weight is off. You can also install it from the computer:";
             case NOT_INSTALLED: return why;
             default: return "This is "+own+" now"+(why.isEmpty()?".":". Before it was "+why+".");

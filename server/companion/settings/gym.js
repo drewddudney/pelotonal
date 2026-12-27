@@ -357,7 +357,7 @@ function showSecret({code, token}) {
   if (home.url) fields.append(output(home.url));
   else fields.append(note('Set up HTTPS on the server before connecting the device.'));
   if (code) {
-    fields.append(note('On the bike, open Connect Home Gym. Enter the gym address and this code within 10 minutes.'),
+    fields.append(note('On the bike, tap Connect a home server. Enter this address and this code within 10 minutes.'),
       output(code, 'code'), note('Select a rider for each profile on the bike, then refresh this page to check access.'));
   } else {
     fields.append(note('On the iPhone, open the app, tap Connect to your server and enter the address and this key.'),

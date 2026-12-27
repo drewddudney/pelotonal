@@ -457,7 +457,7 @@ class Updates(Case):
 
     def test_one_with_another_key_or_no_release(self):
         before = self.t.apps[PACKAGE]
-        for why, raw in (('another key', app(41, signer=OTHERS)), ('not Home Gym', app(41, package='org.example.gym')), ('debug', app(41, debug=True)), ('not an Android app', b'PK')):
+        for why, raw in (('another key', app(41, signer=OTHERS)), ('not Pelotonal', app(41, package='org.example.gym')), ('debug', app(41, debug=True)), ('not an Android app', b'PK')):
             with self.assertRaisesRegex(ValueError, why):
                 self.do('update', raw)
             self.assertEqual((before, 'full', None), (self.t.apps[PACKAGE], self.t.level(), self.t.before))
@@ -635,7 +635,7 @@ class Releases(Case):
             self.assertIn('Version 0.41', self.do('install'))
         self.assertEqual('Version 0.41. It works with home server 1.1 or newer. New:\n- New\n', said.getvalue())
         self.assertEqual(self.raw, self.t.apps[PACKAGE])
-        self.assertEqual({('User-Agent', 'home-gym')}, {(k, v) for _, headers in GitHub.seen for k, v in headers.items() if k not in ('Host', 'Accept-Encoding', 'Connection')})
+        self.assertEqual({('User-Agent', 'pelotonal')}, {(k, v) for _, headers in GitHub.seen for k, v in headers.items() if k not in ('Host', 'Accept-Encoding', 'Connection')})
         GitHub.seen.clear()
         self.assertEqual(self.raw, self.latest().path.read_bytes())
         self.assertNotIn('/objects/1', [path for path, _ in GitHub.seen])       # it is here already

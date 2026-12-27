@@ -1,5 +1,5 @@
 [Unit]
-Description=Home Gym AirPlay 2 speaker, relayed to the trainer
+Description=Pelotonal AirPlay 2 speaker, relayed to the trainer
 Wants=network-online.target avahi-daemon.service nqptp.service
 After=network-online.target avahi-daemon.service nqptp.service
 StartLimitIntervalSec=0

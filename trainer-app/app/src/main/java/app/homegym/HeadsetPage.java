@@ -112,7 +112,7 @@ final class HeadsetPage extends FrameLayout {
             y+=ROW*l.rows.size()+20;
         }
         y=Rows.foot(a,list,l.workout?"New headphones can be added when no workout is open. Paired ones connect any time."
-                :"For new headphones: put them in pairing mode, then tap Search. Phones and watches are not shown; a Home Gym watch links by itself.",y,4);
+                :"For new headphones: put them in pairing mode, then tap Search. Phones and watches are not shown; a Pelotonal watch links by itself.",y,4);
         Look.space(list,y,60);
     }
     private void pick(HeadsetList.Row r) {

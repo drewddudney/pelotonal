@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plays Home Gym through once on an emulator: a new household with two made-up people, a server on this computer, a simulated
+"""Plays Pelotonal through once on an emulator: a new household with two made-up people, a server on this computer, a simulated
 trainer. Nothing here talks to a real trainer, and it refuses every device that is not an emulator.
 
   python3 trainer-app/tools/try_it.py [--serial emulator-5554] [--pictures DIR] [--keep] [STEP ...]

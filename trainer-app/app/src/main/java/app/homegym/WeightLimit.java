@@ -3,7 +3,7 @@ package app.homegym;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** The highest weight per arm this app may load, set by the owner under the long press on HOME GYM: 5 lb on a trainer that was just set up,
+/** The highest weight per arm this app may load, set by the owner under the long press on PELOTONAL: 5 lb on a trainer that was just set up,
  *  raised step by step on the day of the first weight test. MotorLink reads it whenever a workout opens and refuses everything above.
  *  Updates leave it alone. Only one that controls weight in another way (MotorCode), or setting the trainer up again, makes it 5 lb
  *  until the owner has raised it once more. */
@@ -11,7 +11,7 @@ final class WeightLimit {
     static final String ROW="Weight limit: ",TEXT="Per arm, for all profiles. A bar pulls with both arms.",
             NEW_CODE="The weight limit is 5 lb again: this version controls weight in a new way.",NEW_SETUP="The weight limit is 5 lb again: this trainer was set up again.",
             LIGHT=" Do a light set first. When the weight goes on and off as it should, raise the limit step by step.",
-            WHERE=" To raise it, hold Home Gym on the first page and choose Weight limit.",NOT_YET=" It stays there until this trainer is set up completely.";
+            WHERE=" To raise it, hold Pelotonal on the first page and choose Weight limit.",NOT_YET=" It stays there until this trainer is set up completely.";
     private static final String REVISION="weightCapRevision",INSTALLATION="weightCapEnrollment";
     private static final int[] TENTHS={50,100,250,LoadSpec.MAX};
     static final String[] CHOICES={"5 lb","10 lb","25 lb","No limit"};

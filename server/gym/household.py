@@ -39,7 +39,7 @@ def new(time_zone, serial=None, port=8744, host_name=None):
     return {'schema': SCHEMA, 'householdId': str(uuid.uuid4()), 'timeZone': time_zone,
             'trainerSerial': None if serial is None else trainer_serial(serial), 'port': port,
             'hostNames': [host_name] if host_name else [],
-            'music': {'name': 'Home Gym', 'soundPort': 0, 'infoPort': 0}}
+            'music': {'name': 'Pelotonal', 'soundPort': 0, 'infoPort': 0}}
 
 
 def load(data):

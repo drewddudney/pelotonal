@@ -333,10 +333,10 @@ final class Drawer {
     }
     private void cover(View page){uncover();whole=GymScreen.place(layer.stage,page,0,0,1080,1920);}
     private void uncover(){if(whole!=null)layer.stage.removeView(whole);whole=null;}
-    /** The Home Gym watches link by themselves. Headphones have a page of their own. */
+    /** The Pelotonal watches link by themselves. Headphones have a page of their own. */
     private void watches() {
         below(null);
-        FrameLayout p=page("Home Gym watches");
+        FrameLayout p=page("Pelotonal watches");
         Look.button(a,p,"Headphones",780,0,220,64,Look.FILL,this::headphones);
         WatchRow[] rows=new WatchRow[WatchAssignments.SIZE];
         for(int i=0;i<rows.length;i++)rows[i]=new WatchRow(p,i,84+i*96);
@@ -353,9 +353,9 @@ final class Drawer {
         if(c.by.length==0)return "No watches configured.";
         if(!c.why.isEmpty())return c.why+". Watches cannot link now.";
         int n=c.watches();
-        if(n==0)return "To link a watch, open Home Gym on it near the trainer and choose which of these watches it is. It links by itself, without pairing.";
+        if(n==0)return "To link a watch, open Pelotonal on it near the trainer and choose which of these watches it is. It links by itself, without pairing.";
         if(c.by.length!=2)return n+" linked";
-        return n==1?"To link the other watch, open Home Gym on it near the trainer."
+        return n==1?"To link the other watch, open Pelotonal on it near the trainer."
                 :"Both watches are linked. In a partner workout each heart rate goes to its own profile, and the weight buttons work for whoever’s set it is.";
     }
     /** One person: a letter on their color while their watch is here, on grey while it is not. */
@@ -376,7 +376,7 @@ final class Drawer {
             boolean assigned=name!=null && !name.isEmpty();
             if(!assigned)name="Watch "+(slot+1);
             int color=host.color(name),bpm=w==null?0:w.bpm(android.os.SystemClock.elapsedRealtime());
-            String text=!assigned?"Assign a wearer on your Home Gym server":w==null?"Open Home Gym on "+name+"’s watch (Watch "+(slot+1)+")":(w.name.isEmpty()?"Apple Watch":w.name)
+            String text=!assigned?"Assign a wearer on your Pelotonal server":w==null?"Open Pelotonal on "+name+"’s watch (Watch "+(slot+1)+")":(w.name.isEmpty()?"Apple Watch":w.name)
                     +(!w.linked?" · coming back":bpm>0?" · "+bpm+" bpm":"");
             String now=name+text+turn+color+(w!=null);
             if(now.equals(shown))return;

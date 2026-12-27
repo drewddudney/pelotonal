@@ -1,4 +1,4 @@
-# Home Gym on a trainer
+# Pelotonal on a trainer
 
 > [!CAUTION]
 > **The app runs on one real trainer, ours.** It got there by the same four stages, but with our older tools. The tool described here,
@@ -77,7 +77,7 @@ Nobody touches the trainer until the tool is done.
 
 After the next checks the same with `--stage neutral`, and then with `--stage trial`. After that it's `full`.
 
-The firmware: hold **Home Gym** on the first page, then **Sensor monitor**, **Open monitor**, **Check link**. "FRESH BOARD INFO" means that the board
+The firmware: hold **Pelotonal** on the first page, then **Sensor monitor**, **Open monitor**, **Check link**. "FRESH BOARD INFO" means that the board
 is the one this app knows. "FIRMWARE CHANGED" means that it is another one: stop there.
 
 Don't uninstall in between: a new installation is a new beginning, and old proofs don't count for it. If the cable falls out in the middle, nothing is open that you
@@ -112,7 +112,7 @@ Still pulling? Pull the plug.
    At 5 lb you hardly feel a difference, because the cable always pulls about that much. That is normal.
 
 **full**
-1. The weight limit still says 5 lb. Raise it to 10 and later to 25 lb: hold **HOME GYM** on the first page. Repeat the last step of `trial` at 10 lb.
+1. The weight limit still says 5 lb. Raise it to 10 and later to 25 lb: hold **PELOTONAL** on the first page. Repeat the last step of `trial` at 10 lb.
    Now the pull has to be clear, and gone at once.
 2. Slow repetitions for more than a minute. The count is right, and the weight stays on without a message.
 3. The spotter, then each weight mode, one light set each, before anybody uses it with real weight.
@@ -132,10 +132,10 @@ everything it had stored. The stage stays.
 
 ## 7. Going back, and coming again
 
-    python3 tools/commission.py back  --owner-approved        # weight proven off, Home Gym off, the maker's app on
+    python3 tools/commission.py back  --owner-approved        # weight proven off, Pelotonal off, the maker's app on
     python3 tools/commission.py forth --owner-approved        # the other way round
 
-Never have both switched on. If Home Gym doesn't answer any more, the weight is off and the handles are on the arms: `back --unseen`. If even
+Never have both switched on. If Pelotonal doesn't answer any more, the weight is off and the handles are on the arms: `back --unseen`. If even
 that fails, this is all it does:
 
     adb shell su -c '"pm disable-user --user 0 app.homegym; pm enable com.tonal.apps.machineclient2.beta"'
@@ -145,7 +145,7 @@ that fails, this is all it does:
 ## 8. Optional: sleep, restart, new versions and the start by itself
 
 An app may not put the trainer to sleep or restart it. The small script `trainer-app/tools/device/helper.sh` does that as root, only on a tap in the app
-and only after the weight is proven off. It also opens Home Gym after a restart, and brings back the maker's app when somebody taps **Original
+and only after the weight is proven off. It also opens Pelotonal after a restart, and brings back the maker's app when somebody taps **Original
 App**. How to put it on the trainer is in its first lines. It needs a root solution that runs scripts in `/data/adb/service.d`.
 
 Stand clear of the handles whenever the trainer restarts: the cables may pull in hard.
@@ -185,7 +185,7 @@ ignores both. Keep them, don't publish them, and don't write the hashes in by ha
 | --- | --- |
 | `serverPort` | The port of the household server, usually 8744. The same number on the trainer and on the server |
 | `musicPort` | The port of the optional music part, usually 8758 |
-| `otherApps` | Package names of other training apps you've put on this trainer. While one of them is switched on, Home Gym doesn't touch the motor |
+| `otherApps` | Package names of other training apps you've put on this trainer. While one of them is switched on, Pelotonal doesn't touch the motor |
 | `repository` | Where releases come from on GitHub, as `OWNER/NAME`. Empty: what `release.json` in the top folder says |
 
 The permit on the trainer is `/data/data/app.homegym/files/permit`. Root owns it and the app can only read it. It names this trainer, its motor service, this installation, the
@@ -206,11 +206,11 @@ have brought other firmware too. Our app knows only the old one, so the right th
 
 You need JDK 17, the Android SDK with its build tools and a signing key. Keep the key and its password: Android takes updates only from the same key.
 
-    keytool -genkeypair -keystore ~/home-gym.jks -alias homegym -keyalg RSA -keysize 3072 -validity 20000
+    keytool -genkeypair -keystore ~/pelotonal.jks -alias homegym -keyalg RSA -keysize 3072 -validity 20000
     ./gradlew :app:assembleRelease
     zipalign -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-    apksigner sign --ks ~/home-gym.jks --out home-gym-own.apk aligned.apk
-    python3 tools/commission.py install --apk home-gym-own.apk --owner-approved
+    apksigner sign --ks ~/pelotonal.jks --out pelotonal-own.apk aligned.apk
+    python3 tools/commission.py install --apk pelotonal-own.apk --owner-approved
 
 From there on everything is the same, with `--apk`. Raise `versionCode` for each update. When you change code around the weight, a test
 fails and asks whether the trainer pulls in another way now. Only if you say so there (`MotorCode.REVISION`) is the weight limit 5 lb again after the update.

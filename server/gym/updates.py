@@ -73,7 +73,7 @@ def fetch(url, most, seconds, go_on):
             raise Failed('The download leads away from GitHub. Nothing was downloaded.')
         connection, answer = connect(address[1]), None
         try:
-            connection.request('GET', address[2], headers={'User-Agent': 'home-gym', 'Accept': '*/*'})
+            connection.request('GET', address[2], headers={'User-Agent': 'pelotonal', 'Accept': '*/*'})
             answer = connection.getresponse()
             if answer.status in (301, 302, 303, 307, 308):
                 url = answer.headers.get('Location', '')
@@ -136,7 +136,8 @@ def read_release(raw, tag):
     if not (all(type(value) is int and value > 0 for value in whole.values()) and whole['code'] < 1 << 31
             and all(isinstance(value, str) for value in texts.values())
             and re.fullmatch(NUMBERS, texts['version']) and tag == 'v' + texts['version']
-            and texts['file'] == 'home-gym-%s.apk' % texts['version'] and re.fullmatch(NUMBERS, texts['server'])
+            and texts['file'] in ('home-gym-%s.apk' % texts['version'], 'pelotonal-%s.apk' % texts['version'])
+            and re.fullmatch(NUMBERS, texts['server'])
             and all(re.fullmatch('[0-9a-f]{64}', texts[key]) for key in ('sha256', 'signer'))
             and isinstance(notes, list) and len(notes) <= 20):
         raise Failed(UNREADABLE)

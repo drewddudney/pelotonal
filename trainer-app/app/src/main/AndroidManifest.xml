@@ -9,10 +9,10 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions"/>
     <!-- Wi-Fi page: Android 6 names the networks nearby only to apps with this. Given once: pm grant app.homegym android.permission.ACCESS_COARSE_LOCATION -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <!-- Watch link (WatchBluetooth): be found by the Home Gym watches and answer them. -->
+    <!-- Watch link (WatchBluetooth): be found by the Pelotonal watches and answer them. -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
-    <application android:name=".GymApp" android:label="Home Gym" android:allowBackup="false"
+    <application android:name=".GymApp" android:label="Pelotonal" android:allowBackup="false"
         android:icon="@drawable/mark" android:theme="@style/GymTheme"
         android:enableOnBackInvokedCallback="true" android:networkSecurityConfig="@xml/local_network" android:usesCleartextTraffic="true">
         <service android:name=".RecordingJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>

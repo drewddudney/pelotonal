@@ -123,7 +123,7 @@ def mobile_service(home, trainer_port):
                 server.tailnet = proxy
                 available = network['mode'] != 'tailscale' or (proxy is not None and proxy.poll() is None)
                 address = network['url'] if available else None
-                print('Home Gym companion listening on', server.server_address,
+                print('Pelotonal companion listening on', server.server_address,
                       '·', address or 'loopback only', flush=True)
                 yield
         finally:

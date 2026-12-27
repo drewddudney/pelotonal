@@ -33,7 +33,7 @@ is never sent again: if the link drops or the trainer says no, you tap again. Th
 - an Apple Watch with watchOS 10 or newer, and the iPhone it is paired with to install the app
 - an Apple Account. With a free one the app stops working after 7 days and has to be installed again; with a paid
   developer account it lasts a year
-- a trainer with the Home Gym app and Bluetooth on, see [docs/TRAINER.md](../docs/TRAINER.md)
+- a trainer with the Pelotonal app and Bluetooth on, see [docs/TRAINER.md](../docs/TRAINER.md)
 
 There is no download and no App Store version. You build it for your own watch.
 
@@ -48,7 +48,7 @@ There is no download and no App Store version. You build it for your own watch.
    Privacy & Security → Developer Mode**, on the iPhone and on the watch.
 6. Press **Run**. The first time takes several minutes. If the watch doesn't trust the developer, allow it in **Settings → General →
    VPN & Device Management**.
-7. Open **Home Gym** on the watch. Allow Bluetooth and Health.
+7. Open **Pelotonal** on the watch. Allow Bluetooth and Health.
 
 Without Health the controls work, but there is no heart rate and nothing is saved. watchOS then also puts the app to
 sleep when you lower your arm, and the link drops until you look at it again.
@@ -59,7 +59,7 @@ After 7 days with a free account: connect the iPhone and press **Run** again. Yo
 
 The trainer has two places for watches, and the server knows who has them. On the computer with the server:
 
-    python3 server/manage_gym.py --data ~/home-gym-data slots --trainer Alex Sam
+    python3 server/manage_gym.py --data ~/pelotonal-data slots --trainer Alex Sam
 
 Alex now has the first place and Sam the second. On Alex's watch choose **Watch 1**, on Sam's **Watch 2**. The app asks when it is opened
 for the first time; later you find it behind the gear at the top left. A dash leaves a place empty: `slots --trainer Sam -`.
@@ -87,7 +87,7 @@ once the watches of everybody who lifts are linked, no other device can find it.
 | --- | --- |
 | `App/` | The app: SwiftUI, HealthKit and CoreBluetooth, no other packages |
 | `LiftCore/` | A Swift package with everything that can be tested on a Mac: the messages, one-time weight on, the rest, when a lift ends |
-| `tools/make_icon.py` | Draws the icon |
+| [`../phone-app/tools/make_icon.py`](../phone-app/tools/make_icon.py) | Draws the icon |
 
     cd watch-app/LiftCore && swift test
     xcodebuild -project watch-app/HomeGymWatch.xcodeproj -scheme HomeGym -destination 'generic/platform=watchOS Simulator' build

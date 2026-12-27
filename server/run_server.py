@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Start the server for a household made by setup_server.py.
 
-    python3 run_server.py --data ~/home-gym-data
+    python3 run_server.py --data ~/pelotonal-data
 
 The trainer's port stays on this computer and has no password: never put it on the internet. When phone access is
 installed, a second service with its own keys starts beside it.
@@ -27,7 +27,7 @@ def trainer(data, phones):
     settings = household.load(data)
     watches = TrainerDirectory(data, Directory(data / 'private' / 'people.sqlite3'), settings) if phones else None
     server = serve.start(data, watches)
-    print('Home Gym %s for the trainer on 127.0.0.1:%d' % (VERSION, settings['port']), flush=True)
+    print('Pelotonal %s for the trainer on 127.0.0.1:%d' % (VERSION, settings['port']), flush=True)
     try:
         yield
     finally:
@@ -50,7 +50,7 @@ def main():
     if sys.version_info < (3, 11):
         raise SystemExit('Python 3.11 or newer is needed.')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--version', action='version', version='Home Gym server ' + VERSION)
+    parser.add_argument('--version', action='version', version='Pelotonal server ' + VERSION)
     parser.add_argument('--data', required=True, type=Path, help='the private folder of the household')
     parser.add_argument('--service', choices=('all', 'trainer', 'companion'), default='all',
                         help='run both services together, or each in a process of its own')
@@ -76,7 +76,7 @@ def main():
                 services.enter_context(phone_access(data, options.dashboard, options.service == 'companion'))
             stopped.wait()
     except (KeyError, OSError, ValueError) as error:
-        raise SystemExit('Home Gym did not start. %s' % error) from error
+        raise SystemExit('Pelotonal did not start. %s' % error) from error
 
 
 if __name__ == '__main__':

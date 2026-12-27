@@ -477,7 +477,7 @@ final class LiftWorkout: NSObject, ObservableObject, HKWorkoutSessionDelegate, H
             if collecting { finish(at: date) }
             else if session == nil {
                 finished(Summary(ended: date, duration: clock.elapsed(at: date), saved: false,
-                                 note: afterSave ?? "Allow Health for Home Gym to measure and save your workouts."))
+                                 note: afterSave ?? "Allow Health for Pelotonal to measure and save your workouts."))
             }
         default: break
         }

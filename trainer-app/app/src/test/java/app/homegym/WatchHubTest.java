@@ -129,7 +129,7 @@ public class WatchHubTest {
         String write(String a,int digit,byte[] b){spoke.put(a,true);hub.write(a,++request,digit,b,true);w.run(digit==WatchPackets.COMMAND_IN?25:0);return answers.get(request);}
         String read(String a,int digit,int offset){spoke.put(a,true);hub.read(a,++request,digit,offset);return answers.get(request);}
         String listen(String a,int digit,byte[] v){spoke.put(a,true);hub.subscribed(a,++request,digit,v,true);return answers.get(request);}
-        /** All a Home Gym watch does after it has linked. */
+        /** All a Pelotonal watch does after it has linked. */
         void greet(String a,int wearer) {
             for(int d:new int[]{WatchPackets.STATE_OUT,WatchPackets.LIVE_OUT,WatchPackets.CUE_OUT})assertEquals("0 ",listen(a,d,new byte[]{1,0}));
             assertEquals("0 ",write(a,WatchPackets.HELLO_IN,7,wearer,0,'W','0'+wearer));
@@ -708,7 +708,7 @@ public class WatchHubTest {
     }
     // ---- three links, and phones that keep theirs
 
-    /** Home Gym on an iPhone: it listens to the state, says nothing, stays for good and comes back when it is sent away. */
+    /** Pelotonal on an iPhone: it listens to the state, says nothing, stays for good and comes back when it is sent away. */
     private final class Phone {
         final String name;
         boolean app=true;

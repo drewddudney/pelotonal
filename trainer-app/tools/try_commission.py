@@ -4,7 +4,7 @@
   cd trainer-app && ./gradlew :app:assembleRelease :simulator:assembleRelease
   python3 tools/try_commission.py --serial emulator-5554
 
-It signs both with a key it throws away, so it needs JDK and Android SDK (ANDROID_HOME), and it removes Home Gym and the simulated trainer from that
+It signs both with a key it throws away, so it needs JDK and Android SDK (ANDROID_HOME), and it removes Pelotonal and the simulated trainer from that
 emulator first. Real here: Android's installer, SELinux, the permit with its owner and mode, the app reading it, the proof line. Made up: the
 kind of tablet, su (adb itself is root there), and level, cap and the 5 lb in the proof line, because the app gives an emulator everything whatever its permit says."""
 import argparse

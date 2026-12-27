@@ -663,7 +663,7 @@ def parse_args(argv=None):
     p.add_argument('--config', default='/opt/homegym-airplay/etc/shairport-sync.conf')
     p.add_argument('--run-dir', default='/run/homegym-airplay')
     p.add_argument('--listen', default='0.0.0.0:8766')
-    p.add_argument('--name', default='Home Gym', help='the speaker name on the phone')
+    p.add_argument('--name', default='Pelotonal', help='the speaker name on the phone')
     p.add_argument('--allow', required=True, help="the trainer's address; several with commas")
     p.add_argument('--interface', default='eth0', help='network interface that leads to the phone')
     a = p.parse_args(argv)

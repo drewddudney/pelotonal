@@ -70,12 +70,12 @@ with made-up sound, but nobody has listened to it on a trainer yet.
 1. Do steps 1 to 3 of "On the server", on the computer with the household server.
 2. Stop the household server and change the line `music` in `household.json` in your data folder:
 
-       "music": {"name": "Home Gym", "soundPort": 8746, "infoPort": 8747}
+       "music": {"name": "Pelotonal", "soundPort": 8746, "infoPort": 8747}
 
 3. Start it again, and then, with the `shairport-sync.conf` of this folder and `pipe_name` changed to
    `/tmp/shairport-sync-metadata`:
 
-       /opt/homegym-airplay/bin/shairport-sync -a "Home Gym" -c shairport-sync.conf | python3 server/gym/music.py feed --port 8746
+       /opt/homegym-airplay/bin/shairport-sync -a "Pelotonal" -c shairport-sync.conf | python3 server/gym/music.py feed --port 8746
        python3 server/gym/music.py feed-metadata --port 8747 --pipe /tmp/shairport-sync-metadata
 
 4. Lead the trainer's port 8758 to port 8744 of the server, for example with a second `-L 127.0.0.1:8758:127.0.0.1:8744` in

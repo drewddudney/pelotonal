@@ -13,7 +13,7 @@ import java.io.File;
  *  itself, switches the original app on and ends this one. */
 final class OldApp {
     static final String FILE="use-old-app";
-    static final String TEXT="The trainer goes back to the app it came with. Workouts that have not reached your home server yet stay here and are sent when Home Gym runs again.",
+    static final String TEXT="The trainer goes back to the app it came with. Workouts that have not reached your home server yet stay here and are sent when Pelotonal runs again.",
             NO_HELPER="Nothing was changed: the helper on this trainer does not answer.",
             WEIGHT="Nothing was changed: the weight is not proven off yet.",
             NOTHING="Nothing was changed. The trainer could not prove that the weight is off, or the original app does not start.";

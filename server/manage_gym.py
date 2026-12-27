@@ -15,7 +15,7 @@ PLACES = {None: '-', 0: 'first', 1: 'second'}          # who a machine wakes the
 
 def overview(home):
     state = home.status()
-    print('\nHome Gym   ' + (state['url'] or ('No access for phones' if state['mode'] == 'none' else 'Local only')))
+    print('\nPelotonal   ' + (state['url'] or ('No access for phones' if state['mode'] == 'none' else 'Local only')))
     print('Trainer configured' if state['trainer'] else 'No trainer configured')
     if state['pairing']:
         print('Bike pairing pending for', state['pairing']['label'])

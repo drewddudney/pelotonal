@@ -1137,7 +1137,7 @@ class Companion:
     def custom_delete(self, user, key, profile_id, workout_id):
         entry = self.made().get(workout_id)
         if not entry or entry.get('profile') != profile_id:
-            raise ApiError(403, 'Only workouts made in HOMEGYM can be deleted here')
+            raise ApiError(403, 'Only workouts made in the app can be deleted here')
         day = None
         if user.get('via') == 'token' and user.get('kind') != 'phone':
             day = self._budget_day(profile_id, self.native_id(profile_id))

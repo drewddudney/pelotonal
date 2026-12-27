@@ -1,1 +1,1 @@
-"""Home Gym mobile API and household service."""
+"""Pelotonal mobile API and household service."""

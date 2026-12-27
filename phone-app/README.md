@@ -57,7 +57,7 @@ explains the ways to get an address. The easiest is a private [Tailscale](https:
 
 1. On the computer with the server, open its settings page:
 
-       python3 server/manage_gym.py --data ~/home-gym-data dashboard
+       python3 server/manage_gym.py --data ~/pelotonal-data dashboard
 
 2. The page shows the **gym address**. Under **Connect** choose **iPhone** and whose workouts this phone may see or change. It then shows
    the key, one single time.

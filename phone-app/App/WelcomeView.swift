@@ -99,7 +99,7 @@ struct ConnectView: View {
                 }
                 Section("Where do I get these?") {
                     Text("On the computer with your server, open its settings page:")
-                    Text("python3 server/manage_gym.py --data ~/home-gym-data dashboard").font(.footnote.monospaced())
+                    Text("python3 server/manage_gym.py --data ~/pelotonal-data dashboard").font(.footnote.monospaced())
                     Text("Choose Connect there, then iPhone. The page shows the address and the key. It does so only once: copy both.")
                 }
                 .font(.subheadline)

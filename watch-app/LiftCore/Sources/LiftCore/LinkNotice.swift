@@ -37,7 +37,7 @@ public struct LinkNotice: Equatable, Sendable {
             return .init(title: "Bluetooth is off", detail: "Turn on Bluetooth in the watch’s Settings.",
                          trying: false, canRetry: false)
         case .bluetoothNotAllowed:
-            return .init(title: "Bluetooth not allowed", detail: "Allow Bluetooth for Home Gym in the watch’s Settings.",
+            return .init(title: "Bluetooth not allowed", detail: "Allow Bluetooth for Pelotonal in the watch’s Settings.",
                          trying: false, canRetry: false)
         }
     }

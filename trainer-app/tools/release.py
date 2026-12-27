@@ -52,7 +52,7 @@ class Careful(urllib.request.HTTPRedirectHandler):
 def pieces(url, most):
     need(allowed(url), 'not an address of GitHub: ' + url[:100])
     end, size = time.monotonic() + SECONDS, 0
-    ask = urllib.request.Request(url, headers={'User-Agent': 'home-gym'})
+    ask = urllib.request.Request(url, headers={'User-Agent': 'pelotonal'})
     with urllib.request.build_opener(Careful).open(ask, timeout=20) as answer:
         while piece := answer.read(1 << 16):
             size += len(piece)
@@ -72,7 +72,8 @@ def latest(repository, folder):
         there = {a['name']: a['browser_download_url'] for a in read_json(LATEST % repository)['assets']}
         info = read_json(there['update.json'])
         version, code, size, digest, signer, server = (info[k] for k in ('version', 'code', 'size', 'sha256', 'signer', 'server'))
-        need(info['format'] == 1 and all(re.fullmatch(r'\d+(\.\d+){1,3}', x, re.A) for x in (version, server)) and info['file'] == 'home-gym-%s.apk' % version
+        need(info['format'] == 1 and all(re.fullmatch(r'\d+(\.\d+){1,3}', x, re.A) for x in (version, server))
+             and info['file'] in ('home-gym-%s.apk' % version, 'pelotonal-%s.apk' % version)
              and type(code) is int and code > 0 and type(size) is int and 0 < size <= APP_MOST
              and all(re.fullmatch('[a-f0-9]{64}', x) for x in (digest, signer)), 'the newest release does not say what it is')
         path = folder / info['file']
@@ -99,15 +100,15 @@ def latest(repository, folder):
 # ---- an app file
 
 def look(path):
-    """Is it Home Gym, no debug build, and which version. Whether the signature is good, Android says."""
+    """Is it Pelotonal, no debug build, and which version. Whether the signature is good, Android says."""
     need(path and path.is_file(), 'there is no such file: %s' % path)
     try:
         with zipfile.ZipFile(path) as apk, apk.open('AndroidManifest.xml') as raw:
             says = manifest(raw.read(1 << 20))
     except (zipfile.BadZipFile, KeyError, IndexError, struct.error, UnicodeDecodeError):
         raise ValueError(path.name + ' is not an Android app') from None
-    need(says.get('package') == PACKAGE, path.name + ' is not Home Gym')
-    need(not says.get('debuggable'), 'use a release of Home Gym. A debug build only reads')
+    need(says.get('package') == PACKAGE, path.name + ' is not Pelotonal')
+    need(not says.get('debuggable'), 'use a release of Pelotonal. A debug build only reads')
     need(says.get('versionCode', 0) > 0, path.name + ' has no version')
     return Release(path, hashlib.sha256(path.read_bytes()).hexdigest(), says['versionCode'], str(says.get('versionName', '')))
 

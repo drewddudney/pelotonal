@@ -50,8 +50,8 @@ the wheel and the pedals.
 
 ## Get the ready-made app
 
-Download the newest `home-gym-bike-….apk` from [Releases](https://github.com/drewddudney/pelotonal/releases?q=bike), about 100 MB. It's marked **Pre-release** because it has never run on a real
-bike. Compare its SHA-256 with the one in the release text (`shasum -a 256 home-gym-bike-*.apk`), then [put it on the bike](#put-it-on-the-bike).
+Download the newest `pelotonal-bike-….apk` from [Releases](https://github.com/drewddudney/pelotonal/releases?q=bike), about 100 MB. It's marked **Pre-release** because it has never run on a real
+bike. Compare its SHA-256 with the one in the release text (`shasum -a 256 pelotonal-bike-*.apk`), then [put it on the bike](#put-it-on-the-bike).
 
 The app doesn't look for updates by itself. For a newer version, download it and install it the same way. Your rides stay.
 
@@ -64,11 +64,11 @@ JDK 17 and the Android SDK with platform 37.2. The first build fetches GeckoView
 For the bike you want a release build, signed with a key of your own (the ready-made app has ours). Make one and keep a copy somewhere safe, because
 every update has to be signed with the same key:
 
-    keytool -genkeypair -keystore home-gym-bike.jks -alias bike -keyalg RSA -keysize 4096 -validity 10000
+    keytool -genkeypair -keystore pelotonal-bike.jks -alias bike -keyalg RSA -keysize 4096 -validity 10000
 
 Put a file `signing.properties` in this folder. Git ignores it and the key:
 
-    storeFile=home-gym-bike.jks
+    storeFile=pelotonal-bike.jks
     storePassword=...
     keyAlias=bike
     keyPassword=...
@@ -92,8 +92,8 @@ At your own risk. It can cost you Peloton's warranty or support.
 
 1. Turn on developer options and USB debugging in the Android settings of the tablet.
 2. Connect a computer with `adb`, allow it on the tablet, and check with `adb devices` that it is the bike.
-3. `adb install -r home-gym-bike-0.1.0.apk`, with the name of the file you downloaded. Your own build is `app/build/outputs/apk/release/app-release.apk`.
-4. Open **Home Gym** and make a profile.
+3. `adb install -r pelotonal-bike-0.1.1.apk`, with the name of the file you downloaded. Your own build is `app/build/outputs/apk/release/app-release.apk`.
+4. Open **Pelotonal** and make a profile.
 
 Peloton's app stays installed. If you want the bike to start with this one, open Control Center and **Home setup**.
 

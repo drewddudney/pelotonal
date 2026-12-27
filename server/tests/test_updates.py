@@ -69,7 +69,7 @@ class LookTests(UpdatesTest):
         self.look()
         self.assertEqual(['api.github.com', 'github.com', FILES[8:], 'github.com', FILES[8:]], [row[0] for row in self.github.asked])
         for host, _path, headers in self.github.asked:
-            self.assertEqual({'Host': host, 'Accept-Encoding': 'identity', 'User-Agent': 'home-gym', 'Accept': '*/*'}, headers)
+            self.assertEqual({'Host': host, 'Accept-Encoding': 'identity', 'User-Agent': 'pelotonal', 'Accept': '*/*'}, headers)
 
     def test_off_until_somebody_turns_it_on(self):
         fresh = Updates(self.folder / 'other', lambda: self.time)

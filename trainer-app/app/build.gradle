@@ -9,8 +9,8 @@ android {
         applicationId = 'app.homegym'
         minSdk = 23
         targetSdk = 35
-        versionCode = 42
-        versionName = '0.18.5'
+        versionCode = 43
+        versionName = '0.18.6'
     }
     // The debug build has tools that make faults: on a trainer it never goes past reading (Commissioning).
     dependenciesInfo { includeInApk = false }

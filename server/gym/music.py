@@ -23,7 +23,7 @@ import threading
 import time
 import urllib.parse
 
-NAME = 'Home Gym'
+NAME = 'Pelotonal'
 PASS = '/v6/api/users/authenticate'
 ROUTES = {PASS: 'POST', '/local/cast/state': 'GET', '/local/cast/now': 'GET', '/local/cast/art': 'GET',
           '/local/cast/media': 'GET', '/local/cast/control': 'POST'}
