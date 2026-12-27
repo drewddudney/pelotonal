@@ -87,16 +87,18 @@ final class HeartMonitor {
         stop();
         address=next;
         if(address.isEmpty())return;
-        BluetoothAdapter a=adapter(context);
-        if(a==null || !a.isEnabled()){listener.strapStatus("Turn on Bluetooth to use the heart rate strap");return;}
         try {
+            BluetoothAdapter a=adapter(context);
+            if(a==null || !a.isEnabled()){listener.strapStatus("Turn on Bluetooth to use the heart rate strap");return;}
             BluetoothDevice d=a.getRemoteDevice(address);
             if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M)
                 gatt=d.connectGatt(context,true,callback,BluetoothDevice.TRANSPORT_LE); // auto-connect whenever the strap is worn
             else
                 gatt=d.connectGatt(context,true,callback);
             listener.strapStatus("Waiting for the strap");
-        } catch(IllegalArgumentException|SecurityException e) {
+        } catch(SecurityException e) {
+            listener.strapStatus("Bluetooth permission is needed");
+        } catch(IllegalArgumentException e) {
             listener.strapStatus("Couldn’t open the heart rate strap");
         }
     }
@@ -148,9 +150,15 @@ final class HeartMonitor {
     /** Lists nearby straps for up to 12 s. Android 6–11 need location permission to scan. */
     static Runnable find(Context c,Found found) {
         Handler main=new Handler(Looper.getMainLooper());
-        BluetoothAdapter a=adapter(c);
-        if(a==null || !a.isEnabled()){found.finished("Turn on Bluetooth first.");return ()->{};}
-        BluetoothLeScanner scanner=a.getBluetoothLeScanner();
+        final BluetoothLeScanner scanner;
+        try {
+            BluetoothAdapter a=adapter(c);
+            if(a==null || !a.isEnabled()){found.finished("Turn on Bluetooth first.");return ()->{};}
+            scanner=a.getBluetoothLeScanner();
+        } catch(SecurityException e) {
+            found.finished("Location or Bluetooth permission is needed to look for straps.");
+            return ()->{};
+        }
         if(scanner==null){found.finished("Bluetooth scanning isn’t available.");return ()->{};}
         HashSet<String> seen=new HashSet<>();
         ScanCallback cb=new ScanCallback() {
