@@ -23,6 +23,9 @@ final class Drawer {
         void hold();                           // an open workout goes to its pause page
         /** A workout that is logged by hand; the powered one keeps the screen on itself. */
         default boolean lifting(){return false;}
+        /** The signed-in person for per-member settings (empty at the profile picker). */
+        default String personId(){return "";}
+        default String personName(){return "";}
     }
     /** The 1080 × 1920 stage again, on top of the window. Touches fall through where it is empty. */
     static final class Layer extends FrameLayout {
@@ -94,7 +97,7 @@ final class Drawer {
     void resume(){volume.follow(a);wifi.start();music.start();screen.resume();layer.removeCallbacks(awake);awake.run();if(!weightOn())HeadsetDesk.get(a).woke();}
     void pause(){volume.unfollow(a);wifi.stop();layer.removeCallbacks(awake);shut();if(trainer!=null)trainer.close();}
     /** The lifter whose levels apply, "" at the picker. */
-    void person(String id){volume.person(id);}
+    void person(String id){volume.person(id);HeartStraps.get(a).person(id);}
     boolean isOpen(){return panel!=null || trainer!=null;}
     /** One of its whole pages is over everything. */
     boolean covers(){return whole!=null || trainer!=null;}
@@ -218,9 +221,9 @@ final class Drawer {
             tile[2].show("Screen off",false,false);
             boolean online=WifiNotice.online(a);
             tile[3].show(online?"Connected":"No connection",online,!online);
-            int w=WatchLink.get(a).linked();
+            int w=WatchLink.get(a).linked(),s2=HeartStraps.get(a).connected();
             boolean ears=HeadsetDesk.get(a).heard();
-            tile[4].show(ears?"Headphones"+(w==0?"":", "+(w==1?"1 watch":w+" watches")):w==0?"No watch":w==1?"1 watch":w+" watches",ears || w>0,false);
+            tile[4].show(bluetoothLine(ears,w,s2),ears || w>0 || s2>0,false);
             tile[5].show("Brightness "+screen.brightness()+"%",false,false);
             if(update==null)return;
             update.show(updates.news().line(BuildConfig.VERSION_NAME),false,updates.news().step==UpdateNews.Step.NOT_INSTALLED);
@@ -301,6 +304,11 @@ final class Drawer {
         host.hold();
         cover(new HeadsetPage(a,this::uncover));
     }
+    private void heartStrap() {
+        if(weightOn()){tiles();say("Turn the weight off first.");return;}
+        host.hold();
+        cover(new HeartPage(a,host.personId(),host.personName(),this::uncover));
+    }
     /** Over everything, so an open workout goes to its pause page. It closes when weight comes on, and takes back what it asked for. */
     private void update() {
         if(weightOn()){tiles();say("Turn the weight off first.");return;}
@@ -333,21 +341,30 @@ final class Drawer {
     }
     private void cover(View page){uncover();whole=GymScreen.place(layer.stage,page,0,0,1080,1920);}
     private void uncover(){if(whole!=null)layer.stage.removeView(whole);whole=null;}
-    /** The Pelotonal watches link by themselves. Headphones have a page of their own. */
+    /** The Pelotonal watches link by themselves. Headphones and heart rate straps have pages of their own. */
     private void watches() {
         below(null);
         FrameLayout p=page("Pelotonal watches");
         Look.button(a,p,"Headphones",780,0,220,64,Look.FILL,this::headphones);
         WatchRow[] rows=new WatchRow[WatchAssignments.SIZE];
-        for(int i=0;i<rows.length;i++)rows[i]=new WatchRow(p,i,84+i*96);
-        TextView hint=Look.lines(p,"",4,292,980,3,22,Look.regular(a),Look.SECOND);
+        for(int i=0;i<rows.length;i++)rows[i]=new WatchRow(p,i,84+i*90);
+        StrapRow strap=new StrapRow(p,84+rows.length*90);
+        TextView hint=Look.lines(p,"",4,84+rows.length*90+96,980,2,21,Look.regular(a),Look.SECOND);
         refresh=()->{
             WatchCount c=WatchLink.get(a).count();
             int turn=WatchLink.get(a).turn();
             for(int i=0;i<rows.length;i++)rows[i].show(c.by[i],turn==1<<i);
+            strap.show(HeartStraps.get(a).status(host.personId()),host.personName());
             put(hint,hint(c));
         };
         refresh.run();
+    }
+    static String bluetoothLine(boolean ears,int watches,int straps) {
+        java.util.ArrayList<String> parts=new java.util.ArrayList<>(3);
+        if(ears)parts.add("Headphones");
+        if(watches>0)parts.add(watches==1?"1 watch":watches+" watches");
+        if(straps>0)parts.add(straps==1?"1 strap":straps+" straps");
+        return parts.isEmpty()?"No watch or strap":android.text.TextUtils.join(", ",parts);
     }
     static String hint(WatchCount c) {
         if(c.by.length==0)return "No watches configured.";
@@ -366,10 +383,10 @@ final class Drawer {
         WatchRow(FrameLayout p,int wearer,int y) {
             slot=wearer;
             if(wearer>0)Look.line(p,84,y,Look.WIDE-84);
-            face=Look.middle(p,"",0,y+16,64,64,26,Look.title(a),Look.LABEL);
-            title=Look.words(p,"",84,y+14,680,36,27,Look.semi(a),Look.LABEL);
-            line=Look.words(p,"",84,y+51,700,30,22,Look.medium(a),Look.SECOND);
-            state=Look.right(p,"",800,y,200,96,24,Look.medium(a),Look.SECOND);
+            face=Look.middle(p,"",0,y+13,64,64,26,Look.title(a),Look.LABEL);
+            title=Look.words(p,"",84,y+11,680,36,27,Look.semi(a),Look.LABEL);
+            line=Look.words(p,"",84,y+48,700,30,22,Look.medium(a),Look.SECOND);
+            state=Look.right(p,"",800,y,200,90,24,Look.medium(a),Look.SECOND);
         }
         void show(WatchCount.Watch w,boolean turn) {
             String name=WatchLink.get(a).wearerName(slot);
@@ -388,6 +405,41 @@ final class Drawer {
             put(line,text);
             put(state,!assigned?"Unassigned":w!=null?"Linked":"Not linked");
             state.setTextColor(w!=null?Look.LABEL:Look.SECOND);
+        }
+    }
+    /** Heart rate strap row inside the Bluetooth drawer page; taps through to HeartPage. */
+    private final class StrapRow {
+        private final FrameLayout disc;
+        private final DrawerIcon art;
+        private final TextView title,line,state;
+        private String shown="";
+        StrapRow(FrameLayout p,int y) {
+            Look.line(p,84,y,Look.WIDE-84);
+            FrameLayout row=GymScreen.place(p,new FrameLayout(a),0,y,Look.WIDE,90);
+            disc=Look.box(row,0,13,64,64,Look.RAISED,32);
+            art=GymScreen.place(disc,new DrawerIcon(a,DrawerIcon.Kind.HEART,30,Look.LABEL),0,0,64,64);
+            title=Look.words(row,"Heart rate strap",84,11,680,36,27,Look.semi(a),Look.LABEL);
+            line=Look.words(row,"",84,48,660,30,22,Look.medium(a),Look.SECOND);
+            state=Look.right(row,"",760,0,182,90,24,Look.medium(a),Look.SECOND);
+            GymScreen.place(row,new Look.Art(a,Look.Mark.NEXT,Look.THIRD),Look.WIDE-48,0,40,90);
+            Look.tap(a,row,"Heart rate strap",24,Drawer.this::heartStrap);
+        }
+        void show(HeartStraps.Status s,String person) {
+            String sub;
+            if(!s.paired())sub=person==null || person.isEmpty()?"Bluetooth heart rate strap":"Tap to find a strap for "+person;
+            else if(s.bpm>0)sub=s.name+" · "+s.bpm+" bpm";
+            else if(!s.status.isEmpty())sub=s.name+" · "+s.status;
+            else sub=s.name;
+            String right=s.bpm>0?s.bpm+" bpm":s.connected?"Connected":s.paired()?"Saved":"Set up";
+            String key=sub+"|"+right+"|"+s.connected;
+            if(key.equals(shown))return;
+            shown=key;
+            disc.setBackground(Look.shape(s.connected?Look.LABEL:Look.RAISED,32));
+            art.show(DrawerIcon.Kind.HEART,s.connected?Look.GROUND:Look.LABEL);
+            put(title,"Heart rate strap");
+            put(line,sub);
+            put(state,right);
+            state.setTextColor(s.connected?Look.LABEL:Look.SECOND);
         }
     }
     /** A page of its own. It would cover the dial and its off button, so not with weight on; an open workout pauses. */

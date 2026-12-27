@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 /** The powered workout on the screen. Owns its own layer over the app, gives LiftSession the clock, sound and weights
  *  from the home server, and hands every wish to it. Holds no rule about weight: those live in LiftSession and MotorLink.
  *  Main thread only; files and network on "work". */
-final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,LiftMenu.Owner,WatchLink.Owner {
+final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,LiftMenu.Owner,WatchLink.Owner,HeartStraps.Owner {
     private static final String TAG="HomeGymLift";
     static final long PULSE_MS=5000;                   // an older heart rate is not shown
     private static final long TICK_MS=100,LINGER_MS=60000,DARK_MS=600000,ALARM_MS=2000,CHEER_MS=8000;
@@ -37,6 +37,7 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
     private final LiftControl motor;
     private final Sounds sounds;
     private final WatchLink watches;
+    private final HeartStraps straps;
     private LiftSession session;
     private Workout workout;
     private LiftView view;
@@ -69,6 +70,8 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
         motor=MotorLink.here(a);
         watches=WatchLink.get(a);
         watches.owner(this);
+        straps=HeartStraps.get(a);
+        straps.owner(this);
         CueBook.open(a);
     }
 
@@ -380,6 +383,7 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
     @Override public void changed(LiftView v) {
         view=v;workout=v.workout;                      // a partner may have joined
         watches.show(v);
+        straps.show(v);
         String place="stage "+v.stage+" turn "+v.token,words=v.notice==null?"":v.notice;
         if(!place.equals(logged)){logged=place;Log.i(TAG,place);}
         if(!words.equals(said)){said=words;if(!words.isEmpty())Log.i(TAG,"says "+words);}
@@ -591,6 +595,7 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
         main.removeCallbacks(leave);
         openLink();
         watches.open();
+        straps.open();
     }
     void pause() {
         front=false;
@@ -607,7 +612,8 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
         if(hud!=null)hud.close();
         session=null;
         watches.leave(this);
-        if(holder==this){holder=null;motor.close();}   // also when only the page goes and the process stays: nobody would close it later
+        straps.leave(this);
+        if(holder==this){holder=null;straps.close();motor.close();}   // also when only the page goes and the process stays: nobody would close it later
     }
 
     // ---------------------------------------------------------------- the watches
@@ -624,6 +630,13 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
     }
     /** Every value is saved, the newest one is shown. */
     @Override public void heart(int lifter,long wallMs,int bpm) {
+        if(session==null || lifter<0 || lifter>=beats.length || bpm<30 || bpm>240)return;
+        long at=now();
+        straps.watchHeart(lifter,at);
+        beats[lifter]=bpm;beatAt[lifter]=at;
+        session.heart(lifter,bpm);
+    }
+    @Override public void strapHeart(int lifter,long wallMs,int bpm) {
         if(session==null || lifter<0 || lifter>=beats.length || bpm<30 || bpm>240)return;
         beats[lifter]=bpm;beatAt[lifter]=now();
         session.heart(lifter,bpm);
@@ -858,6 +871,7 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
         session=null;workout=null;view=null;discarded=false;ghosts=null;cheered=0;
         java.util.Arrays.fill(beatAt,0);
         watches.show(null);
+        straps.show(null);
         clear();
         if(front)openLink();
         a.lifted(guest);
