@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/pictures/logo.png" height="96" alt="The Pelotonal logo: the oto in the name, which is also a bike"></p>
+
 # Pelotonal
 
 **Open-source software for the smart gym you already own.** One app for your Tonal, one for your Peloton Bike+, one for your iPhone and

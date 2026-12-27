@@ -1,49 +1,34 @@
 #!/usr/bin/env python3
-"""Draws the icon of the phone and watch apps, a wheel with a barbell through it, without any library: python3 phone-app/tools/make_icon.py"""
+"""Draws the Pelotonal icon, the "oto" in the name that is also a bike and a barbell, without any library.
+
+python3 make_icon.py OUT.png [SIZE]"""
 
 import math
 import struct
+import sys
 import zlib
 from pathlib import Path
 
-BOX, MIDDLE = 1024, 512
-DARK, BLUE, DIM, AMBER, WHITE = (0x0E, 0x10, 0x14), (0x50, 0xA5, 0xFF), (0x36, 0x6A, 0xA4), (0xFF, 0xC8, 0x3D), (0xFF, 0xFF, 0xFF)
-RIM, OPEN = 296, 36     # the wheel's radius, and how many degrees above and below the bar it is open
+BOX = 1024
+CREAM, INK, ORANGE = (0xF5, 0xF2, 0xEC), (0x15, 0x17, 0x1B), (0xFF, 0x4B, 0x2B)
+LEFT, RIGHT, AXLE, RADIUS, HALF = 268, 756, 584, 132, 36    # the two wheels, and half the width of every line
 
 
-def spoke(degrees, side):
-    a = math.radians(degrees)
-    return (MIDDLE + 84 * math.cos(a), MIDDLE + side * 84 * math.sin(a)), (MIDDLE + 236 * math.cos(a), MIDDLE + side * 236 * math.sin(a)), 12, DIM
+def wheel(x, y, middle):
+    return HALF - abs(math.hypot(x - middle, y - AXLE) - RADIUS)
 
 
-# Strokes with round ends: from, to, half their width, color.
-STROKES = [spoke(d, side) for d in (50, 90, 130) for side in (-1, 1)] + [
-    ((212, 512), (812, 512), 23, WHITE),
-    ((206, 410), (206, 614), 35, AMBER),
-    ((818, 410), (818, 614), 35, AMBER),
-    ((118, 458), (118, 566), 26, AMBER),
-    ((906, 458), (906, 566), 26, AMBER),
-]
+def bar(x, y):
+    return HALF - math.hypot(x - min(max(x, LEFT), RIGHT), y - (AXLE - RADIUS))
 
 
-def line(x, y, stroke):
-    (ax, ay), (bx, by), half, _ = stroke
-    dx, dy = bx - ax, by - ay
-    along = min(max(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0), 1)
-    return half - math.hypot(x - ax - along * dx, y - ay - along * dy)
-
-
-def rim(x, y, half=29):
-    dx, dy = abs(x - MIDDLE), abs(y - MIDDLE)
-    if math.degrees(math.atan2(dy, dx)) >= OPEN:
-        return half - abs(math.hypot(dx, dy) - RIM)
-    a = math.radians(OPEN)
-    return half - math.hypot(dx - RIM * math.cos(a), dy - RIM * math.sin(a))
+def stem(x, y):
+    return HALF - math.hypot(x - (LEFT + RIGHT) / 2, y - min(max(y, 300), AXLE + RADIUS))
 
 
 def pixel(x, y, scale):
-    color = DARK
-    for inside, new in [(rim(x, y), BLUE)] + [(line(x, y, s), s[3]) for s in STROKES]:
+    color = CREAM
+    for inside, new in ((max(wheel(x, y, LEFT), wheel(x, y, RIGHT), bar(x, y)), INK), (stem(x, y), ORANGE)):
         much = min(max(inside * scale + .5, 0), 1)
         if much:
             color = tuple(old + (n - old) * much for old, n in zip(color, new))
@@ -62,7 +47,6 @@ def picture(size):
 
 
 if __name__ == "__main__":
-    for app in ("phone-app", "watch-app"):
-        path = Path(__file__).resolve().parents[2] / app / "App/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
-        path.write_bytes(picture(BOX))
-        print(path)
+    out = Path(sys.argv[1])
+    out.write_bytes(picture(int(sys.argv[2]) if len(sys.argv) > 2 else BOX))
+    print(out)

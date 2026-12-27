@@ -11,6 +11,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.TextClock;
 import android.widget.TextView;
 
@@ -71,7 +72,8 @@ final class Welcome extends FrameLayout {
         if(home) {
             small(a,Mark.PERSON,Guest.NAME,360,low,a::guest);
             small(a,Mark.ADD,"Add Profile",560,low,a::addProfile);
-            middle(this,"Pelotonal",390,1806,300,64,24,semi(a),SECOND);
+            place(this,new ImageView(a),450,1821,58,34).setImageResource(R.drawable.logo);
+            middle(this,"Pelotonal",425,1806,300,64,24,semi(a),SECOND);
             View logo=place(this,new View(a),390,1796,300,84);
             logo.setContentDescription("Pelotonal settings");
             logo.setOnLongClickListener(v->{a.householdSettings();return true;});

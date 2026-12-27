@@ -92,7 +92,7 @@ At your own risk. It can cost you Peloton's warranty or support.
 
 1. Turn on developer options and USB debugging in the Android settings of the tablet.
 2. Connect a computer with `adb`, allow it on the tablet, and check with `adb devices` that it is the bike.
-3. `adb install -r pelotonal-bike-0.1.1.apk`, with the name of the file you downloaded. Your own build is `app/build/outputs/apk/release/app-release.apk`.
+3. `adb install -r pelotonal-bike-0.1.2.apk`, with the name of the file you downloaded. Your own build is `app/build/outputs/apk/release/app-release.apk`.
 4. Open **Pelotonal** and make a profile.
 
 Peloton's app stays installed. If you want the bike to start with this one, open Control Center and **Home setup**.
