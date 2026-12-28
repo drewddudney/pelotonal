@@ -39,7 +39,7 @@ final class Dashboard extends FrameLayout {
     private final int peak;
     private final NumberFormat numbers = NumberFormat.getInstance(Locale.US);
     private final ScrollView scroll;
-    private final FrameLayout content,days,hero,board;
+    private final FrameLayout content,days,hero,friends,board;
     private final java.util.Map<Integer,JSONArray> schedule=new java.util.HashMap<>();
     private final java.util.Map<String,Integer> byId=new java.util.HashMap<>();
     private int dayOffset, firstOffset = -2, daily = -1, alternate = -1;
@@ -86,12 +86,25 @@ final class Dashboard extends FrameLayout {
         head();
         days=place(content,new FrameLayout(a),0,WEEK,1080,122);
         hero=place(content,new FrameLayout(a),0,HERO,1080,PICTURE);
+        friends=place(content,new FrameLayout(a),0,HERO+PICTURE,1080,0);
         board=place(content,new FrameLayout(a),0,HERO+PICTURE,1080,LayoutParams.WRAP_CONTENT);
         board();
         box(this,0,0,1080,34,GROUND,0);                    // nothing runs through the clock
         fade(this,34,46,true,GROUND);
         fade(this,1760,160,false,GROUND);
+        if(household && !a.guestHere()) {
+            friends(FriendsDesk.known(a.primary.uid));
+            FriendsDesk.glance(a.primary,(now,why)->{if(isAttachedToWindow() && now!=null && !now.text.equals(told)){friends(now);refresh();}});
+        }
         refresh();
+    }
+    private int social;                                    // how much room it takes, 0 = this person does not use Friends
+    private String told="";                                // what the row of friends was made from
+    private void friends(Friends now) {
+        told=now==null?"":now.text;
+        friends.removeAllViews();
+        social=FriendsPage.card(a,friends,now);
+        friends.getLayoutParams().height=social;
     }
 
     private void head() {
@@ -265,7 +278,8 @@ final class Dashboard extends FrameLayout {
         hero.removeAllViews();
         int tall=noSelection()?empty():workout();
         hero.getLayoutParams().height=tall;
-        ((LayoutParams)board.getLayoutParams()).topMargin=HERO+tall+56;
+        ((LayoutParams)friends.getLayoutParams()).topMargin=HERO+tall+56;
+        ((LayoutParams)board.getLayoutParams()).topMargin=HERO+tall+56+social;
         content.requestLayout();
     }
 

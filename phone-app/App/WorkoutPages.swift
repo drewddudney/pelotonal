@@ -63,6 +63,7 @@ struct WorkoutPage: View {
                     Label("Start it on the trainer, under Custom Workouts.", systemImage: "dumbbell").font(.footnote).foregroundStyle(.secondary)
                 }
             }
+            if store.friends?.on == true { ShareWorkoutButton(workout: workout) }
             if workout.madeHere == true, store.person.canWrite {
                 Button("Remove from the trainer", systemImage: "trash", role: .destructive) { isRemoving = true }.glass()
                     .confirmationDialog("Remove “\(workout.title)”? What was already lifted stays.", isPresented: $isRemoving, titleVisibility: .visible) {

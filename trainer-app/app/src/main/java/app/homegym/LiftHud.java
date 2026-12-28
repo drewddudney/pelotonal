@@ -674,7 +674,7 @@ final class LiftHud extends FrameLayout {
         rest.show(page?v:null,f,accent,now);
         dark.take(v.stage==LiftView.Stage.REST);
         size.show(v,f,page,partner);
-        lights.follow(v,!modesOpen && v.tip.isEmpty() && middle.getAlpha()>0,size.small && partner,!size.small && !page);
+        lights.follow(v,!modesOpen && v.tip.isEmpty() && middle.getAlpha()>0,size.small && !size.none && partner,!size.small && !page);
         deck.key(page?1:0);
         guide.show(v.stage==LiftView.Stage.READY && !f.floor?owner.movement(v.turn.movementId):null,v,accent,owner.height(Math.max(0,v.lifter)));
         ghost.take(v,f,accent,!modesOpen);
@@ -717,10 +717,16 @@ final class LiftHud extends FrameLayout {
 
     /** One clip per movement; it goes on while weight, reps and sets change. */
     private void picture(LiftView v) {
+        if(v==null || v.stage==null)return;
         LiftTurn t=v.turn;
         if((v.stage==LiftView.Stage.GAP || v.stage==LiftView.Stage.HANDOVER || v.stage==LiftView.Stage.REST) && t!=null
                 && (t.kind==LiftTurn.Kind.REST || t.status!=LiftTurn.Status.OPEN) && v.next!=null)t=v.next;
         if(t==null || t.kind==LiftTurn.Kind.REST || t.movementId==null)return;
+        if(size.none){                                 // nothing is played that nobody sees
+            if(video!=null){PiMedia.stop(video);picture.removeView(video);video=null;}
+            videoId="";
+            return;
+        }
         if(t.movementId.equals(videoId))return;
         videoId=t.movementId;
         if(video!=null){PiMedia.stop(video);picture.removeView(video);}
@@ -733,27 +739,31 @@ final class LiftHud extends FrameLayout {
     void close(){lights.stop();if(video!=null)PiMedia.stop(video);video=null;videoId="";}
     @Override protected void onDetachedFromWindow(){close();super.onDetachedFromWindow();}
 
-    /** The movement's video over the whole screen, or in a small box on black. One choice for the trainer, kept. */
+    /** The movement's video over the whole screen, in a small box on black, or none: then the music has the page. One choice for the trainer, kept. */
     private final class VideoSize extends Part {
         private static final float SHARE=.2f;
         private final android.content.SharedPreferences prefs=a.getSharedPreferences("lift-screen",0);
         private final View toggle,box;
-        private boolean small,placed;
+        private boolean small,none,placed;             // none: small too, and the box stays away
         private int[] at={0,0};
         VideoSize() {
             super(LiftHud.this.a,LiftHud.this,984,212,80,80);
             small=prefs.getBoolean("smallVideo",false);
+            none=small && prefs.getBoolean("noVideo",false);
             toggle=button("Video size",976,204,96,96,48,this::turn);
-            box=button("Make the video big",0,0,Math.round(1080*SHARE),Math.round(1920*SHARE),22,this::turn);
+            box=button("Make the video big",0,0,Math.round(1080*SHARE),Math.round(1920*SHARE),22,()->set(false,false));
             picture.setPivotX(0);picture.setPivotY(0);
             picture.setOutlineProvider(new android.view.ViewOutlineProvider() {
                 @Override public void getOutline(View v,android.graphics.Outline o){o.setRoundRect(0,0,1080,1920,22/SHARE);o.setAlpha(0);}
             });
         }
-        private void turn() {
-            small=!small;placed=false;
-            prefs.edit().putBoolean("smallVideo",small).apply();
+        /** Big, small, none, and big again. */
+        private void turn(){set(!none,small && !none);}
+        private void set(boolean small,boolean none) {
+            this.small=small;this.none=none;placed=false;
+            prefs.edit().putBoolean("smallVideo",small).putBoolean("noVideo",none).apply();
             refresh();
+            picture(view);
         }
         void show(LiftView v,Face f,boolean page,boolean partner) {
             int[] to=small?spot(v.stage,f.floor,partner):new int[]{0,0};
@@ -765,12 +775,12 @@ final class LiftHud extends FrameLayout {
                 box.setTranslationX(to[0]);box.setTranslationY(to[1]);
                 at=to;placed=true;
             }
-            int want=small && page?INVISIBLE:VISIBLE;      // between sets the numbers need the place
+            int want=none || small && page?INVISIBLE:VISIBLE;      // between sets the numbers need the place
             if(picture.getVisibility()!=want)picture.setVisibility(want);
             deck.seen(!small);dark.seen(page && !small);
-            seen(!page);on(toggle,!page);on(box,small && !page);
-            label(toggle,small?"Make the video big":"Make the video small");
-            key(small?1:0);
+            seen(!page);on(toggle,!page);on(box,small && !none && !page);
+            label(toggle,none?"Show the video":small?"Hide the video":"Make the video small");
+            key(none?2:small?1:0);
         }
         /** Big: the lights lie over the video. Small: under it, on black. */
         private void layers() {
@@ -782,8 +792,9 @@ final class LiftHud extends FrameLayout {
         }
         @Override void paint(Canvas c) {
             glass(c,984,212,1064,292,40);
-            if(small){fill(WHITE);round(c,1011,234,1037,270,5);return;}
+            if(none){fill(WHITE);round(c,1011,234,1037,270,5);return;}
             stroke(WHITE,3);round(c,1007,232,1041,272,6);
+            if(small){c.drawLine(1002,274,1046,230,p);return;}
             fill(WHITE);round(c,1013,250,1025,266,3);
         }
     }

@@ -17,8 +17,8 @@ final class Verse extends View {
     /** Under the big line, over the buttons. Between the arm guides, and narrower beside the small video. */
     static final int X=170,Y=1150,WIDE=740,TALL=92;
     private static final int ROOM=720,ROOM_BESIDE=540,SIZE=50,BASE=62,IVORY=0xfffff0dc;
-    static final int LEAD=260;                         // so early, as a line needs to be there when it is sung
-    private static final int OUT=240,GAP=150,IN=480;
+    private static final int OUT=180,GAP=120,IN=300;
+    static final int LEAD=GAP+IN;                      // so early that a line stands there when it is sung
 
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.SUBPIXEL_TEXT_FLAG);
     private final boolean motion;

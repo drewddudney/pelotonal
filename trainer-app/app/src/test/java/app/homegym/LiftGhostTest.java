@@ -72,6 +72,25 @@ public class LiftGhostTest {
         assertArrayEquals(new String[]{"44.5","10","445","52"},LiftGhost.row(44.5f,10,445,52.4f));
         assertArrayEquals(new String[]{"5","0","0","–"},LiftGhost.row(5,0,0,0));
     }
+    /** At the top of a rep the dial counts it, and so does the card. */
+    @Test public void aRepCountsOnTheCardAsSoonAsOnTheDial() {
+        LiftTurn t=turn("x",1);
+        t.spec=new LoadSpec(385,0,0,0,0);t.rules=new RepRules(true,true,false,true,false,true,10);
+        List<RepResult> over=new ArrayList<>();
+        LiftGhost.Past then=past("x",1,10,770);
+        for(int counted=1;counted<=10;counted++) {
+            double lb=LiftGhost.open(over,t,counted);
+            for(RepResult r:over)lb+=r.volume;
+            assertEquals(77.0*counted,lb,.001);
+            assertEquals(counted==9?"One more rep to match":counted==10?"Volume matched":LiftGhost.pounds(770-77*counted)+" lb to match",
+                    LiftGhost.caption(counted,(float)lb,then,LiftGhost.each(over,counted,77,(float)lb,770,true),false));
+            RepResult r=new RepResult();
+            r.number=counted;r.volume=77;r.base=38.5;
+            over.add(r);
+            assertEquals("nothing twice",0,LiftGhost.open(over,t,counted),0);
+        }
+        t.spec=null;assertEquals("as the one before",77,LiftGhost.open(over,t,11),0);
+    }
     @Test public void timesOfTheServer() {
         assertEquals(978350400000L,LiftGhost.time("2001-01-01T12:00:00.123+00:00"));
         assertEquals(978350400000L,LiftGhost.time("2001-01-01T12:00:00Z"));

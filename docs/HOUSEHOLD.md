@@ -106,6 +106,11 @@ already on that phone.
 
 You also choose there who gets the two places for watches on each machine.
 
+## 6. Friends (optional)
+
+Everybody can follow friends in other homes and share their own workouts and rides. It's off until somebody turns it on for themselves, on the
+trainer or the phone. What is public then, and which servers pass it on: [FRIENDS.md](FRIENDS.md).
+
 ## The same without a browser
 
     python3 server/manage_gym.py --data ~/pelotonal-data status
@@ -118,6 +123,7 @@ You also choose there who gets the two places for watches on each machine.
     python3 server/manage_gym.py --data ~/pelotonal-data slots --trainer Alex Sam --bike Sam -
     python3 server/manage_gym.py --data ~/pelotonal-data bike Studio --person Alex --person Sam
     python3 server/manage_gym.py --data ~/pelotonal-data competition --monthly-dollars 25 --start 2027-01
+    python3 server/manage_gym.py --data ~/pelotonal-data friends
 
 `login` works only with `--tailscale`. `permissions` replaces the whole list, and `--write` includes reading. With `slots`
 the first name gets the first place, and a dash leaves a place empty. A key is shown once, when it's made: don't keep it in a log.

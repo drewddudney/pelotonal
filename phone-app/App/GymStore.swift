@@ -33,6 +33,9 @@ final class GymStore {
     var calendar: HouseholdCalendar { household.calendar }
     var lifting: Lifting { byPerson[person.key] ?? Lifting() }
     var month: RaceMonth? { race?.current }
+    /// Whether the person shown can have friends in other homes: the server knows how, and this phone may change something.
+    var hasFriends: Bool { household.hasFriends && person.canWrite }
+    var friends: GymFriends? { hasFriends ? friendsByPerson[person.key] : nil }
     var todaysWorkout: GymCustomWorkout? { lifting.today.flatMap { id in lifting.workouts?.first { $0.workoutId == id } } }
 
     private let client: GymClient
@@ -40,6 +43,8 @@ final class GymStore {
     private var byPerson: [String: Lifting] = [:]
     private var running: (person: String, task: Task<Void, Never>)?
     private var workoutChanges = 0
+    private var friendsByPerson: [String: GymFriends] = [:]
+    private var friendsChanges = 0
     private var started = false
     private static func chosen(_ address: ServerAddress) -> String { "person-" + address.folderName }
 
@@ -123,16 +128,17 @@ final class GymStore {
             household = now
             person = now.people.first { $0.key == person.key } ?? now.owner
         }
-        let key = person.key, changes = workoutChanges, known = movements
+        let key = person.key, changes = workoutChanges, known = movements, asksFriends = hasFriends, oldFriends = friendsChanges
         async let moves = Self.ask { known.isEmpty ? try await client.movements() : known }
         async let summary = Self.ask { try await client.summary(key) }
         async let page = Self.ask { try await client.activities(key) }
         async let workouts = Self.ask { try await client.customWorkouts(key) }
         async let plan = Self.ask { try await client.plan(key) }
         async let rides = Self.ask { try await client.rides(for: now) }
+        async let friends = asksFriends ? try? await client.friends(key) : nil           // their own page says what is wrong with them
 
         let newMoves = take(await moves), newSummary = take(await summary), newPage = take(await page)
-        let newWorkouts = take(await workouts), newPlan = take(await plan), newRides = take(await rides)
+        let newWorkouts = take(await workouts), newPlan = take(await plan), newRides = take(await rides), newFriends = await friends
         guard !Task.isCancelled else { return }
 
         if let newMoves, newMoves != known {
@@ -155,6 +161,7 @@ final class GymStore {
         if let newPlan { next.today = newPlan?.openToday }
         if next != byPerson[key] { byPerson[key] = next }
         if let newRides { show(newRides, people: now.people) }
+        if let newFriends, oldFriends == friendsChanges { friendsByPerson[key] = newFriends }
         if !isSaved {
             error = problem
             if problem == nil { updated = Date() }
@@ -206,5 +213,34 @@ final class GymStore {
     private func reloadWorkouts(_ key: String) async {
         workoutChanges += 1
         if let workouts = try? await client.customWorkouts(key) { byPerson[key]?.workouts = workouts }
+    }
+
+    // MARK: Friends
+
+    func lookAtFriends() async throws {
+        let key = person.key, changes = friendsChanges
+        let page = try await client.friends(key)
+        if changes == friendsChanges, friendsByPerson[key] != page { friendsByPerson[key] = page }
+    }
+    /// The server answers every change with the new page. A page that was asked for before the change is older than that.
+    func changeFriends(_ work: @Sendable (GymClient, String) async throws -> GymFriends) async throws {
+        let key = person.key
+        friendsChanges += 1
+        let page = try await work(client, key)
+        friendsChanges += 1
+        friendsByPerson[key] = page
+    }
+    func sawFriends() async {
+        let key = person.key
+        guard (try? await client.seenFriends(key)) != nil else { return }
+        friendsByPerson[key]?.unseen = 0
+    }
+    /// A friend's workout becomes one of the person's own.
+    func saveFriendsWorkout(_ post: GymFriends.Post) async throws -> GymCustomWorkout {
+        let key = person.key
+        let saved = try await client.save(key, post: post.id)
+        await reloadWorkouts(key)
+        guard let workout = byPerson[key]?.workouts?.first(where: { $0.workoutId == saved.workoutId }) else { throw GymError.unreadable("workout") }
+        return workout
     }
 }

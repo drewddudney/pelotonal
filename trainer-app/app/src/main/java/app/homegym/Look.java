@@ -218,7 +218,7 @@ final class Look {
             if(ends)b.setTextColor(0xffff6961);
             y+=88;
         }
-        String no=options.length==0?"Close":"Cancel";
+        String no=options.length==0 || options[0].startsWith("Open ")?"Close":"Cancel";      // where nothing happens there is nothing to cancel
         TextView b=middle(panel,no,110,y,560,76,25,semi(a),options.length==0?LABEL:SECOND);
         if(options.length==0)b.setBackground(shape(RAISED,38));
         tap(a,b,no,38,close);

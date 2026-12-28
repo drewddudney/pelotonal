@@ -21,6 +21,7 @@ public class MusicTest {
         volatile int soundCount,denyPasses,stallMs;
         volatile boolean breakSound,refuse;
         volatile int artRequests,artDelay;
+        final List<String> looks=new CopyOnWriteArrayList<>();
         private final Object lock=new Object();
         private JSONObject state=new JSONObject("{version:1,mediaVersion:0,hasMedia:false,live:false,transportState:'NO_MEDIA_PRESENT',volume:100,mute:false}");
         volatile String pass="pass-musictest-one1";
@@ -74,7 +75,7 @@ public class MusicTest {
                         buttons.add(c.getString("action")+(known?"":" old"));
                         answer(out,known?200:409,"application/json","{}".getBytes());
                     } else if(path.startsWith("/local/cast/art?")){artRequests++;if(artDelay>0)Thread.sleep(artDelay);answer(out,503,"text/plain",new byte[0]);}
-                    else if(path.equals("/local/cast/now"))answer(out,200,"application/json","{\"artVersion\":1,\"durationMs\":180000,\"positionMs\":61000,\"playing\":true}".getBytes());
+                    else if(path.startsWith("/local/cast/now")){looks.add(path);answer(out,200,"application/json","{\"artVersion\":1,\"durationMs\":180000,\"positionMs\":61000,\"playing\":true}".getBytes());}
                     else if(path.startsWith("/local/cast/media")){soundCount++;sound(out);return;}
                     else answer(out,404,"application/json","{}".getBytes());
                 }
@@ -291,6 +292,18 @@ public class MusicTest {
         service.song(2);
         until("new title",()->now().title.equals("Song 2"));
         assertEquals(0,now().lengthMs);
+    }
+
+    /** The service looks words up on the internet, so it is asked for them only while they are shown. */
+    @Test public void theWordsAreAskedForOnlyWhileTheyAreOn() throws Exception {
+        service.song(1);
+        until("song",()->now().playing);
+        on(music::look);
+        until("first look",()->now().lengthMs>0);
+        Thread.sleep(1100);
+        on(()->{music.lyrics=true;music.look();});
+        until("second look",()->service.looks.size()==2);
+        assertEquals(java.util.Arrays.asList("/local/cast/now","/local/cast/now?lyrics=1"),service.looks);
     }
 
     @Test public void theVolumeDoesNotJumpWhenPollingFails() throws Exception {

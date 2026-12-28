@@ -38,7 +38,7 @@ STATS_EVERY = 300.0     # and one every 5 minutes in between
 LINK_HEAD = struct.Struct('>cI')
 LINK_MAX = 6 * 1024 * 1024
 LINK_HEARTBEAT, LINK_TIMEOUT = 2.0, 10.0
-CONTROL_WAIT = 12.0
+CONTROL_WAIT, WORDS_WAIT = 12.0, 60.0
 
 _log_lock = threading.Lock()
 _log_path = None
@@ -94,6 +94,10 @@ class JitterBuffer:
 
     def _ms(self, n):
         return int(n * 1000 // BYTES_PER_SECOND)
+
+    def waiting_ms(self):
+        with self.cond:
+            return self._ms(len(self.data))
 
     def _report(self, why):
         s = self.session
@@ -207,13 +211,14 @@ class JitterBuffer:
 
 class Link:
     """The one connection to the relay (frames: see airplay2_relay.py), opened again when it breaks: after 1 s, then up
-    to 5 s apart. Sound goes to the jitter buffer, metadata to music.py, buttons out and their answers in."""
+    to 5 s apart. Sound goes to the jitter buffer, metadata to music.py, buttons and questions out, their answers in."""
 
     def __init__(self, host, port, cast, jitter):
         self.host, self.port, self.cast, self.jitter = host, port, cast, jitter
         self.send_lock, self.lock = threading.Lock(), threading.Lock()
         self.sock = None
         self.waiting, self.serial = {}, 0
+        self.finds_words = False        # an older relay hangs up when it is asked
 
     def send(self, kind, payload):
         sock = self.sock
@@ -222,31 +227,46 @@ class Link:
         with self.send_lock:
             sock.sendall(LINK_HEAD.pack(kind, len(payload)) + payload)
 
-    def press(self, action):
-        """One button of the app. True = the phone took it."""
+    def ask(self, kind, question, wait):
+        """The relay's answer, or None when none came in time. OSError = there is no link."""
         with self.lock:
             self.serial += 1
-            ident, done = self.serial, threading.Event()
-            self.waiting[ident] = [done, None]
+            ident, slot = self.serial, [threading.Event(), None]
+            self.waiting[ident] = slot
         try:
-            self.send(b'C', json.dumps({'id': ident, 'action': action}).encode())
-            done.wait(CONTROL_WAIT)
-            result = self.waiting[ident][1] or {'ok': False, 'via': 'link', 'status': 'timeout'}
-        except OSError as error:
-            result = {'ok': False, 'via': 'none', 'status': type(error).__name__}
+            self.send(kind, json.dumps({'id': ident, **question}).encode())
+            slot[0].wait(wait)
+            return slot[1]
         finally:
             with self.lock:
                 del self.waiting[ident]
-        log('CONTROL action=%s via=%s status=%s' % (action, result['via'], result['status']))
-        return result['ok']
+
+    def press(self, action):
+        """One button of the app. True = the phone took it."""
+        try:
+            result = self.ask(b'C', {'action': action}, CONTROL_WAIT) or {'via': 'link', 'status': 'timeout'}
+        except OSError as error:
+            result = {'via': 'none', 'status': type(error).__name__}
+        log('CONTROL action=%s via=%s status=%s' % (action, self._plain(result.get('via')),
+                                                    self._plain(result.get('status'))))
+        return result.get('ok') is True
+
+    def words(self, title, artist, album, seconds):
+        """The words of a song, looked up by the relay: the trainer itself needs no internet."""
+        if not self.finds_words:
+            raise OSError('the relay cannot look up words')
+        answer = self.ask(b'L', {'title': title, 'artist': artist, 'album': album, 'seconds': seconds}, WORDS_WAIT)
+        lines = answer.get('lines') if answer else None
+        if not isinstance(lines, list):
+            raise OSError('no answer')
+        return lines
 
     def _answer(self, payload):
         value = json.loads(payload)
         with self.lock:
             slot = self.waiting.get(value.get('id'))
             if slot is not None:
-                slot[1] = {'ok': value.get('ok') is True, 'via': self._plain(value.get('via')),
-                           'status': self._plain(value.get('status'))}
+                slot[1] = value
                 slot[0].set()
 
     @staticmethod
@@ -315,9 +335,11 @@ class Link:
                         if value.get('playing') is False:
                             self.jitter.flush()
                         self.cast.tell(value)
-                elif kind == b'C':
+                elif kind in (b'C', b'L'):
                     self._answer(payload)
-                elif kind not in (b'H', b'S'):
+                elif kind == b'S':
+                    self.finds_words = json.loads(payload).get('lyrics') is True
+                elif kind != b'H':
                     raise ValueError('unknown frame')
         except EOFError:
             reason = 'peer-closed'
@@ -327,7 +349,7 @@ class Link:
             reason = type(error).__name__
         finally:
             done.set()
-            self.sock = None
+            self.sock, self.finds_words = None, False
             sock.close()
             self.cast.tell({'playing': False})
             log('LINK_DOWN reason=%s secs=%d pcmBytes=%d metaBytes=%d' % (reason, int(time.monotonic() - started),
@@ -371,7 +393,7 @@ def serve(host, port, name, http_port, stop):
     cast = music.attach(server, name=name)
     jitter = JitterBuffer(cast.sound)
     link = Link(host, port, cast, jitter)
-    cast.remote = link.press
+    cast.remote, cast.words, cast.waiting = link.press, music.Words(link.words), jitter.waiting_ms
     threading.Thread(target=jitter.run, args=(stop,), daemon=True, name='jitter').start()
     threading.Thread(target=link.run, args=(stop,), daemon=True, name='link').start()
     log('SERVICE_READY http=%d relay=%s:%d name=%s' % (server.server_port, host, port, name))

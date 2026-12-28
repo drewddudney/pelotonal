@@ -84,6 +84,7 @@ final class MusicLights extends View {
         boolean random=motion && prefs.getBoolean(SHUFFLE,false);
         Mode choice=motion?selected(prefs):Mode.OFF;
         boolean lyrics=prefs.getBoolean(WORDS,false);
+        music.lyrics=lyrics;
         MusicNow song=music.now();
         MusicOutput next=music.output();
         if((!random && choice==Mode.OFF && !lyrics) || !allowed(v) || !song.playing || !song.phone
@@ -229,7 +230,11 @@ final class MusicLights extends View {
             paint.run();
         });
         Look.tap(a,off,"Lights off",32,()->{choose(prefs,order,Mode.OFF);paint.run();});
-        Look.tap(a,lyrics,"Lyrics",32,()->{prefs.edit().putBoolean(WORDS,!prefs.getBoolean(WORDS,false)).apply();paint.run();});
+        Look.tap(a,lyrics,"Lyrics",32,()->{
+            music.lyrics=!prefs.getBoolean(WORDS,false);
+            prefs.edit().putBoolean(WORDS,music.lyrics).apply();
+            paint.run();
+        });
         for(int i=1;i<OPTIONS.length;i++) {
             Mode option=OPTIONS[i];
             FrameLayout tile=options[i]=Look.box(page,((i-1)%4)*254,87+((i-1)/4)*162,238,148,Look.FILL,24);

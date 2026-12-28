@@ -99,3 +99,80 @@ final class HealthExportTests: XCTestCase {
         XCTAssertNil(HealthExport.item(Ride(id: "r", rider: "sam", completedAt: start, durationMs: 1_800_000)), "no readings, no calories, nothing to save")
     }
 }
+
+final class FriendsTests: XCTestCase {
+    private static let code = "npub180cvv07tjdrrgpa0j7j7tmnyl2yr6yr7l8j4s3evf6u64th6gkwsyjh6w6"          // the example of NIP-19
+    private func client(_ transport: any GymTransport = DemoGym()) -> GymClient { GymClient(address: DemoGym.address, key: nil, transport: transport) }
+
+    func testACodeIsFoundInAMessage() {
+        let code = Self.code
+        for text in [code, " \(code)\n", "nostr:\(code)", code.uppercased(), "My friend code: \(code). See you!", "npub1short \(code)"] {
+            XCTAssertEqual(FriendCode.find(in: text), code, text)
+        }
+        for text in ["", "npub1", String(code.dropLast()), code + "q", "nsec1" + code.dropFirst(5), "https://example.org"] {
+            XCTAssertNil(FriendCode.find(in: text), text)
+        }
+        XCTAssertEqual(code.count, FriendCode.length)
+    }
+
+    func testAPostNobodyKnowsCostsOnlyItself() throws {
+        let posts = #"""
+        {"id": "a", "name": "Robin", "mine": false, "waiting": false, "app": "Swonal", "at": "2030-03-14T12:00:00Z", "kind": "workout", "title": "Push",
+         "seconds": 2520, "pounds": 9240, "sets": 20, "reps": 168, "bests": ["Bench Press"], "reactions": [{"emoji": "🔥", "count": 2, "mine": true, "names": ["Casey"]}]},
+        {"id": "b", "kind": "dance"}, 7
+        """#
+        let page: GymFriends = try GymClient.read(Data(#"""
+        {"on": true, "nickname": "Otter", "workouts": true, "rides": false, "canRide": true, "code": "\#(Self.code)", "qr": ["1"], "nearby": [], "unseen": 1,
+         "friends": [{"code": "\#(Self.code)", "name": "Robin", "lastAt": null}], "checking": false, "problem": "", "posts": [\#(posts)]}
+        """#.utf8))
+        XCTAssertEqual(page.posts.map(\.title), ["Push"])
+        XCTAssertEqual(page.latest?.cheers, ["Casey"])
+        let off: GymFriends = try GymClient.read(Data(#"{"on": false, "nickname": "", "canRide": false, "leftovers": true}"#.utf8))
+        XCTAssertTrue(!off.on && off.leftovers && !off.canRide && off.posts.isEmpty)
+    }
+
+    func testWhatIsAsked() async throws {
+        let off = #"{"on": false, "nickname": "", "canRide": true, "leftovers": false}"#
+        let script = Script(off, off, off, off, off, "{}"), asking = client(script)
+        _ = try await asking.friends("alex")
+        _ = try await asking.share("alex", FriendsSettings(workouts: true))
+        _ = try await asking.unfollow("alex", code: Self.code)
+        _ = try await asking.takeBack("alex", post: nil)
+        _ = try await asking.takeBack("alex", post: "ab12")
+        try await asking.seenFriends("alex")
+        XCTAssertEqual(script.asked.map { "\($0.httpMethod ?? "") \($0.url?.path ?? "")" }, [
+            "GET /v1/profiles/alex/friends", "PUT /v1/profiles/alex/friends", "DELETE /v1/profiles/alex/friends/follow/\(Self.code)",
+            "DELETE /v1/profiles/alex/friends/posts", "DELETE /v1/profiles/alex/friends/posts/ab12", "POST /v1/profiles/alex/friends/seen"])
+        XCTAssertEqual(script.asked.map { $0.httpBody.map { String(decoding: $0, as: UTF8.self) } }, [nil, #"{"workouts":true}"#, nil, nil, nil, "{}"])
+        do { _ = try await asking.unfollow("alex", code: "../me"); XCTFail("a path in a code") } catch {}
+    }
+
+    func testTheDemoCanDoEverything() async throws {
+        let demo = client(), household = try await demo.household()
+        XCTAssertTrue(household.hasFriends)
+        var page = try await demo.friends("alex")
+        XCTAssertEqual(page.friends.map(\.name), ["Robin", "Casey"])
+        XCTAssertEqual(Set(page.posts.map(\.kind)), [.workout, .ride, .plan])
+        page = try await demo.react("alex", post: "demo-post-1", emoji: "🔥", on: true)
+        XCTAssertEqual(page.posts.first { $0.id == "demo-post-1" }?.reactions[1], .init(emoji: "🔥", count: 2, mine: true, names: ["Casey"]))
+        let saved = try await demo.save("alex", post: "demo-post-2")
+        let own = try await demo.customWorkouts("alex")
+        XCTAssertEqual(own.first?.workoutId, saved.workoutId)
+        page = try await demo.share("alex", workout: saved.workoutId)
+        XCTAssertEqual(page.posts.first?.title, "Quick Full Body (from Casey)")
+        page = try await demo.takeBack("alex", post: nil)
+        XCTAssertFalse(page.posts.contains(where: \.mine))
+        let sam = try await demo.friends("sam")
+        XCTAssertFalse(sam.on)
+        let on = try await demo.share("sam", FriendsSettings(on: true, nickname: "Sam", workouts: true, rides: false))
+        XCTAssertTrue(on.on && on.workouts && !on.rides)
+        XCTAssertEqual(on.nearby.map(\.name), ["Alex"])
+        page = try await demo.follow("sam", code: on.nearby[0].code)
+        XCTAssertEqual(page.friends.map(\.name), ["Alex"])
+        do { _ = try await demo.follow("sam", code: "hello"); XCTFail("no code") } catch let error as GymError {
+            XCTAssertEqual(error, .server(status: 400, message: "This is not a friend code. It begins with npub1"))
+        }
+        page = try await demo.unfollow("alex", code: try await demo.friends("alex").friends[0].code)
+        XCTAssertEqual(page.friends.map(\.name), ["Casey"])
+    }
+}

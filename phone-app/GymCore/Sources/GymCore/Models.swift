@@ -16,6 +16,8 @@ public struct GymMe: Codable, Equatable, Sendable {
     public var user: User
     public var profiles: [GymProfile]
     public var version: Int
+    /// The server knows friends in other homes.
+    public var friends: Bool?
 }
 
 public struct GymProfile: Codable, Equatable, Sendable {

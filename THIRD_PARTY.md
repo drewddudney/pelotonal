@@ -22,4 +22,7 @@ Used for building or testing, not included: Android Gradle plugin and SDK, JUnit
 Used by the optional music part, not included: [shairport-sync](https://github.com/mikebrady/shairport-sync),
 [nqptp](https://github.com/mikebrady/nqptp). Lyrics come from [lrclib.net](https://lrclib.net) while the music plays; none are stored here.
 
+The posts of [Friends](docs/FRIENDS.md) follow the format of Swocial in [swonal-ui](https://github.com/brombomb/swonal-ui) (MIT). Its code isn't included. The signatures follow
+[BIP 340](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki).
+
 Trademarks belong to their owners. AirPlay is a trademark of Apple Inc. Tonal is a trademark of Tonal Systems, Inc. Peloton and Bike+ are trademarks of Peloton Interactive, Inc.

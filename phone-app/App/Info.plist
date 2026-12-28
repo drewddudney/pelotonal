@@ -29,6 +29,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>$(APP_NAME) reads a friend’s code from their screen. No picture is kept.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>$(APP_NAME) looks which workouts are already in Apple Health, so that none is saved twice.</string>
 	<key>NSHealthUpdateUsageDescription</key>

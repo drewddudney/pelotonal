@@ -77,6 +77,11 @@ def _read(name):
     return json.loads((STARTER / name).read_bytes())
 
 
+def source_movements():
+    """The movements as they are written in starter/movements.json, each with its key."""
+    return _read('movements.json')['movements']
+
+
 def movements():
     """The rows of /v6/api/movements."""
     rows = [_movement(source, order) for order, source in enumerate(_read('movements.json')['movements'], 1)]

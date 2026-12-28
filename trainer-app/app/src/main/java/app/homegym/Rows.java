@@ -36,6 +36,17 @@ final class Rows {
         Look.tap(a,r,label,36,click);
         return r;
     }
+    /** One line with a switch at its end. The whole line is the button. */
+    static FrameLayout toggle(GymScreen a,FrameLayout group,int index,int high,String name,boolean on,int accent,Runnable click) {
+        FrameLayout r=GymScreen.place(group,new FrameLayout(a),0,high*index,Look.WIDE,high);
+        if(index>0)Look.line(r,INSET,0,Look.WIDE-INSET);
+        Look.words(r,name,INSET,0,Look.WIDE-INSET-160,high,27,Look.medium(a),Look.LABEL);
+        FrameLayout track=Look.box(r,Look.WIDE-INSET-92,(high-54)/2,92,54,on?accent:Look.THUMB,27);
+        Look.box(track,on?42:4,4,46,46,on?GymScreen.ink(accent):Look.LABEL,23);
+        r.setSelected(on);
+        Look.tap(a,r,name+(on?", on":", off"),36,click);
+        return r;
+    }
     /** Small words under a group. Returns where they end. */
     static int foot(GymScreen a,FrameLayout p,String text,int y,int most) {
         return y+Look.tall(Look.lines(p,text,Look.SIDE+INSET,y,Look.WIDE-2*INSET,most,22,Look.regular(a),Look.SECOND));

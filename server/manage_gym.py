@@ -8,6 +8,7 @@ import sqlite3
 
 from companion import installation
 from companion.household import local_household
+from gym import friends as gym_friends
 from gym.updates import NOWHERE, Busy, Updates
 
 PLACES = {None: '-', 0: 'first', 1: 'second'}          # who a machine wakes the watch of
@@ -67,6 +68,15 @@ def look_for_updates(updates, what, repository):
           % (() if found['state'] == 'none' else found['version']))
 
 
+def choose_relays(data, urls, usual):
+    if urls or usual:
+        gym_friends.choose_relays(data, urls or ())
+    found = gym_friends.relays_of(data)
+    print('Friends are off until a person turns them on for themselves, on the trainer or the phone.\n'
+          'Posts go over these relays, small public servers. Whoever knows how can read them there:')
+    print('\n'.join('  ' + url for url in found) or '  none: friends.json cannot be read')
+
+
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -112,6 +122,10 @@ def main():
     updates = commands.add_parser('updates', help='look on GitHub once a day for a new version of the trainer app, or stop that')
     updates.add_argument('what', choices=('on', 'off', 'check'))
     updates.add_argument('--repository', help='owner/name of a fork that makes its own releases; empty = the one of release.json')
+    relays = commands.add_parser('friends', help='show or choose the relays over which people share workouts with friends')
+    choice = relays.add_mutually_exclusive_group()
+    choice.add_argument('--relay', action='append', default=[], help='wss://… of a relay to use instead of the usual ones (repeatable)')
+    choice.add_argument('--usual', action='store_true', help='use the usual relays again')
     race = commands.add_parser('competition', help='set a prize or disable it with zero')
     race.add_argument('--monthly-dollars', type=int, required=True)
     race.add_argument('--start', help='first prize month, YYYY-MM')
@@ -156,6 +170,8 @@ def main():
             print('Competition updated.')
         elif args.action == 'updates':
             look_for_updates(Updates(home.data), args.what, args.repository)
+        elif args.action == 'friends':
+            choose_relays(home.data, args.relay, args.usual)
         elif args.action == 'status' and args.json:
             print(json.dumps(home.status()))
         else:

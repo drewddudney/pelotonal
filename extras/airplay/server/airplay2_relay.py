@@ -4,14 +4,16 @@ phone --AirPlay 2--> shairport-sync (started from here) --sound + metadata--> th
 
 The trainer opens the link (homegym_airplay_service.py). Every frame: 1 type byte, 4 bytes length (big-endian), payload.
    to the trainer:    P  raw sound     M  one metadata item, as shairport-sync wrote it
-                      C  answer to a button {id, ok, via, status}
-   from the trainer:  C  button {id, action}
+                      C  answer to a button {id, ok, via, status}     L  the words {id, lines}, lines null = nobody answered
+   from the trainer:  C  button {id, action}     L  whose words {id, title, artist, album, seconds}
    both ways:         H  heartbeat     S  who I am
 Only the addresses in --allow may connect, and the newest link replaces the older one. A link that is silent for 10 s is
 closed. A new link first gets the current song: texts, cover, position, playing or not.
 
 shairport-sync runs only while the trainer is connected, and a short while longer. So the phone never offers a speaker
 that plays into nothing.
+
+The trainer asks for the words of a song only while Lyrics is on in the app. Then lyrics.py looks them up on lrclib.net.
 
 Buttons go through shairport-sync's D-Bus remote control. If that call fails, the relay asks the phone directly (DACP).
 The sound, the phone's remote-control token and song names are never logged.
@@ -33,6 +35,11 @@ import subprocess
 import sys
 import threading
 import time
+
+try:
+    import lyrics
+except ImportError:          # it was not copied here: music without words
+    lyrics = None
 
 HEAD = struct.Struct('>cI')
 RATE = 44100
@@ -338,6 +345,9 @@ class Link:
                 if kind == b'C':
                     threading.Thread(target=self.relay.control, args=(self, json.loads(payload)), daemon=True,
                                      name='control').start()
+                elif kind == b'L':
+                    threading.Thread(target=self.relay.words, args=(self, json.loads(payload)), daemon=True,
+                                     name='words').start()
                 elif kind == b'S':
                     log('LINK_HELLO peer=%s %s' % (self.peer, safe(payload.decode('utf-8', 'replace'))))
                 elif kind != b'H':
@@ -362,6 +372,7 @@ class Relay:
         self.args, self.clock = args, clock
         self.allow = {a.strip() for a in args.allow.split(',') if a.strip()}
         self.lock = threading.RLock()
+        self.looking = threading.Lock()
         self.link = None
         self.link_lost_at = None
         self.music_at_loss = False
@@ -507,7 +518,7 @@ class Relay:
                     old.close('replaced')
                 log('LINK_UP peer=%s receiver=%s' % (addr[0], 'running' if self.proc is not None else 'starting'))
                 link.start()
-                link.send(b'S', json.dumps({'name': self.args.name}).encode())
+                link.send(b'S', json.dumps({'name': self.args.name, 'lyrics': lyrics is not None}).encode())
                 for raw in self.cache.replay():
                     link.send(b'M', raw)
 
@@ -521,6 +532,26 @@ class Relay:
         log('LINK_DOWN peer=%s reason=%s secs=%d pcmSent=%d dropped=%d music=%s' % (
             link.peer, link.reason, int(time.monotonic() - link.since), link.sent, link.dropped,
             'yes' if self.music_at_loss else 'no'))
+
+    # ---- the words of a song
+    def words(self, link, request):
+        """One song at a time."""
+        lines, result = None, 'busy'
+        try:
+            ident = int(request.get('id'))
+            song = [request[key][:300] for key in ('title', 'artist', 'album')] + [int(request['seconds'])]
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return
+        if lyrics is not None and self.looking.acquire(blocking=False):
+            try:
+                lines = lyrics.find(*song)
+                result = '%d lines' % len(lines)
+            except (OSError, ValueError, http.client.HTTPException) as error:
+                result = type(error).__name__
+            finally:
+                self.looking.release()
+        log('LYRICS %s' % result)
+        link.send(b'L', json.dumps({'id': ident, 'lines': lines}).encode())
 
     # ---- buttons
     def control(self, link, request):

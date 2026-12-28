@@ -12,6 +12,7 @@ import argparse
 import base64
 import collections
 import hmac
+import http.client
 import json
 import queue
 import re
@@ -73,12 +74,52 @@ def shut(sock):
     sock.close()
 
 
+class Words:
+    """The words of the songs, from ``find(title, artist, album, seconds)``: lyrics.py, or the relay that asks for us.
+    Each song is looked up once, in a thread of its own, and only when the app wants to show its words."""
+    KEPT, AGAIN = 40, 60.0              # songs remembered; seconds until the next try when nobody answered
+
+    def __init__(self, find, clock=time.monotonic):
+        self.find, self.clock = find, clock
+        self.lock = threading.Lock()
+        self.known, self.busy, self.not_before = collections.OrderedDict(), False, -1e9
+
+    def of(self, *song):
+        with self.lock:
+            if song in self.known:
+                self.known.move_to_end(song)
+                return self.known[song]
+            if self.busy or self.clock() < self.not_before:
+                return []
+            self.busy = True
+        threading.Thread(target=self._find, args=(song,), daemon=True, name='music-words').start()
+        return []
+
+    def _find(self, song):
+        lines = None
+        try:
+            lines = self.find(*song)
+        except (OSError, ValueError, http.client.HTTPException):
+            pass
+        finally:
+            with self.lock:
+                self.busy = False
+                if lines is None:
+                    self.not_before = self.clock() + self.AGAIN
+                else:
+                    self.known[song] = lines
+                    if len(self.known) > self.KEPT:
+                        self.known.popitem(last=False)
+
+
 class Music:
     """The one speaker. ``version`` changes with every change (the long poll waits for it), ``media_version`` when the
     app has to open the sound again: old sound in its buffers would play late."""
 
     def __init__(self, name=NAME, remote=None, clock=time.monotonic):
         self.name, self.remote, self.clock = name, remote or phone_remote, clock
+        self.words = None                           # Words, where they can be looked up
+        self.waiting = None                         # milliseconds of sound that wait in front of sound()
         self.changed = threading.Condition()        # guards everything below
         self.closed = False
         # Whoever reaches this port may ask for the pass. It keeps out web pages, which cannot read the answer.
@@ -220,10 +261,19 @@ class Music:
                     'friendlyName': self.name,
                     'livePcmPath': '/local/cast/media?v=%d&format=pcm' % self.media_version if live else None}
 
-    def now(self):
+    def now(self, lyrics=False):
+        """``lyrics``: the app shows the words of the song. Without them nothing is looked up."""
+        queued = self.waiting() if self.waiting else 0
         with self.changed:
-            return {'artVersion': self.cover_version if self.cover else 0, 'durationMs': self.length_ms,
-                    'positionMs': int(min(self._position(), self.length_ms)), 'playing': self.moving}
+            answer = {'artVersion': self.cover_version if self.cover else 0, 'durationMs': self.length_ms,
+                      'positionMs': int(min(self._position(), self.length_ms)), 'playing': self.moving,
+                      'queueMs': queued}
+            text, seconds = self.text, self.length_ms // 1000
+            wanted = lyrics and self.words and self.transport == PLAYING and text['artist'] and seconds
+        lines = self.words.of(text['title'], text['artist'], text['album'], seconds) if wanted else []
+        if lines:
+            answer['workoutLights'] = {'song': [text['title'], text['artist']], 'lyrics': lines}
+        return answer
 
     def art(self, version):
         with self.changed:
@@ -361,7 +411,7 @@ def handle(handler):
             _check_pass(handler, cast)
             value = _answer(handler, cast, url.path, dict(urllib.parse.parse_qsl(url.query)))
         if value is not None:
-            handler.reply(200, json.dumps(value).encode(), {})
+            handler.reply(200, json.dumps(value, ensure_ascii=False).encode('utf-8', 'replace'), {})
     except Refused as error:
         handler.close_connection = True             # a body may be left unread
         handler.reply(error.status, json.dumps({'error': str(error)}).encode(), {})
@@ -390,7 +440,7 @@ def _answer(handler, cast, path, query):
     if path == '/local/cast/control':
         return cast.control(_body(handler))
     if path == '/local/cast/now':
-        return cast.now()
+        return cast.now(query.get('lyrics') == '1')
     try:
         if path == '/local/cast/state':
             wait = float(query.get('wait', 0))

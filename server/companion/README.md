@@ -132,7 +132,12 @@ bodies are JSON objects of 2 bytes to 256 KB (`Content-Type: application/json`),
 | `GET /v1/profiles/{p}/custom-workouts` | `{items[{workoutId, title, durationSec, targetArea, completed, lastCompletedAt, assetId, madeHere}]}` |
 | `GET /v1/profiles/{p}/custom-workouts/{id}` | `{workoutId, title, description, durationSec, targetArea, blocks, madeHere, provenance}` (an item's six mode booleans say whether any of its sets has the mode, plus `warmUpSet` and `lastSet`) |
 | `POST /v1/profiles/{p}/custom-workouts` | builder request → 201 `{workoutId, title, durationSec, sets}` (token callers: the plan rules below apply, `durationSec` included; see "Builder request") |
-| `DELETE /v1/profiles/{p}/custom-workouts/{id}` | 204, only for workouts this companion created |
+| `DELETE /v1/profiles/{p}/custom-workouts/{id}` | 204, only for workouts this companion created or saved from a friend |
+| `GET /v1/profiles/{p}/friends` | friends in other homes, only with write permission: off `{on, nickname, canRide, leftovers}`, on also `{workouts, rides, code, qr, friends[{code, name, lastAt}], nearby[{code, name}], posts[{id, kind (workout / ride / plan), name, mine, waiting, app, at, title, reactions[{emoji, count, mine, names}], …}], unseen, checking, problem}`. `me.friends` says whether the server has this |
+| `PUT /v1/profiles/{p}/friends` | any of `{on, nickname, workouts, rides}` → the page |
+| `POST /v1/profiles/{p}/friends/follow`, `/reactions`, `/share` | `{code}`, `{post, emoji, on}`, `{workoutId}` → the page |
+| `DELETE /v1/profiles/{p}/friends/follow/{code}`, `/friends/posts[/{id}]` | stop following, take back one post or all → the page |
+| `POST /v1/profiles/{p}/friends/save`, `/seen` | `{post}` → 201 `{workoutId, title}`; `{}` → `{}` |
 | `GET /v1/profiles/{p}/daily-lift?from=&to=` | `{from, to, today, timeZone, calendarSource, items[{date, workoutId, title, durationSec, live, modelMade, assignedAt, requestedBy, provenance, status (planned / completed), activityId}], provenance}` |
 | `POST /v1/profiles/{p}/daily-lift/{date}` | plan (+ optional `provenance{source?, model?, rationale?}`) → 201 / 200 `{date, workoutId, revision, title, durationSec, sets, workingSets, result (created / assigned / unchanged)}`; with `If-None-Match: *`, 412 when the date holds another Daily Lift |
 | `POST /v1/profiles/{p}/daily-lift/{date}/validate` | dry run (read permission is enough) → `{ok, errors[], summary{workingSets, totalSets, movements, estimatedDurationSec, estimatedMin, warmUpSets, builderEstimateSec}, workoutId, revision, sameAsEarlier, today, calendarSource, dailyLiftRoutes}` |

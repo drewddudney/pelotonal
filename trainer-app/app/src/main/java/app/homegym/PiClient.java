@@ -271,6 +271,25 @@ final class PiClient implements AutoCloseable {
     void color(String hex) throws IOException,JSONException {
         json("/local/profiles/color",new JSONObject().put("nativeUserId",uid).put("color",hex),null,null,0,0,null,"POST",200,null);
     }
+    // Friends in other homes. Everything that changes something answers with the new page.
+    private JSONObject friends(String method,String more,JSONObject body) throws IOException {
+        return object(json("/local/friends/"+uid+more,body,access,uid,0,0,this,method,200,null));
+    }
+    JSONObject friends() throws IOException {return friends("GET","",null);}
+    JSONObject friendsSettings(JSONObject changes) throws IOException {return friends("PUT","",changes);}
+    JSONObject follow(String code,String name) throws IOException,JSONException {return friends("POST","/follow",new JSONObject().put("code",code).put("name",name));}
+    JSONObject unfollow(String code) throws IOException {return friends("DELETE","/follow/"+identifier(code),null);}
+    JSONObject react(String post,String emoji,boolean on) throws IOException,JSONException {
+        return friends("POST","/reactions",new JSONObject().put("post",post).put("emoji",emoji).put("on",on));
+    }
+    JSONObject shareWorkout(String id) throws IOException,JSONException {return friends("POST","/share",new JSONObject().put("workoutId",id));}
+    /** One post, or "" for all of them. */
+    JSONObject takeBack(String post) throws IOException {return friends("DELETE",post.isEmpty()?"/posts":"/posts/"+identifier(post),null);}
+    JSONObject saveFriendsWorkout(String post) throws IOException,JSONException {
+        return object(json("/local/friends/"+uid+"/save",new JSONObject().put("post",post),access,uid,0,0,this,"POST",201,null));
+    }
+    void friendsSeen() throws IOException {json("/local/friends/"+uid+"/seen",new JSONObject(),access,uid,0,0,this,"POST",204,null);}
+
     static JSONObject colors() throws IOException {return object(json("/local/profiles/colors",null,null,null,0,0,null));}
 
     // Only for UpdateDesk: a new version of this app that the home server has fetched. code: the one that runs here.

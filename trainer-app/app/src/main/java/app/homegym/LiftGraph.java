@@ -113,22 +113,25 @@ final class LiftGraph {
             float[][] c=then==null?null:then.curves;
             alone=off?"":then!=null?"":owner.ghosts().busy()?"Loading":"No match";
             // The numbers change with a counted rep, the weight, or another set to compare with.
-            long key=LiftHud.mix(LiftHud.mix(LiftHud.mix(v.token*1000L+v.reps,v.weight),accent),(off?1:0)|(best?2:0)|(c==null?0:4));
+            int over=v.graph==null?0:v.graph.size();
+            long key=LiftHud.mix(LiftHud.mix(LiftHud.mix((v.token*1000L+v.reps)*1000L+over,v.weight),accent),(off?1:0)|(best?2:0)|(c==null?0:4));
             key=LiftHud.mix(LiftHud.mix(key,alone),then==null?0:then.row.hashCode());
             if(key!=reps || c!=before) {
                 reps=key;before=c;this.accent=accent;
                 if(then!=null) {
-                    int n=v.graph==null?0:v.graph.size();
-                    if(watts.length!=n){watts=new float[n];ranges=new float[n];}
+                    if(watts.length!=over){watts=new float[over];ranges=new float[over];}
                     double volume=0;
-                    for(int i=0;i<n;i++) {
+                    for(int i=0;i<over;i++) {
                         RepResult r=v.graph.get(i);
                         volume+=r.volume;watts[i]=(float)(r.maxPower*LiftHud.METRIC);ranges[i]=(float)r.range;
                     }
+                    // A rep counts at its top, as on the dial. Its own numbers come when it is over; until then it is one like the others.
+                    int n=Math.max(over,v.reps);
+                    volume+=LiftGhost.open(v.graph,t,n);
                     float load=v.weight/10f,sum=(float)volume;
                     past=LiftGhost.row(then.base*(f.bar?2:1),then.reps,then.volume,then.peak());
                     now=LiftGhost.row(load,n,sum,LiftGhost.Past.peak(watts));
-                    caption=LiftGhost.caption(n,sum,then,LiftGhost.each(v.graph,load,sum,then.volume,f.bar),best);
+                    caption=LiftGhost.caption(n,sum,then,LiftGhost.each(v.graph,n,load,sum,then.volume,f.bar),best);
                 }
                 key(key^(c==null?0:0x5bd1e995));
             }

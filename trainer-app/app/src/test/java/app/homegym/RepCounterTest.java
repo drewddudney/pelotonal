@@ -120,6 +120,31 @@ public class RepCounterTest {
             assertEquals(cuts[i]+20,run.set.endMs);
         }
     }
+    /** The number on the screen does not wait for the second rep. Picking up the handles does not count. */
+    @Test public void takingTheHandlesIsNoFirstRep() throws Exception {
+        for(boolean low:new boolean[]{true,false}) {
+            LoadSpec s=new LoadSpec(200,0,0,0,0);
+            RepCounter n=new RepCounter(new RepRules(low,true,false,true,false,false,8),s,0);
+            long t=0;
+            double at=0;
+            double[][] ways={{0,34,50},{34,30,30},{30,33,25}};      // up from the trainer, and a little to and fro
+            for(double[] w:ways)for(int k=1;k<=w[2];k++) {
+                at=w[0]+(w[1]-w[0])*(1-Math.cos(Math.PI*k/w[2]))/2;
+                n.sample(sample(t+=20,at,(w[1]-w[0])*Math.PI/2*Math.sin(Math.PI*k/w[2])*50/w[2],at/2,false,false,s,20,0),0);
+                assertEquals(0,n.shownReps());
+            }
+            for(int k=0;k<100;k++)n.sample(sample(t+=20,at,0,at/2,false,false,s,20,0),0);
+            assertEquals(0,n.shownReps());
+            double to=low?58:10,start=at;                            // now the first rep
+            for(int leg=0;leg<2;leg++)for(int k=1;k<=60;k++) {
+                double a=leg==0?start:to,b=leg==0?to:start;
+                at=a+(b-a)*(1-Math.cos(Math.PI*k/60))/2;
+                n.sample(sample(t+=20,at,(b-a)*Math.PI/2*Math.sin(Math.PI*k/60)*50/60,at/2,false,false,s,20,0),0);
+            }
+            for(int k=0;k<20;k++)n.sample(sample(t+=20,at,0,at/2,false,false,s,20,0),0);
+            assertEquals("low="+low,1,n.shownReps());assertEquals(0,n.reps());
+        }
+    }
     @Test public void noFalseRepsAtRestOrPickingUpTheHandles() throws Exception {
         RepCounter n=new RepCounter(new RepRules(true,true,false,true,false,false,8),LoadSpec.NEUTRAL,0);
         long t=0;
@@ -127,7 +152,7 @@ public class RepCounterTest {
         assertEquals(0,n.reps());
         assertEquals(5,n.shown(),0);
         for(int i=0;i<100;i++)n.sample(sample(t+=20,30+Math.sin(i/5.0)*3,9*Math.cos(i/5.0),15,false,false,LoadSpec.NEUTRAL,5,0),t);
-        assertEquals(0,n.reps());
+        assertEquals(0,n.reps());assertEquals(0,n.shownReps());
         assertEquals(0,n.end(SetResult.End.WEIGHT_OFF,t).reps.size());
     }
     @Test public void oneBadReadingMakesNoRep() throws Exception {

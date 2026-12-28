@@ -356,6 +356,8 @@ def upload(method, tail, action, where):
     def call(ask, ident, set_id=''):
         body = None if method == 'DELETE' else ask.body()
         ask.gym.recordings.add(ask.uid, ident, action, set_id, body, ask.source)
+        if action == 'finish':
+            ask.gym.friends.wake()
         return NOTHING
     route(method, '/v6/users/{me}/workout-activities/{id}' + tail, where)(call)
 
@@ -465,6 +467,79 @@ def make_daily_lift(ask, day):
 @route('DELETE', '/local/companion/users/{me}/daily-lift/{id}')
 def clear_daily_lift(ask, day):
     return {'cleared': ask.gym.daily.clear(ask.uid, day)}
+
+
+# ---------------------------------------------------------------- friends in other homes
+def _friends(ask):
+    return ask.gym.friends.page(ask.uid, looking=True)
+
+
+@route('GET', '/local/friends/{me}')
+def friends_page(ask):
+    return _friends(ask)
+
+
+def _wish(ask, *keys, more=()):
+    """The body of a request with exactly these fields, `more` may be missing."""
+    body = ask.body(16384)
+    need(isinstance(body, dict) and set(keys) <= set(body) <= {*keys, *more}, 'Invalid request')
+    return body
+
+
+@route('PUT', '/local/friends/{me}')
+def friends_settings(ask):
+    ask.gym.friends.settings(ask.uid, ask.body(16384))
+    return _friends(ask)
+
+
+@route('POST', '/local/friends/{me}/follow')
+def follow(ask):
+    body = _wish(ask, 'code', more=('name',))
+    ask.gym.friends.follow(ask.uid, body['code'], body.get('name'))
+    return _friends(ask)
+
+
+@route('DELETE', '/local/friends/{me}/follow/{id}')
+def unfollow(ask, code):
+    ask.gym.friends.unfollow(ask.uid, code)
+    return _friends(ask)
+
+
+@route('POST', '/local/friends/{me}/reactions')
+def react(ask):
+    body = _wish(ask, 'post', 'emoji', 'on')
+    ask.gym.friends.react(ask.uid, body['post'], body['emoji'], body['on'])
+    return _friends(ask)
+
+
+@route('POST', '/local/friends/{me}/share')
+def share_workout(ask):
+    ask.gym.friends.share(ask.uid, valid_id(_wish(ask, 'workoutId')['workoutId']))
+    return _friends(ask)
+
+
+@route('POST', '/local/friends/{me}/save')
+def save_shared_workout(ask):
+    return Answer(ask.gym.friends.adopt(ask.uid, valid_id(_wish(ask, 'post')['post'])), 201)
+
+
+@route('DELETE', '/local/friends/{me}/posts')
+def take_back_all(ask):
+    ask.gym.friends.take_back(ask.uid)
+    return _friends(ask)
+
+
+@route('DELETE', '/local/friends/{me}/posts/{id}')
+def take_back(ask, ident):
+    ask.gym.friends.take_back(ask.uid, ident)
+    return _friends(ask)
+
+
+@route('POST', '/local/friends/{me}/seen')
+def friends_seen(ask):
+    _wish(ask)
+    ask.gym.friends.seen(ask.uid)
+    return NOTHING
 
 
 # ---------------------------------------------------------------- a new version of the app

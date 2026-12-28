@@ -25,7 +25,7 @@ final class LiftState {
     final String problem;          // for LOST and FAULT, else ""
     final MotorSample sample;      // newest, may be null
     final double shown;            // dial number, lb per arm, smoothed while on
-    final int reps;                // counted so far in this turn, all stretches
+    final int reps;                // counted so far in this turn, all stretches, the first one as soon as it is seen
     final double range,power;      // of the current rep: in, W
     final String note;             // short news for the lifter, a few seconds: "Weight comes on when your set is ready". Else ""
     LiftState(Phase phase,int token,LoadSpec spec,Who changedBy,boolean racked,boolean docked,boolean guardReady,

@@ -7,10 +7,11 @@ import sys
 import threading
 import zoneinfo
 
-from . import household, music
+from . import household, lyrics, music
 from .account import Accounts
 from .checks import Refused, now
 from .daily_lift import DailyLift
+from .friends import Friends
 from .history import History
 from .library import Library
 from .people import People
@@ -42,6 +43,7 @@ class Gym:
         self.accounts = Accounts(self.library.store, self.people, self.zone)
         self.daily = DailyLift(self.library, self.recordings, self.zone)
         self.updates = Updates(self.data)
+        self.friends = Friends(self.data, self.people, self.library, self.recordings, self.history, watches and watches.rides)
         self.watches, self.phones, self._start = watches, watches is not None, secrets.token_hex(16)
 
     def directory(self):
@@ -76,18 +78,21 @@ def start(data, watches=None):
     server = Server(gym.settings['port'], gym)
     speaker = gym.settings['music']
     try:
-        music.attach(server, pcm_port=speaker['soundPort'], meta_port=speaker['infoPort'], name=speaker['name'])
+        cast = music.attach(server, pcm_port=speaker['soundPort'], meta_port=speaker['infoPort'], name=speaker['name'])
+        cast.words = music.Words(lyrics.find)
     except BaseException:
         server.server_close()
         raise
     threading.Thread(target=gym.prepare, name='home-gym-prepare', daemon=True).start()
     threading.Thread(target=server.serve_forever, name='home-gym-trainer', daemon=True).start()
     gym.updates.start()
+    gym.friends.start()
     return server
 
 
 def stop(server):
     server.gym.updates.stop()
+    server.gym.friends.stop()
     server.shutdown()
     server.cast.close()
     server.server_close()

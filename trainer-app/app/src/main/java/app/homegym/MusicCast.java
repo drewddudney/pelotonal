@@ -74,9 +74,10 @@ final class MusicCast {
             return true;
         } catch(Exception refused){return false;}
     }
-    /** {artVersion, durationMs, positionMs, playing} or null. */
-    JSONObject now() {
-        try {return json(NOW,null,4000);}
+    /** {artVersion, durationMs, positionMs, playing} or null. lyrics: also the words of the song, once they are found.
+     *  Only this makes the service look them up on lrclib.net. */
+    JSONObject now(boolean lyrics) {
+        try {return json(lyrics?NOW+"?lyrics=1":NOW,null,4000);}
         catch(Exception unavailable){return null;}
     }
     byte[] art(long version) {

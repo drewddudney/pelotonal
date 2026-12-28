@@ -124,9 +124,13 @@ final class Details extends FrameLayout {
         if(loads || own)Look.round(a,this,Look.Mark.MORE,976,74,64,own?"Change this workout":"Workout options",()->{
             List<String> names=new ArrayList<>();
             if(own)names.addAll(java.util.Arrays.asList(CustomPage.CHANGES));
+            boolean share=own && loads && FriendsPage.uses(a);
+            if(share)names.add("Share with friends");
             if(loads)names.add("Reset starting weights");
             a.ask(plan.name,"",names.toArray(new String[0]),i->{
-                if(own && i<CustomPage.CHANGES.length)CustomPage.change(a,plan,i);else clearEdits();
+                if(own && i<CustomPage.CHANGES.length)CustomPage.change(a,plan,i);
+                else if(share && i==CustomPage.CHANGES.length)FriendsPage.share(a,plan);
+                else clearEdits();
             });
         });
         if(listed && !a.guestHere())drawBookmark(place(this,new FrameLayout(a),888,74,64,64));

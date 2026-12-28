@@ -40,7 +40,7 @@ may need other steps.
 4. In `extras/airplay/server`, write the trainer's address into `homegym-airplay.env`. Then, in that folder:
 
        sudo mkdir -p /opt/homegym-airplay/etc
-       sudo cp airplay2_relay.py /opt/homegym-airplay/
+       sudo cp airplay2_relay.py ../../../server/gym/lyrics.py /opt/homegym-airplay/
        sudo cp shairport-sync.conf homegym-airplay.env /opt/homegym-airplay/etc/
        sudo cp homegym-airplay.service /etc/systemd/system/
        sudo systemctl daemon-reload
@@ -80,6 +80,16 @@ with made-up sound, but nobody has listened to it on a trainer yet.
 
 4. Lead the trainer's port 8758 to port 8744 of the server, for example with a second `-L 127.0.0.1:8758:127.0.0.1:8744` in
    the tunnel.
+
+## Lyrics
+
+Tap the song in the trainer app and switch on "Lyrics". The server then looks for the words at
+[lrclib.net](https://lrclib.net) and sends them the song's title, singer, album and length, nothing else. With the
+switch off nothing is asked. Not every song has its words there. The short way finds them too.
+
+If you set this up before version 0.18.9: copy `airplay2_relay.py` and `lyrics.py` to the server again (step 4) and
+`homegym_airplay_service.py` and `music.py` to the trainer (step 1), then restart both. Until then the music plays as
+before, without words.
 
 ## Another speaker name
 

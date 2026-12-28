@@ -15,6 +15,8 @@ nobody has saved a workout with it yet.
   before.
 - **Ride:** your rides with distance, power and heart rate zones, the race of the month and three challenges a week. Rides show up
   once a bike is connected to your server.
+- **Friends:** what friends in other homes lifted and rode, once you turn it on under Profile. Add somebody by pasting or scanning their code,
+  cheer them on and save their workouts: [docs/FRIENDS.md](../docs/FRIENDS.md). Scanning needs a real camera, so we couldn't try it.
 - **Profile:** whose workouts you see, your server, Apple Health, and light or dark.
 
 Without a connection you see what was loaded last.

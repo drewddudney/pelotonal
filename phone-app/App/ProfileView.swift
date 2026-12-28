@@ -20,6 +20,11 @@ struct ProfileView: View {
                 people
                 if !store.isDemo { server }
                 Section {
+                    if store.hasFriends {
+                        NavigationLink(value: Place.friends) {
+                            LabeledContent { Text(friendsWord) } label: { Label("Friends", systemImage: "person.2") }
+                        }
+                    }
                     NavigationLink(value: Place.health) {
                         LabeledContent { Text(health.settings(for: store) == nil ? "Off" : "On") } label: { Label("Apple Health", systemImage: "heart") }
                     }
@@ -44,9 +49,14 @@ struct ProfileView: View {
                 }
             }
             #if DEBUG
-            .task { if DebugStart.takes("health") { path = [.health] } }
+            .task { if DebugStart.takes("health") { path = [.health] } else if DebugStart.opensFriends { path = [.friends] } }
             #endif
         }
+    }
+
+    private var friendsWord: String {
+        guard let friends = store.friends else { return "" }
+        return !friends.on ? "Off" : friends.unseen > 0 ? "\(friends.unseen) new" : "On"
     }
 
     private var me: some View {

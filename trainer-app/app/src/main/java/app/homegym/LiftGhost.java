@@ -449,11 +449,21 @@ final class LiftGhost {
     static String[] row(float load,int reps,float volume,float watts) {
         return new String[]{pounds(load),Integer.toString(reps),volume==0 && reps==0?"0":pounds(volume),value(watts)};
     }
-    /** What one more rep adds, when every rep so far was plain: same weight, no help, nothing on top. Else NaN. */
-    static float each(List<RepResult> reps,float load,float volume,float goal,boolean bar) {
-        int n=reps==null?0:reps.size();
+    /** Pounds of the reps that are counted but not over yet, up to number n. */
+    static double open(List<RepResult> over,LiftTurn t,int n) {
+        int have=over==null?0:over.size();
+        double lb=0;
+        for(int i=have+1;i<=n;i++) {
+            LoadSpec s=t.spec;
+            if(have>0 && (s==null || s.isSpring() || over.get(have-1).spotted!=0))lb+=over.get(have-1).volume;
+            else if(s!=null && !s.isSpring())lb+=RepCounter.volume(s.base/10.0,s.romMode==0?s.rom/10.0:0,s.romMode==0?0:s.rom/10.0,s.ecc/10.0,0,i,t.rules.arms());
+        }
+        return lb;
+    }
+    /** What one more rep adds, when every rep so far was plain: same weight, no help, nothing on top. Else NaN. n: with those not over yet. */
+    static float each(List<RepResult> reps,int n,float load,float volume,float goal,boolean bar) {
         if(!(goal>volume) || goal-volume>load || n<1 || !(load>0) || Math.abs(volume-n*load)>.01f)return Float.NaN;
-        for(RepResult r:reps)
+        if(reps!=null)for(RepResult r:reps)
             if(Math.abs(r.volume-load)>.01 || Math.abs(r.base*(bar?2:1)-load)>.01 || r.spotted!=0 || r.chains!=0 || r.ecc!=0 || r.flex!=0)return Float.NaN;
         return load;
     }

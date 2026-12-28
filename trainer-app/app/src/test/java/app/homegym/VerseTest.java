@@ -44,11 +44,11 @@ public class VerseTest {
         MusicCues sheet=MusicCues.read(new JSONObject("{queueMs:0,workoutLights:{song:['Test','Example'],lyrics:[[1,'First'],[3,'♪'],[5,'Last']]}}"));
         JSONObject song=new JSONObject("{title:'Test',artist:'Example',live:true,hasMedia:true}");
         MusicNow now=MusicNow.of(song,true,new JSONObject("{durationMs:48000,positionMs:0}"),1,null);
-        long zero=1+MusicOutput.CUSHION_MS;                               // here the song begins to sound
+        long zero=1+MusicOutput.CUSHION_MS-MusicCues.AHEAD_MS;            // here the song begins to sound
         assertNull(sheet.line(now,zero+900,0));
-        MusicCues.Line line=sheet.line(now,zero+900,260);
+        MusicCues.Line line=sheet.line(now,zero+900,Verse.LEAD);
         assertEquals("First",line.text);
-        assertEquals(160,line.gone());
+        assertEquals(320,line.gone());
         assertEquals(2000,line.length);
         assertNull("music without words",sheet.line(now,zero+3500,0));
         assertEquals(8500,sheet.line(now,zero+5100,0).length);

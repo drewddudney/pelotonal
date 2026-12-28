@@ -52,6 +52,7 @@ final class MusicControls {
     private Bitmap cover;
     private MusicNow now=MusicNow.NOTHING;
     private MusicCues cues=MusicCues.EMPTY;
+    boolean lyrics;                                        // the words are on: MusicLights says so
     private int missed;                                    // answers in a row that did not come
     final LightShuffle shuffle=new LightShuffle();
     MusicCues cues(){return cues;}
@@ -161,8 +162,9 @@ final class MusicControls {
         asking=true;
         askedAt=time();
         long had=coverVersion,requestTrack=track;
+        boolean words=lyrics;
         covers.execute(()->{
-            JSONObject more=cast.now();
+            JSONObject more=cast.now(words);
             MusicCues sheet=MusicCues.read(more);
             long at=time(),art=more==null?0:more.optLong("artVersion");
             byte[] data=art>0 && art!=had?cast.art(art):null;

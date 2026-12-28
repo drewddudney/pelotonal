@@ -56,6 +56,7 @@ public final class DemoGym: GymTransport, @unchecked Sendable {
     private let rides: [Ride]
     private let lock = NSLock()
     private var built: [(person: String, id: String, request: WorkoutDraft.Request)] = []
+    private var friends: [String: GymFriends] = [:]
 
     public init(now: Date = Date(), zone: TimeZone = .current) {
         let calendar = HouseholdCalendar(zone: zone)
@@ -130,7 +131,7 @@ public final class DemoGym: GymTransport, @unchecked Sendable {
         switch parts.dropFirst().first {
         case "me":
             return try Self.good(GymMe(user: .init(name: "Demo", profile: "alex", via: "token"),
-                                       profiles: Self.people.map { .init(key: $0.0, name: $0.1, color: $0.2, canWrite: true) }, version: 1))
+                                       profiles: Self.people.map { .init(key: $0.0, name: $0.1, color: $0.2, canWrite: true) }, version: 1, friends: true))
         case "status": return try Self.good(["calendar": ["timeZone": calendar.zone.identifier]])
         case "movements": return try Self.good(["items": Self.moves.map(movement)])
         case "rides":
@@ -145,6 +146,7 @@ public final class DemoGym: GymTransport, @unchecked Sendable {
                                       items: Array(rides[from..<min(from + max(1, number("limit")), rides.count)])))
         case "profiles":
             guard parts.count >= 4, let person = Self.people.firstIndex(where: { $0.0 == parts[2] }) else { return Self.missing }
+            if parts[3] == "friends" { return try lock.withLock { try friends(person, Array(parts[4...]), request) } }
             return try answer(person, parts[3], parts.count > 4 ? parts[4] : nil, number, request)
         default: return Self.missing
         }
@@ -201,6 +203,94 @@ public final class DemoGym: GymTransport, @unchecked Sendable {
             return try Self.good(GymPlan(today: today, items: [.init(date: today, workoutId: plan.id, status: done ? "completed" : "planned")]))
         default: return Self.missing
         }
+    }
+
+    // MARK: Friends
+
+    private static let codes = [
+        "alex": "npub18j6ldencjvhefkvx6m5xpg38anl82x9el6sm4w7as458xvtskngq4ad9fq",
+        "sam": "npub1f9gwmat7dpjpgz2syfgg6scxslcll5srjh2v2hlntz5x9au3hxzq9zr79x",
+        "Robin": "npub1h5s9ys5h20g4v3jtr37f0n2wmzvc4tnr44kxvz3hpq3n34x2fwpqlvzjge",
+        "Casey": "npub1cztyrp4yr3yuw436p4pkptj3qzc9u5ddlgk4dp68kaxjqznsyf8s49csnf",
+    ]
+    private static let emoji = ["💪", "🔥", "🏆"]
+
+    /// Alex shares and follows two made-up people in other homes. Sam didn't turn it on.
+    private func firstFriends(_ person: Int) -> GymFriends {
+        guard person == 0 else { return GymFriends() }
+        func signs(_ names: [[String]]) -> [GymFriends.Reaction] { zip(Self.emoji, names).map { .init(emoji: $0, count: $1.count, names: $1) } }
+        func ago(_ hours: Double) -> Date { now.addingTimeInterval(-hours * 3600) }
+        var page = GymFriends(nickname: "Alex")
+        page.on = true; page.workouts = true; page.rides = true; page.code = Self.codes["alex"]!; page.unseen = 2
+        page.friends = [.init(code: Self.codes["Robin"]!, name: "Robin", lastAt: ago(0.7)), .init(code: Self.codes["Casey"]!, name: "Casey", lastAt: ago(4))]
+        page.posts = [
+            .init(id: "demo-post-1", kind: .workout, name: "Robin", at: ago(0.7), title: "Push and Pull", reactions: signs([[], ["Casey"], []]),
+                  seconds: 2520, pounds: 9240, sets: 20, bests: ["Bench Press"]),
+            .init(id: "demo-post-2", kind: .plan, name: "Casey", at: ago(4), title: "Quick Full Body", reactions: signs([[], [], []]),
+                  moves: ["Bench Press", "Seated Row", "Goblet Squat", "Plank"]),
+        ]
+        if let lift = lifts.first(where: { $0.person == 0 }) {
+            page.posts.append(.init(id: "demo-post-3", kind: .workout, name: "Alex", mine: true, at: lift.end, title: lift.plan.title,
+                                    reactions: signs([["Casey"], ["Robin", "Casey"], []]), seconds: lift.end.timeIntervalSince(lift.start),
+                                    pounds: volume(lift).rounded(), sets: lift.groups.reduce(0) { $0 + $1.sets.count }, bests: []))
+        }
+        page.posts.append(.init(id: "demo-post-4", kind: .ride, name: "Casey", at: ago(27), title: "Long Hill", reactions: signs([[], [], ["Robin"]]),
+                                seconds: 2700, bests: [], miles: 13.9, watts: 171))
+        page.posts.append(.init(id: "demo-post-5", kind: .workout, name: "Robin", app: "Swonal", at: ago(51), title: "Leg Day", reactions: signs([[], [], []]),
+                                seconds: 3060, pounds: 14890, sets: 25, bests: ["Goblet Squat", "Romanian Deadlift"]))
+        page.posts.sort { $0.at > $1.at }
+        return page
+    }
+
+    private func friends(_ person: Int, _ path: [String], _ request: URLRequest) throws -> (data: Data, status: Int) {
+        struct Wish: Decodable { var on: Bool?, nickname: String?, workouts: Bool?, rides: Bool?, code: String?, post: String?, emoji: String?, workoutId: String? }
+        let key = Self.people[person].0, wish = request.httpBody.flatMap { try? JSONDecoder().decode(Wish.self, from: $0) }
+        var page = friends[key] ?? firstFriends(person)
+        func refused(_ words: String) throws -> (data: Data, status: Int) { (try Self.encoder.encode(["error": words]), 400) }
+        switch (request.httpMethod ?? "GET", path.first) {
+        case ("GET", nil): break
+        case ("PUT", nil):
+            page.on = wish?.on ?? page.on
+            page.nickname = wish?.nickname ?? page.nickname
+            page.workouts = page.on && wish?.workouts ?? page.workouts
+            page.rides = page.on && wish?.rides ?? page.rides
+            page.code = Self.codes[key]!
+        case ("POST", "seen"): page.unseen = 0
+        case ("POST", "follow"):
+            guard let code = wish?.code.flatMap(FriendCode.find) else { return try refused("This is not a friend code. It begins with npub1") }
+            guard code != page.code else { return try refused("This is your own code") }
+            let name = Self.codes.first { $0.value == code }?.key.capitalized ?? "Friend \(code.suffix(4))"
+            if !page.friends.contains(where: { $0.code == code }) { page.friends.append(.init(code: code, name: name)) }
+        case ("DELETE", "follow"):
+            guard let gone = page.friends.first(where: { $0.code == path.last }) else { break }
+            page.friends.removeAll { $0 == gone }
+            page.posts.removeAll { !$0.mine && $0.name == gone.name }
+        case ("POST", "reactions"):
+            guard let post = page.posts.firstIndex(where: { $0.id == wish?.post }), let wanted = wish?.on,
+                  let sign = page.posts[post].reactions.firstIndex(where: { $0.emoji == wish?.emoji }) else { return Self.missing }
+            if page.posts[post].reactions[sign].mine != wanted {
+                page.posts[post].reactions[sign].mine = wanted
+                page.posts[post].reactions[sign].count += wanted ? 1 : -1
+            }
+        case ("POST", "share"):
+            guard let plan = built.first(where: { $0.id == wish?.workoutId })?.request ?? Self.plans.first(where: { $0.id == wish?.workoutId }).map(blocks(of:)) else { return Self.missing }
+            let names = plan.blocks.flatMap(\.items).compactMap { item in Self.moves.first { $0.id == item.movementId }?.name }
+            page.posts.insert(.init(id: "demo-shared-" + (wish?.workoutId ?? ""), kind: .plan, name: page.nickname, mine: true, at: Date(), title: plan.title, moves: names), at: 0)
+        case ("POST", "save"):
+            guard let post = page.posts.first(where: { $0.id == wish?.post && $0.kind == .plan }) else { return Self.missing }
+            let id = "demo-built-" + UUID().uuidString.lowercased(), moves = Self.moves.filter { (post.moves ?? []).contains($0.name) }
+            let plan = WorkoutDraft.Request(title: "\(post.title) (from \(post.name))", blocks: [.init(rounds: 3, restSec: 30, items: moves.map {
+                .init(movementId: $0.id, reps: $0.counted ? 10 : nil, seconds: $0.counted ? nil : 45, warmUpSet: nil)
+            })])
+            built.insert((key, id, plan), at: 0)
+            return (try Self.encoder.encode(SavedFromFriend(workoutId: id, title: plan.title)), 201)
+        case ("DELETE", "posts"): page.posts.removeAll { $0.mine && (path.count < 2 || $0.id == path.last) }
+        default: return Self.missing
+        }
+        page.nearby = friends.filter { $0.key != key && $0.value.on && !page.friends.map(\.code).contains($0.value.code) }
+            .map { .init(code: $0.value.code, name: $0.value.nickname) }
+        friends[key] = page
+        return try Self.good(page)
     }
 
     private static let missing = (data: Data(#"{"error": "Not in the demo"}"#.utf8), status: 404)

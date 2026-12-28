@@ -20,6 +20,9 @@ enum DebugStart {
     /// Once for each launch.
     static func takes(_ page: String) -> Bool { word("page") == page && taken.insert(page).inserted }
 
+    /// `-page friends`, and `add-friend` or `sharing` for what opens on it.
+    static var opensFriends: Bool { takes("friends") || ["add-friend", "sharing"].contains(word("page")) }
+
     static func run(_ session: Session) async {
         switch word("start") {
         case "demo": await session.startDemo()

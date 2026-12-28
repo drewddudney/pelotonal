@@ -375,6 +375,20 @@ public final class MainActivity extends GymScreen {
             }
         });
     }
+    /** A workout came to the home server from somewhere else. then: the lists here have it, or the server stopped answering. */
+    void reread(Runnable then) {
+        int attempt=connection;
+        HouseholdLoader.invalidate();
+        HouseholdLoader.refresh(this,new HouseholdLoader.Listener() {
+            @Override public void cached(Household copy,List<Record> active){}
+            @Override public void refreshed(Household data,Exception error) {
+                if(isFinishing() || isDestroyed() || attempt!=connection)return;
+                if(error!=null)logFailure("refresh",error);
+                if(data!=null && !data.offline)waiting=data;
+                if(applyLatest())then.run();
+            }
+        });
+    }
     /** Every few seconds while the page is there: is it time to ask the server again? Not beside a workout, lifted() asks after its last page. */
     private final Runnable renew=new Runnable(){@Override public void run() {
         stage.removeCallbacks(this);stage.postDelayed(this,3000);
@@ -1080,17 +1094,19 @@ public final class MainActivity extends GymScreen {
         back=close;
         tap(dim,"Close menu",close);
         dim.setForeground(null);
-        FrameLayout card=tile(dim,620,152,420,404,Look.RAISED,30);
+        FrameLayout card=tile(dim,620,152,420,household()?490:404,Look.RAISED,30);
         LiftSheet.shield(card);
         Look.middle(card,initials(names[0]),32,32,72,72,26,Look.semi(this),ink(accent())).setBackground(shape(accent(),36,0));
         Look.words(card,names[0],124,34,276,38,28,Look.semi(this),WHITE);
         Look.words(card,goal(),124,72,276,30,21,Look.medium(this),Look.SECOND);
         menuRow(card,"Your Activity","Your Activity",136,this::history);
-        menuRow(card,"Profile & Account","Profile & Account",222,()->{
+        int y=222;
+        if(household()){menuRow(card,"Friends","Friends",y,()->FriendsPage.open(this));y+=86;}
+        menuRow(card,"Profile & Account","Profile & Account",y,()->{
             close.run();
             if(household())AccountScreen.open(this,this::home);else editProfile(0);
         });
-        menuRow(card,"Switch Person","Choose another local profile",308,()->{if(household())selectOwners(0,people.members.size()>1?1:-1);welcome();});
+        menuRow(card,"Switch Person","Choose another local profile",y+86,()->{if(household())selectOwners(0,people.members.size()>1?1:-1);welcome();});
     }
     private void menuRow(FrameLayout card,String name,String say,int y,Runnable go) {
         Look.line(card,28,y-1,364);

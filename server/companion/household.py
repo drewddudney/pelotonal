@@ -88,6 +88,22 @@ class TrainerDirectory:
         finally:
             db.close()
 
+    def rides(self, profile_id, since):
+        """For the posts to friends: the rides this person finished after `since` (milliseconds, None for none), and the ids
+        of the deleted ones."""
+        if not self.path.is_file():
+            return [], []
+        private_path(self.path)
+        db = sqlite3.connect(self.path.as_uri() + '?mode=ro', uri=True, timeout=2)
+        try:
+            rider = self.key_for(profile_id)
+            deleted = [row[0] for row in db.execute('SELECT id FROM rides WHERE rider=? AND summary IS NULL', (rider,))]
+            rows = [] if since is None else db.execute(
+                'SELECT summary FROM rides WHERE rider=? AND summary IS NOT NULL AND completed>=? ORDER BY completed', (rider, since))
+            return [json.loads(row[0]) for row in rows], deleted
+        finally:
+            db.close()
+
     def assigned(self, machine=None):
         people = self.people()
         try:

@@ -125,7 +125,7 @@ class MusicTests(unittest.TestCase):
         began = time.monotonic()
         self.assertEqual(state, self.state(state['version'], 1))        # nothing new: the full wait
         self.assertGreater(time.monotonic() - began, 0.9)
-        self.assertEqual({'artVersion': 0, 'durationMs': 0, 'positionMs': 0, 'playing': False},
+        self.assertEqual({'artVersion': 0, 'durationMs': 0, 'positionMs': 0, 'playing': False, 'queueMs': 0},
                          self.ask('/local/cast/now')[1])
         self.assertEqual(409, self.press('play', state['mediaVersion']))
         self.assertEqual(409, self.ask('/local/cast/media?v=0&format=pcm')[0])
@@ -225,7 +225,7 @@ class MusicTests(unittest.TestCase):
         self.assertEqual('image/png', self.open('/local/cast/art?v=2').headers['Content-Type'])
         for value in parser.feed(item('ssnc', 'pend')):
             cast.tell(value)
-        self.assertEqual({'artVersion': 0, 'durationMs': 0, 'positionMs': 0, 'playing': False},
+        self.assertEqual({'artVersion': 0, 'durationMs': 0, 'positionMs': 0, 'playing': False, 'queueMs': 0},
                          self.ask('/local/cast/now')[1])
         self.assertTrue(cast.tell({'cover': 'AAAA'}) and cast.cover == b'')     # not a picture
 
@@ -274,6 +274,28 @@ class MusicTests(unittest.TestCase):
         music.attach(self.server, pcm_port=self.pcm, meta_port=self.meta).close()
         with self.assertRaises(ValueError):
             music.attach(self.server, meta_port=self.meta)
+
+    def test_the_words_come_only_when_the_app_shows_them(self):
+        cast, asked = self.live(), []
+        cast.words = music.Words(lambda *song: asked.append(song) or [[1.5, 'L\u00e0 \u6b4c'], [4.0, '']])
+        cast.waiting = lambda: 2250
+        self.phone.sendall(TONE)
+        self.until({'transportState': 'PLAYING'})
+        cast.tell({'title': 'Song', 'artist': '', 'album': 'First', 'durationMs': 200900, 'playing': True})
+        self.ask('/local/cast/now?lyrics=1')                    # no artist yet
+        cast.tell({'artist': 'Band'})
+        self.assertNotIn('workoutLights', self.ask('/local/cast/now')[1])
+        time.sleep(0.1)
+        self.assertEqual([], asked)
+        end = time.monotonic() + 5
+        while 'workoutLights' not in (now := self.ask('/local/cast/now?lyrics=1')[1]):
+            self.assertLess(time.monotonic(), end)
+            time.sleep(0.02)
+        self.assertEqual({'song': ['Song', 'Band'], 'lyrics': [[1.5, 'L\u00e0 \u6b4c'], [4.0, '']]}, now['workoutLights'])
+        self.assertEqual(2250, now['queueMs'])
+        self.assertEqual([('Song', 'Band', 'First', 200)], asked)
+        cast.tell({'title': 'Next'})
+        self.assertNotIn('workoutLights', self.ask('/local/cast/now?lyrics=1')[1])     # never the words of the song before
 
     def test_the_feed_command_copies_the_sound(self):
         self.live()

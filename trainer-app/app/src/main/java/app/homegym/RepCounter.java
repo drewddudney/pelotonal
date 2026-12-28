@@ -7,6 +7,7 @@ import java.util.List;
 /** Finds and measures the reps of one stretch of weight-on, from every reading. Motor thread only.
  *  The board has a counter of its own; it cannot say how far or how fast a rep was, so this one is used for everything.
  *  reps() goes up at the top of a rep. The first two come together: one pull alone may just be picking up the handles.
+ *  shownReps() does not wait for that: the first one is on the screen as soon as the handles are on their way back.
  *  take() hands a rep out when it is over, because only then its numbers are final. */
 final class RepCounter {
     /** PARKED: weight is on, and the handles never left the trainer; no stretch has begun. OVER_STILL: they are out, and nothing moves.
@@ -83,6 +84,9 @@ final class RepCounter {
     private final List<double[]> sizes=new ArrayList<>();              // from the second rep on, by size: the middle one is the usual rep
     private double best;
     private final CueMotion motion;                                    // null = nobody listens for coaching cues
+    // the first rep, for the screen only
+    private double from=Double.NaN,far;                                // where the pull began, how far it went
+    private boolean pulled,one;
     // the stretch
     private boolean begun,over;
     private long beginMs,beginWall,lastMs,dockedMs=-1,tensionMs,parkedMs=-1,stillMs;
@@ -204,6 +208,7 @@ final class RepCounter {
         p.turn=turn(p);
         buffer.add(p);
         if(state==LOOKING) {
+            first1(p);
             Point[] f=p.turn==(rules.startsLow?1:-1)?first(p):null;
             if(f==null){remember(p);return;}
             double lo=Math.min(f[2].at,f[3].at),hi=Math.max(f[2].at,f[3].at);
@@ -221,6 +226,17 @@ final class RepCounter {
         for(int i=head;i<buffer.size();)i=step(buffer.get(i))?head:i+1;
     }
 
+    /** One pull and most of the way back. Taking the handles to where the set begins has no way back; and should it have
+     *  one, the first real rep says 1 again. Nothing but the number on the screen goes by this. */
+    private void first1(Point p) {
+        if(one)return;
+        double at=rules.startsLow?p.at:-p.at;
+        if(p.turn==(rules.startsLow?1:-1))pulled=true;
+        if(Double.isNaN(from) || at<=from){from=far=at;pulled=false;return;}
+        far=Math.max(far,at);
+        if(pulled && far-from>=apart && far-at>=(rules.startsLow?.25:.8)*(far-from))one=true;
+        else if(!pulled && far-at>.5*(far-from)){from=far=at;}         // too slow or too small to be a pull
+    }
     // ---- the first rep: two pulls alike, with a way back between them
     private void remember(Point p) {
         if(buffer.size()-head>6000)poll();                             // two minutes without a rep
@@ -487,6 +503,8 @@ final class RepCounter {
         s.work=s.volume*(high-low);
     }
     int reps(){return already+counted;}
+    /** For the screen, the sounds and the watch. */
+    int shownReps(){return already+Math.max(counted,one?1:0);}
     /** The dial number: the setting while racked, smoothed total while on. */
     double shown(){return dial;}
     double range(){return last==null || Double.isNaN(floor)?0:Math.max(last.at-(high>low?low:floor),0);}

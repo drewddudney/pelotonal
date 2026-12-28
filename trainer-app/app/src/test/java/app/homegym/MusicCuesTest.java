@@ -36,7 +36,7 @@ public class MusicCuesTest {
     @Test public void wordsRespectQueueSilenceSeekPauseAndSongIdentity() throws Exception {
         MusicCues sheet=read("");
         JSONObject song=new JSONObject("{title:'Test',artist:'Example',live:true,hasMedia:true}");
-        JSONObject more=new JSONObject("{durationMs:48000,positionMs:4250}");
+        JSONObject more=new JSONObject("{durationMs:48000,positionMs:3250}");
         MusicNow now=MusicNow.of(song,true,more,4000,null);
         assertEquals("First",sheet.lyric(now,4000));
         assertEquals("",sheet.lyric(now,4500));
@@ -48,7 +48,7 @@ public class MusicCuesTest {
         song.put("artist","Other");
         assertEquals("",sheet.lyric(MusicNow.of(song,true,more,4000,null),8500));
         song.put("artist","EXAMPLE & Friends").put("title","Test (Album Version)");
-        assertEquals("the phone names a song twice, not always alike","First",sheet.lyric(MusicNow.of(song,true,more,4000,null),8500));
+        assertEquals("the phone names a song twice, not always alike","First",sheet.lyric(MusicNow.of(song,true,more,4000,null),7500));
         assertTrue(MusicCues.same("Viva La Vida","Viva la Vida (Live)"));assertFalse(MusicCues.same("","Clocks"));assertFalse(MusicCues.same("Yellow","Clocks"));
     }
 }

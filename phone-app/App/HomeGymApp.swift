@@ -70,7 +70,7 @@ enum Place: Hashable {
     case movement(id: String, name: String), movements
     case workout(GymCustomWorkout), workouts
     case ride(Ride), rides, challenges
-    case health
+    case friends, health
 }
 
 private struct Tabs: View {
@@ -122,6 +122,7 @@ extension View {
             case .ride(let ride): RidePage(ride: ride)
             case .rides: RideHistory()
             case .challenges: ChallengesPage()
+            case .friends: FriendsPage()
             case .health: HealthPage()
             }
         }

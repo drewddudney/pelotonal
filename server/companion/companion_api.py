@@ -31,6 +31,8 @@ Endpoints (JSON; pounds, seconds, joules; ISO-8601 times). See README.md for sha
   POST   /v1/profiles/{p}/daily-lift/{YYYY-MM-DD}/validate   (dry run; changes nothing)
   GET    /v1/profiles/{p}/daily-lift/settings?date=  PUT /v1/profiles/{p}/daily-lift/settings   (dailysettings.py)
   GET    /v1/profiles/{p}/live                       reserved: 501
+  GET|PUT /v1/profiles/{p}/friends                   POST .../friends/follow|reactions|share|save|seen
+  DELETE /v1/profiles/{p}/friends/follow/{code}      DELETE .../friends/posts[/{id}]   (friends in other homes, gym/friends.py)
 Daily Lift plans (and tool clients' custom workouts) may carry modes (warmUpSet, lastSet, eccentric, chains,
 spotter) and a planned durationSec (dailylift.py); the builder lays the per-round modes out (builder.py);
 /v1/status lists companion.dailyLiftFeatures.
@@ -736,6 +738,8 @@ class Companion:
         if not m:
             raise ApiError(404, 'Unknown path')
         key, rest = m.group(1), m.group(2) or ''
+        if rest == '/friends' or rest.startswith('/friends/'):
+            return self.friends(user, key, method, rest[len('/friends'):], body)
         dry_run = method == 'POST' and re.fullmatch(r'/daily-lift/(%s)/validate' % DATE, rest)
         write = method in ('POST', 'PUT', 'DELETE') and not dry_run
         profile_id = self.profile(user, key, write)
@@ -781,6 +785,26 @@ class Companion:
             raise ApiError(501, 'Live workout data is not available yet')
         raise ApiError(404, 'Unknown path')
 
+    FRIENDS = re.compile(r'(?:GET|PUT) |POST /(?:follow|reactions|share|save|seen)|DELETE /(?:follow|posts)/%s|DELETE /posts' % ID)
+
+    def friends(self, user, key, method, rest, body):
+        """The friends of one person, answered by the trainer's server. Only for whoever may act as this person, also to look."""
+        if self.household is None:
+            raise ApiError(404, 'Unknown path')
+        if not self.FRIENDS.fullmatch('%s %s' % (method, rest)):
+            raise ApiError(404, 'Unknown path')
+        profile_id = self.profile(user, key, True)
+        try:
+            data, _ = self.backend.call(method, '/local/friends/%s%s' % (self.native_id(profile_id), rest), profile_id, body=body,
+                                        ok=(200, 201, 204))
+        except ApiError as error:
+            raise ApiError(error.status, error.backend_body.get('error') or error.message) from error
+        if method != 'GET' and rest != '/seen':
+            self.audit(action='friends', by=user.get('name'), via=user.get('via'), profile=key)
+        if rest == '/save':                               # made in the app, so the app may also remove it
+            self.remember(data['workoutId'], {'profile': profile_id, 'by': user.get('name'), 'title': data['title']})
+        return (201 if rest == '/save' else 200), data or {}
+
     def me(self, user):
         if self.household is not None:
             rows = [{'key': key, 'name': row['displayName'], 'nativeUserId': row['nativeUserId'],
@@ -788,7 +812,8 @@ class Companion:
                      **{field: row[field] for field in ('bikeSlot', 'tonalSlot') if field in row}}
                     for key, row in self.household.assigned().items() if key in user['read']]
             identity = {field: user[field] for field in ('name', 'profile', 'via')}
-            return {'user': identity, 'profiles': rows, 'version': API_VERSION, 'apiVersion': API_LEVEL, 'rideFeed': True}
+            return {'user': identity, 'profiles': rows, 'version': API_VERSION, 'apiVersion': API_LEVEL, 'rideFeed': True,
+                    'friends': True}
         data, _ = self.backend.call('GET', '/local/profiles')
         colours, _ = self.backend.call('GET', '/local/profiles/colors')
         names = {p['id']: p.get('displayName') for p in data.get('profiles') or []}

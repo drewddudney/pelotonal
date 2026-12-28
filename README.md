@@ -149,10 +149,22 @@ The app never replaces that service and never writes firmware.
 
 There is no App Store version. You build both yourself with Xcode; a free Apple account is enough.
 
+## With friends
+
+<p align="center">
+  <img src="docs/pictures/trainer/friends.jpg" width="24%" alt="What friends lifted and rode, with reactions">
+  <img src="docs/pictures/trainer/friend-code.jpg" width="24%" alt="Your friend code to scan">
+</p>
+
+Follow friends in other homes, see their workouts, rides and new bests, cheer them on and save the workouts they share. It's off until you turn it on, and you
+choose a nickname. What you share is public. It speaks the same language as the feed of [Swonal](https://github.com/brombomb/swonal-ui), so you can follow people there too.
+It's new and hasn't been used between two real homes yet: [docs/FRIENDS.md](docs/FRIENDS.md).
+
 ## Your data
 
-Everything lives in the `--data` folder on your computer and in the apps' own storage. Nothing is sent anywhere, with these exceptions: looking up lyrics sends the song's name to
-[lrclib.net](https://lrclib.net) and looking for a new version is an ordinary download from GitHub, both only if you turn them on. Music, scenic rides and streaming on the bike are ordinary
+Everything lives in the `--data` folder on your computer and in the apps' own storage. Nothing is sent anywhere, with these exceptions, each only if you turn it on: looking up
+lyrics sends the song's name to [lrclib.net](https://lrclib.net), looking for a new version is an ordinary download from GitHub, and what you share with
+[friends](docs/FRIENDS.md) goes to public servers. Music, scenic rides and streaming on the bike are ordinary
 web pages of their owners, with your own accounts. The data folder holds private health data. Keep it out of any repository and back it up.
 
 **The trainer's port has no password.** Never put it on the internet. [docs/HOUSEHOLD.md](docs/HOUSEHOLD.md) shows private ways to connect.

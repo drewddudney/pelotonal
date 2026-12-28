@@ -151,9 +151,11 @@ final class CustomPage {
         });
     }
     /** It is stored: its page. */
+    /** The page of an own workout. */
+    static void look(MainActivity a,String id){for(int i=0;i<a.PLANS.length;i++)if(a.PLANS[i].id.equals(id)){a.selectPlan(i);a.details();break;}}
     private static void show(MainActivity a,String id) {
         a.customs();
-        for(int i=0;i<a.PLANS.length;i++)if(a.PLANS[i].id.equals(id)){a.selectPlan(i);a.details();break;}
+        look(a,id);
         sent(a,"Saved.");
     }
     private static void sent(MainActivity a,String done) {

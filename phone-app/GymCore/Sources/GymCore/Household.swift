@@ -19,11 +19,13 @@ public struct Household: Equatable, Sendable {
     /// The person the key was made for.
     public let owner: Person
     public let calendar: HouseholdCalendar
+    /// The server can show what friends in other homes share.
+    public let hasFriends: Bool
 
-    static let palette: [UInt32] = [0x66BBF7, 0xFCA65B, 0x59D7AE, 0xDB92CD, 0x8C9DFA, 0xE2C268]
+    public static let palette: [UInt32] = [0x66BBF7, 0xFCA65B, 0x59D7AE, 0xDB92CD, 0x8C9DFA, 0xE2C268]
 
-    public init(people: [Person], owner: Person, zone: TimeZone? = nil) {
-        self.people = people; self.owner = owner; calendar = HouseholdCalendar(zone: zone ?? .current)
+    public init(people: [Person], owner: Person, zone: TimeZone? = nil, hasFriends: Bool = false) {
+        self.people = people; self.owner = owner; self.hasFriends = hasFriends; calendar = HouseholdCalendar(zone: zone ?? .current)
     }
 
     init(_ me: GymMe, zone: TimeZone?) throws {
@@ -37,7 +39,7 @@ public struct Household: Equatable, Sendable {
                           canWrite: profile.canWrite ?? false)
         }
         guard let owner = people.first(where: { $0.key == me.user.profile }) ?? people.first else { throw GymError.notAllowed }
-        self.init(people: people, owner: owner, zone: zone)
+        self.init(people: people, owner: owner, zone: zone, hasFriends: me.friends ?? false)
     }
 
     static func number(_ color: String?) -> UInt32? {

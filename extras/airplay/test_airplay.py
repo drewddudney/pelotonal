@@ -131,6 +131,13 @@ class AirPlayTests(unittest.TestCase):
         self.assertEqual(cover, self.ask('/local/cast/art?v=%d' % now['artVersion']).read())
         self.assertEqual(('Song', 'Band'), tuple(self.json('/local/cast/state')[key] for key in ('title', 'artist')))
 
+        self.assertNotIn('workoutLights', now)
+        with patch.object(relay_module.lyrics, 'find', return_value=[[1.0, 'Words']]) as find:
+            words = self.until(lambda: self.json('/local/cast/now?lyrics=1').get('workoutLights'))
+        self.assertEqual({'song': ['Song', 'Band'], 'lyrics': [[1.0, 'Words']]}, words)
+        find.assert_called_once_with('Song', 'Band', 'From your phone', 200)
+        self.assertTrue(1500 < self.json('/local/cast/now')['queueMs'] < 6000)      # the sound that waits here
+
         button = {'action': 'next', 'mediaVersion': state['mediaVersion']}
         done = subprocess.CompletedProcess([], 0, b'boolean true', b'')
         with patch.object(subprocess, 'run', return_value=done) as run:
@@ -158,6 +165,24 @@ class AirPlayTests(unittest.TestCase):
         jumps = [(a, b) for a, b in zip(numbers, numbers[1:]) if b != a + 1]
         self.assertEqual(gaps, len(jumps), jumps[:5])
         self.assertTrue(all(b > a for a, b in jumps), jumps[:5])
+
+    def test_an_older_relay_is_not_asked_for_words(self):
+        link = service.Link('127.0.0.1', 1, None, None)
+        with patch.object(link, 'send') as send, self.assertRaises(OSError):
+            link.words('Song', 'Band', '', 200)
+        send.assert_not_called()
+
+    def test_a_relay_without_the_file_for_words_says_so(self):
+        sent = []
+        link = type('Link', (), {'send': lambda self, kind, payload: sent.append((kind, json.loads(payload)))})()
+        song = {'id': 4, 'title': 'Song', 'artist': 'Band', 'album': '', 'seconds': 200}
+        with patch.object(relay_module, 'lyrics', None):
+            self.relay.words(link, song)
+        with patch.object(relay_module.lyrics, 'find', side_effect=OSError):
+            self.relay.words(link, song)
+        self.relay.words(link, {'id': 4, 'title': 5})
+        self.assertEqual([(b'L', {'id': 4, 'lines': None})] * 2, sent)
+        self.assertNotIn('Song', ''.join(self.lines))
 
     def test_strangers_are_sent_away(self):
         self.relay.allow = {'192.0.2.1'}

@@ -18,6 +18,9 @@ final class MusicCues {
     private String[] lines;
     private String title="",artist="";
     private int delay;
+    /** shairport-sync hands each piece of sound to the relay this much before the phone means it to be heard (the stdout
+     *  output's audio_backend_buffer_desired_length, player.c). Left out until 0.17.14, the words came a second late. */
+    static final int AHEAD_MS=1000;
     private static final class Entry {
         final long marker;
         final int note;
@@ -56,7 +59,7 @@ final class MusicCues {
         JSONArray words=sheet.optJSONArray("lyrics"),names=sheet.optJSONArray("song");
         if(words==null || names==null || names.length()<2 || words.length()>512)return cues;
         cues.title=names.optString(0);cues.artist=names.optString(1);
-        cues.delay=Math.min(6000,Math.max(0,more.optInt("queueMs")))+MusicOutput.CUSHION_MS;
+        cues.delay=Math.min(6000,Math.max(0,more.optInt("queueMs")))+MusicOutput.CUSHION_MS-AHEAD_MS;
         String[] lines=new String[words.length()];
         long[] times=new long[words.length()];
         for(int i=0;i<lines.length;i++) {

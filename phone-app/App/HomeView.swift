@@ -15,6 +15,7 @@ struct HomeView: View {
                          knowsRides: store.book != nil, openLift: { tab = .lift }, openRide: { tab = .ride })
                 if let workout = store.todaysWorkout { todaysLift(workout) }
                 if let month = store.month, month.scores.count > 1, store.book?.rides.isEmpty == false { race(month) }
+                if let friends = store.friends, friends.on { FriendsRow(friends: friends) }
                 recent
             }
             .navigationTitle("Home")

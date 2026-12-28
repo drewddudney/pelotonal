@@ -452,7 +452,7 @@ class ServerTests(UpdatesTest):
             self.assertEqual(404, ask('/local/update/app')[0])
         finally:
             serve.stop(server)
-        self.assertEqual('1.1', VERSION)
+        self.assertEqual('1.2', VERSION)
 
     def test_a_look_that_breaks_never_ends_the_server(self):
         self.command('on')

@@ -652,7 +652,7 @@ final class MotorLink implements LiftControl,MotorBinder.Events,GuardClient.List
         LiftState now1=new LiftState(p,pending!=null?pending.token:turn.token(),spec,changedBy,racked,s==null || s.docked,running && acts && guard.ready(),
                 p==Phase.READY && racked && !turn.busy() && turn.rested(now) && blocked.isEmpty(),blocked,problem,s,
                 p==Phase.ON && c!=null?c.shown():spec!=null?spec.base/10.0:s==null?5:s.base,
-                c!=null?c.reps():set==null?0:set.reps,c==null?0:c.range(),c==null?0:c.power(),note);
+                c!=null?c.shownReps():set==null?0:set.reps,c==null?0:c.range(),c==null?0:c.power(),note);
         state=now1;
         if(p!=logged){logged=p;Log.i(TAG,"phase "+p+(now1.token>0?" turn "+now1.token:"")+(problem.isEmpty()?"":" "+problem));}
         tell();

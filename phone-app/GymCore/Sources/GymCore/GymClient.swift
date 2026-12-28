@@ -88,11 +88,7 @@ public struct GymClient: Sendable {
     // MARK: Changing
 
     public func create(_ person: String, _ draft: WorkoutDraft) async throws -> GymCreated {
-        var request = try self.request("/v1/profiles/\(Self.checked(person))/custom-workouts")
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(draft.request)
-        return try Self.read(await data(for: request))
+        try await answer("/v1/profiles/\(Self.checked(person))/custom-workouts", "POST", draft.request)
     }
     public func delete(_ person: String, workout: String) async throws {
         var request = try self.request("/v1/profiles/\(Self.checked(person))/custom-workouts/\(Self.checked(workout))")
@@ -125,6 +121,17 @@ public struct GymClient: Sendable {
 
     private func get<T: Decodable>(_ path: String, _ query: [String: Int] = [:]) async throws -> T {
         try Self.read(await data(for: request(path, query)))
+    }
+
+    /// A request that may change something, with a body or without one.
+    func answer<T: Decodable>(_ path: String, _ method: String, _ body: (some Encodable)?) async throws -> T {
+        var request = try self.request(path)
+        request.httpMethod = method
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONEncoder().encode(body)
+        }
+        return try Self.read(await data(for: request))
     }
 
     private struct Refusal: Decodable { var error: String }
