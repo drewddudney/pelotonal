@@ -31,6 +31,12 @@ Endpoints (JSON; pounds, seconds, joules; ISO-8601 times). See README.md for sha
   POST   /v1/profiles/{p}/daily-lift/{YYYY-MM-DD}/validate   (dry run; changes nothing)
   GET    /v1/profiles/{p}/daily-lift/settings?date=  PUT /v1/profiles/{p}/daily-lift/settings   (dailysettings.py)
   GET    /v1/profiles/{p}/live                       reserved: 501
+  *      /coach/v1/...                               the household's AI coach (coach.py, ../coach/docs/COACH_API.md)
+  GET    /v1/gym      POST /v1/gym {action, ...}     GET  /v1/week     GET /gym/  (the page and its files)
+  GET    /v1/home     POST /v1/home {action, ...}    (owner.py: only for a login that may change the whole home)
+  GET    /v1/profiles/{p}/photo?v=                   PUT  .../photo {jpeg, updatedAt?}   PUT .../look {color}
+  GET    /v1/rides?limit=&offset=                    GET  /v1/rides/{id}/trace           PUT .../move {month, calories, at}
+  *      /v1/machine...                              a bike or another machine with a key of its own (../my_gym/calls.py)
   GET|PUT /v1/profiles/{p}/friends                   POST .../friends/follow|reactions|share|save|seen
   DELETE /v1/profiles/{p}/friends/follow/{code}      DELETE .../friends/posts[/{id}]   (friends in other homes, gym/friends.py)
 Daily Lift plans (and tool clients' custom workouts) may carry modes (warmUpSet, lastSet, eccentric, chains,
@@ -58,8 +64,10 @@ import urllib.parse
 HERE = Path(__file__).resolve().parent
 if __package__:
     from . import builder, dailylift, dailysettings, tokens, units
+    from .packed import pack
 else:  # started on its own
     import builder, dailylift, dailysettings, tokens, units
+    from packed import pack
 
 API_VERSION = 1            # the `version` field clients check
 DEVICE = 'home-gym-phones'  # how this service signs in at the trainer server
@@ -76,6 +84,8 @@ UUID_ANY = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 HOST_HEADER_RE = re.compile(r'(?:\[([0-9A-Fa-f:.]{2,45})\]|([A-Za-z0-9](?:[A-Za-z0-9.-]{0,252})))(?::([0-9]{1,5}))?')
 ORIGIN_RE = re.compile(r'(?i)https?://(?:\[[0-9a-f:.]{2,45}\]|[a-z0-9](?:[a-z0-9.-]{0,252}))(?::[0-9]{1,5})?')
 LOOPBACK_NAMES = frozenset(('localhost',))
+# The long lists, see packed.py. Never one that may hold a code or a key: /v1/gym, /v1/home, /v1/me, friends.
+LONG = re.compile(r'/v1/movements|/v1/rides|/v1/profiles/%s/(?:summary|(?:activities|movements|custom-workouts)(?:/%s)?)' % (ID, ID))
 CONTENT_LENGTH_RE = re.compile(r'[0-9]{1,7}')
 MAX_BODY = 256_000
 MAX_JSON_DEPTH = 32         # a plan nests 5 deep; anything far deeper is refused before it is looked at
@@ -525,6 +535,10 @@ class Companion:
         # else found at runtime (the group whose workouts the profile owns) and remembered per profile.
         self.custom_group_id = config.get('custom_workouts_group_id')
         self._custom_groups = {}
+        self.my_gym = None
+        if household is not None:
+            from .my_gym_api import MyGymApi
+            self.my_gym = MyGymApi(self)
 
     # ---- who may call
     @property
@@ -552,7 +566,8 @@ class Companion:
         if name is None or not self.host_allowed(name):
             raise ApiError(421, 'This companion does not answer for that host name (see listen.allowed_hosts)')
         origins = handler.headers.get_all('Origin') or []
-        if origins and (len(origins) > 1 or origins[0].strip().rstrip('/').lower() not in self.allowed_origins):
+        if origins and (len(origins) > 1 or (origins[0].strip().rstrip('/').lower() not in self.allowed_origins
+                                             and not (self.my_gym and self.my_gym.own_page(handler, hosts[0], origins[0])))):
             raise ApiError(403, 'Requests from web pages are refused (see listen.allowed_origins)')
         if len(handler.headers.get_all('Authorization') or []) > 1:
             raise ApiError(400, 'Send only one authorization header')
@@ -703,23 +718,24 @@ class Companion:
 
     # ---- routes
     def route(self, handler, method, path, query, body):
-        if self.household is not None and method == 'POST' and path == '/v1/bike/pair':
-            return 201, self.household.bikes.pair(body)
+        if self.household is not None:
+            answer = self.my_gym.machines(handler, method, path, query, body)
+            if answer:
+                return answer
+        if self.household is not None and method == 'GET' and path == '/coach/v1/oura/callback':
+            return self.household.coach.route(self, None, method, path, handler.query, None)
         user = self.user(handler)
         if self.household is not None:
             allowed = self.readable(user)
             if not allowed:
                 raise ApiError(403, 'No active profiles for this login')
-            if user['kind'] == 'bike':
-                if method == 'GET' and path == '/v1/bike':
-                    return 200, self.household.bikes.directory(allowed)
-                if method == 'PUT' and path == '/v1/bike/rides':
-                    return 200, self.household.bikes.upload(user['login'], allowed, body)
-                raise ApiError(403, 'Bike access is limited to ride sync')
-            if path.startswith('/v1/bike'):
-                raise ApiError(403, 'Pair a bike to use this route')
-            if path == '/v1/rides' and method == 'GET':
-                return 200, self.household.bikes.feed(allowed, query)
+            answer = self.my_gym.people(handler, user, allowed, method, path, query, body)
+            if answer:
+                return answer
+            if user['kind'] == 'coach' and ('/friends' in path or path.startswith('/coach/')):
+                raise ApiError(403, 'The coach reads workouts and plans them, nothing else')
+            if path.startswith('/coach/'):
+                return self.household.coach.route(self, user, method, path, handler.query, handler.raw)
         if method == 'GET' and path == '/v1/health':
             status, _, _ = self.backend.raw('GET', '/generate_204')
             return 200, {'ok': True, 'version': API_VERSION, 'backend': status in (200, 204), 'apiVersion': API_LEVEL}
@@ -807,13 +823,11 @@ class Companion:
 
     def me(self, user):
         if self.household is not None:
-            rows = [{'key': key, 'name': row['displayName'], 'nativeUserId': row['nativeUserId'],
-                     'color': row['color'], 'canWrite': key in user['write'],
-                     **{field: row[field] for field in ('bikeSlot', 'tonalSlot') if field in row}}
-                    for key, row in self.household.assigned().items() if key in user['read']]
             identity = {field: user[field] for field in ('name', 'profile', 'via')}
-            return {'user': identity, 'profiles': rows, 'version': API_VERSION, 'apiVersion': API_LEVEL, 'rideFeed': True,
-                    'friends': True}
+            coach = self.household.coach.for_phone()
+            return {'user': identity, 'profiles': self.my_gym.profiles(user), 'version': API_VERSION, 'apiVersion': API_LEVEL,
+                    'rideFeed': True, 'friends': True, 'people': 1, 'gym': True, 'timeZone': self.household.home['timeZone'],
+                    **({'owner': True} if user.get('owner') else {}), **({'coach': coach} if coach else {})}
         data, _ = self.backend.call('GET', '/local/profiles')
         colours, _ = self.backend.call('GET', '/local/profiles/colors')
         names = {p['id']: p.get('displayName') for p in data.get('profiles') or []}
@@ -916,7 +930,7 @@ class Companion:
         items = []
         for r in data or []:
             if isinstance(r, dict):
-                items.append(dict(activity_row(r), source=units.HOME))
+                items.append(dict(activity_row(r), source=units.source(r)))
         return {'total': int(total) if total and total.isdigit() else None, 'offset': offset, 'limit': limit,
                 'items': items, 'provenance': provenance(headers)}
 
@@ -971,7 +985,7 @@ class Companion:
         catalog = self.catalog()
         for group, shown in zip(_shown_groups(data), row['movements']):
             self._add_units(group, shown, catalog.get(group.get('movementId')), recorded)
-        row.update(source=units.HOME, heartRateSummary=heart_rate_summary(data), provenance=provenance(headers))
+        row.update(source=units.source(data), heartRateSummary=heart_rate_summary(data), provenance=provenance(headers))
         return row
 
     @staticmethod
@@ -1030,7 +1044,7 @@ class Companion:
             def top(key, rows=working, everything=flat):
                 values = [u[key] for u in rows if u[key]] or [u[key] for u in everything if u[key]]
                 return max(values) if values else None
-            session.update(source=units.HOME, units={
+            session.update(source=units.source(entry), units={
                 'weightBasis': units.weight_basis(raw), 'topPerMotorLb': top('perMotorLb'),
                 'topDisplayedLb': top('displayedLb'),
                 'volumeLb': round(sum(_num(g.get('totalVolume')) or 0 for g in entry.get('movementSets') or []), 2)})
@@ -1695,16 +1709,19 @@ class Handler(BaseHTTPRequestHandler):
         companion = self.server.companion
         parsed = urllib.parse.urlsplit(self.path)
         extra_headers = {}
+        self.query = parsed.query
         try:
             body, raw = None, None
-            if method in ('POST', 'PUT'):
+            nothing = parsed.path.startswith('/coach/') and self.headers.get('Content-Length', '0').strip() == '0'
+            if method in ('POST', 'PUT') and not nothing:
                 lengths = self.headers.get_all('Content-Length') or []
                 if len(lengths) == 1 and CONTENT_LENGTH_RE.fullmatch(lengths[0].strip()) and \
                         2 <= int(lengths[0]) <= MAX_BODY:
                     # Read before any refusal, so the refusal is not cut off by a reset on unread data.
                     raw = self.rfile.read(int(lengths[0]))
             companion.check_caller(self)              # Host and Origin first: 400 / 421 / 403
-            if method in ('POST', 'PUT'):
+            self.raw = raw
+            if method in ('POST', 'PUT') and not nothing:
                 if raw is None:
                     raise ApiError(400, 'JSON body required (up to 256 KB)')
                 if self.headers.get('Content-Type', '').split(';')[0].strip() != 'application/json':
@@ -1715,7 +1732,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(400, 'Body is not JSON') from error
                 if nests_deeper_than(body, MAX_JSON_DEPTH):
                     raise ApiError(400, 'Body nests too deeply')
-            status, payload = companion.route(self, method, parsed.path, urllib.parse.parse_qs(parsed.query), body)
+            answer = companion.route(self, method, parsed.path, urllib.parse.parse_qs(parsed.query), body)
+            status, payload = answer if isinstance(answer, tuple) else (answer.status, answer)
         except ApiError as error:
             status, payload = error.status, dict({'error': error.message}, **error.extra)
             extra_headers = error.headers
@@ -1725,19 +1743,27 @@ class Handler(BaseHTTPRequestHandler):
         self.send(status, payload, extra_headers)
 
     def send(self, status, payload, extra_headers=None):
+        headers = {'Cache-Control': 'no-store'}
         if isinstance(payload, tuple):
             kind, data = payload
-            cache = 'private, max-age=86400'
+            headers['Cache-Control'] = 'private, max-age=86400'
+        elif hasattr(payload, 'data'):                    # an answer that is ready as it is (coach.py, my_gym_api.py)
+            kind, data = payload.kind, payload.data
+            headers.update({'X-Content-Type-Options': 'nosniff', **payload.headers})
         elif payload is None:
-            kind, data, cache = None, b'', 'no-store'
+            kind, data = None, b''
         else:
-            kind, data, cache = 'application/json', json.dumps(payload, ensure_ascii=False).encode(), 'no-store'
+            kind, data = 'application/json', json.dumps(payload, ensure_ascii=False).encode()
+        if (status == 200 and kind == 'application/json' and self.command == 'GET'
+                and LONG.fullmatch(urllib.parse.urlsplit(self.path).path)):
+            data, packed = pack(data, self.headers)
+            headers.update(packed)
         self.send_response(status)
         if kind:
             self.send_header('Content-Type', kind)
-        self.send_header('Content-Length', str(len(data)))
-        self.send_header('Cache-Control', cache)
-        for key, value in (extra_headers or {}).items():
+        if status != 304:
+            self.send_header('Content-Length', str(len(data)))
+        for key, value in {**headers, **(extra_headers or {})}.items():
             self.send_header(key, value)
         self.end_headers()
         if data:

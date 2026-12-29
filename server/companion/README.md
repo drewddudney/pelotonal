@@ -1,6 +1,6 @@
-# Access for phones and bikes
+# Access for phones and machines
 
-A small HTTP service next to the household server. It gives phones, bikes and tool clients (for example a planning
+A small HTTP service next to the household server. It gives phones, machines and tool clients (for example a planning
 assistant) their own keys and a clean view: history, movement statistics, readiness, training preferences, custom
 workouts, rides, and a "Daily Lift" for each day that a client can fill with a checked plan. Python's standard library
 is all it needs.
@@ -95,25 +95,53 @@ callers: keep it on loopback or behind the tailnet, and give tool clients read-o
 
 ## Routes of a household
 
-These exist when the service was installed with `setup_server.py`. A phone learns the stable profile keys from `GET
-/v1/me`. With `rideFeed: true` it can read ride history here. `bikeSlot` and `tonalSlot` of a profile are 0 or 1: the place
-its watch has in the Bluetooth signal of the bike or the trainer. A missing field means no place.
+These exist when the service was installed with `setup_server.py`. The people, machines, rides, the race and the coach's address are rows in the
+database of the household. No name, address or key is in the code.
 
-| Request | Who can use it | Result |
+### Phones, computers and the page
+
+| Request | Who | Result |
 | --- | --- | --- |
-| `POST /v1/bike/pair` | Bike with a one-time code | Send `code` as eight digits in a string and `deviceId` as 32 random lowercase hex characters persisted by that bike. A 201 response contains the bike directory and a new `token`. Pairing the same device again revokes its prior token. |
-| `GET /v1/bike` | Bike token | Returns `version`, `householdId`, permitted `profiles` with their keys, names, colors and bike slots, and `settings`. Refresh between rides. |
-| `PUT /v1/bike/rides` | Bike token | Send arrays of saved summaries in `items`, removed rides in `deleted` and per-rider settings in `preferences`. A successful batch returns the accepted ride change count and preference count. |
-| `GET /v1/rides?limit=100&offset=0` | Phone credential | Returns `total`, `offset` and `items`, ordered by completion time descending then ID. The first page also has `settings`. Only authorized riders appear. |
+| `GET /v1/me` | everybody with access | who you are (`user`), and `profiles`: the people you may see, with their stable keys, names, `initials`, `color` (`displayColor` while nobody chose one), `photo` and rights. `bikeSlot` and `tonalSlot` are 0 or 1: the place their watch has in the Bluetooth signal of the bike or the trainer; missing means none. `rideFeed`, `gym`, `people` and `coach` say what this server can do, `timeZone` where a day begins, and `owner` whether this login may change the home |
+| `GET /gym/` | everybody with access | the page of the home |
+| `GET /v1/week` | everybody with access | the week of the people you may see, over all machines |
+| `GET`, `POST /v1/gym` | POST needs the right to change everybody, a color only that person | the machines: `add`, `edit`, `code`, `cancel`, `remove`, `look` |
+| `GET`, `POST /v1/home` | `owner` | people, access, watches, the race, the coach (`owner.py`) |
+| `GET`, `PUT /v1/profiles/{p}/photo`, `PUT .../look` | PUT: whoever may act as this person | the picture (`{"jpeg": base64}`, `null` removes it) and the color (`{"color": "#RRGGBB"}`) |
+| `GET /v1/rides?limit=100&offset=0` | everybody with access | `total`, `offset` and `items`, the newest first, only of people you may see. The first page also has `settings` |
+| `GET /v1/rides/{id}/trace` | everybody with access | the chart of a ride as its bike packed it |
+| `PUT /v1/profiles/{p}/move` | that person's own phone | the calories of the Move ring in one month, `{"month", "calories", "at"}`, for a race that counts them |
 
-A summary requires a stable `id`, a server profile key in `rider`, `completedAtMs` since the Unix epoch and `durationMs`. Include `measuredMs` for actual work and distance, `workJoules`, `distanceMeters`, `zoneMs` in zone order 1–5 and `zoneMax` when available. Optional fields include `averageCadence`, `maxWatts`, `averageHeart`, `maxHeart`, `mode` and `title`. No raw traces or URLs are accepted as fields. Phones receive an ISO-8601 UTC `completedAt`. The server keeps no scores: clients work out standings themselves.
+`settings.race` says what counts in which month (`months`), who rides (`riders`), whether there are weekly `challenges`, and the prize if there is one. The
+server keeps no scores: bikes and phones work out the standings themselves, all by the same rules. Whoever may not see every rider gets no `race`. No
+`race` means nobody turned it on.
 
-Supply at most 100 ride changes per batch and at most one preference row per rider. A preference row replaces that rider's settings and contains `rider` plus any of `goalMinutes`, `fundName` and `fundTarget`. Retry a lost response with the original IDs and revision. A revision starts at 1 and must increase to change a ride. Ownership stays fixed. A deletion carries only `id` and `rider` and takes precedence over later retries. An omitted ride is never deleted. A conflict rejects the entire batch.
+### Machines
+
+A machine is anything that knows its workouts: a bike, a walking pad, a rower. It signs in once with a code and has a key of its own from then on, on the
+address of the phones or on the door in the home network (`../my_gym/door.py`). Its key opens nothing else.
+
+| Request | Result |
+| --- | --- |
+| `POST /v1/machine/pair` | `{"code": "12345678", "kind": "peloton-bike", "app": its version}` → `token` and what `GET /v1/machine` says. A code works once, for ten minutes |
+| `GET /v1/machine` | its name, its `people` with colors, pictures and Watch places, `timeZone` and `settings` (as above, with everybody's `goalMinutes`) |
+| `PUT /v1/machine/sessions` | up to 100 changes: `items`, `deleted`, `goals`, `funds`. All or none |
+| `GET /v1/machine/sessions?after=0` | every workout on this kind of machine in the home, in the order the server learned of them. Keep `next` for the next question. A machine that was set up again gets its history back this way |
+| `GET`, `PUT /v1/machine/trace/{id}` | the chart of one workout, at most 180,000 bytes, never opened here |
+| `GET`, `PUT /v1/machine/photo/{p}` | a person's picture |
+
+A workout has a stable `id`, a `person`, `endedAtMs`, `durationMs`, and may have a `title`, a `mode` and `metrics` (for a ride `measuredMs`, `workJoules`,
+`distanceMeters`, `averageCadence`, `maxWatts`, `averageHeart`, `maxHeart`, `zoneMs` for zones 1 to 5, `zoneMax`, `pointEstimate`). `revision` begins at
+1 and must grow to change a workout. A lost answer: send the same again. A deleted workout stays deleted, a missing one is never deleted.
+
+Bike apps from before this version ask `/v1/bike`, `/v1/bike/pair` and `/v1/bike/rides` and keep working (`../my_gym/old_bikes.py`).
 
 ## Endpoints
 
 JSON; pounds, seconds, joules; ISO-8601 times. Errors are `{error, errors?}` with 400, 401, 403, 404, 409, 412, 415, 421, 429, 501 or 502. Request
 bodies are JSON objects of 2 bytes to 256 KB (`Content-Type: application/json`), nested at most 32 levels deep.
+Long lists (movements, rides, and the summary, activities, movements and custom workouts of a profile) come packed with gzip
+for a client that sends `Accept-Encoding: gzip`.
 
 | Method + path | Returns |
 |---|---|
@@ -147,7 +175,8 @@ bodies are JSON objects of 2 bytes to 256 KB (`Content-Type: application/json`),
 | `PUT /v1/profiles/{p}/daily-lift/settings?date=` | write permission: `{"settings": {some of split, goal, length, blockSetup}}` → 200 with the same answer as GET; 400 `{error}` names the first invalid value |
 | `GET /v1/profiles/{p}/live` | 501, reserved |
 
-`hasSets` means that the history row itself carries sets. `source` is always `home`: recorded by this household's server.
+`hasSets` means that the history row itself carries sets. `source` is `home` for what a trainer of this
+household recorded and `imported` for what `manage_gym.py bring` took in from elsewhere.
 
 ## Units
 

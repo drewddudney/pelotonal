@@ -36,10 +36,38 @@ public class LiftSummaryTest {
                 .put("totalVolume",volume).put("totalWork",work).put("timeUnderTension",tension);
     }
     static Record row(JSONObject s) throws Exception {return PiHistory.row("u","A",s);}
+    /** Without the home server a row of the history is all there is of an old workout. It still has its day. */
+    @Test public void aWorkoutWithoutItsSetsKeepsItsDay() throws Exception {
+        Record saved=row(workout("old","Pull",at(2015,12,21,8,0),300,500,1000,50));
+        JSONObject outline=LiftSummary.outline("u",saved);
+        assertFalse(LiftSummary.detailed(outline));
+        assertEquals(at(2015,12,21,8,0).getTimeInMillis(),LiftSummary.began("u","A",outline));
+        assertEquals(saved.finishedMs,Records.time(outline.getString("endTime")));
+        assertEquals("another person's workout is not read",0,LiftSummary.began("v","B",outline));
+    }
     static JSONObject set(Object... kv) throws Exception {
         JSONObject o=new JSONObject();
         for(int i=0;i<kv.length;i+=2)o.put((String)kv[i],kv[i+1]);
         return o;
+    }
+
+    private static JSONArray burnt(Object... kv) throws Exception {
+        JSONArray all=new JSONArray();
+        for(int i=0;i<kv.length;i+=2)all.put(new JSONObject().put("algorithm",kv[i]).put("caloriesBurned",kv[i+1]));
+        return all;
+    }
+    /** A history from elsewhere has two numbers for most workouts. The list and the page show the same one. */
+    @Test public void ofSeveralCaloriesTheMeasuredOnesCount() throws Exception {
+        Object[][] cases={
+                {323L,burnt("AppleWatch",323,"Trainer",204.9)},{323L,burnt("Trainer",204.9,"AppleWatch",323)},
+                {17L,burnt("AppleWatch",0,"Trainer",16.6)},{17L,burnt("Trainer",16.6,"AppleWatch",0)},     // the watch was not worn
+                {42L,burnt("AppleWatch",323,"HomeGym",42)},{205L,burnt("Trainer",204.9)},
+                {0L,burnt("AppleWatch",0)},{9L,burnt("AppleWatch",JSONObject.NULL,"Trainer",9)},{-1L,burnt()},{-1L,burnt("Trainer",-3)}};
+        for(Object[] one:cases) {
+            JSONObject w=workout("w1","Legs",at(2020,3,4,10,0),600,100,-1,-1).put("calories",one[1]).put("movementSets",new JSONArray());
+            assertEquals(one[1].toString(),one[0],(Long)LiftSummary.calories(w));
+            assertEquals(one[1].toString(),((Long)one[0]).intValue(),row(w).calories);
+        }
     }
 
     @Test public void aSetSaysItsWeightRepsAndModes() throws Exception {
@@ -57,6 +85,10 @@ public class LiftSummaryTest {
         JSONObject floor=set("durationGoal",30,"duration",28,"repCount",0);
         assertEquals("0:28",LiftSummary.cell(off,floor));assertEquals("",LiftSummary.reps(off,floor));
         assertEquals("Skipped",LiftSummary.cell(off,set("durationGoal",30,"duration",0)));
+        JSONObject skipped=set("weight",JSONObject.NULL,"repCount",0,"repGoal",6,"duration",JSONObject.NULL);
+        assertEquals("Skipped",LiftSummary.cell(on,skipped));assertEquals("",LiftSummary.reps(on,skipped));
+        JSONObject failed=set("weight",45,"repCount",0,"repGoal",8,"duration",4);                  // the weight was on: that is no skipped set
+        assertEquals("45 lbs",LiftSummary.cell(on,failed));assertEquals("0/8",LiftSummary.reps(on,failed));
     }
 
     @Test public void numbersRead() {

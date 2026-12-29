@@ -511,6 +511,10 @@ def back(usb, unseen):
 
 def forth(usb, path, c):
     rows, _ = mine(usb, path, c)
+    on = usb.on()
+    need(SERVICE in on, 'the trainer does not say which apps are switched on')      # the motor service always is
+    there = sorted(on & set(c['otherApps']) - {MAKER})                             # that one goes off below
+    need(not there, 'another training app is switched on: %s. Two apps must never hold the motor. Take its weight off, put the handles on the arms, switch it off, then: forth' % ', '.join(there))
     usb.root('pm enable ' + PACKAGE)
     try:
         said = usb.prove(None, c['signer'])

@@ -440,7 +440,8 @@ def watch_link():
                                  (heart, '', refused), (heart, '010978', okay), (heart, '010000', okay), (heart, '0100ff', okay),
                                  (heart, '01001d', okay), (heart, '0100e7', okay), (heart, '01005a0707', okay), (command, '0401', unknown),
                                  (command, '04', unknown), (command, '', unknown), (command, '0301000000', unknown), (command, '0400000000', unknown),
-                                 (command, '040d000000', unknown), (command, '0463000100', unknown), (command, '04c801', unknown)):
+                                 (command, '040d000000', okay), (command, '040d010000', unknown), (command, '0463000100', unknown),
+                                 (command, '04c801', unknown)):
         asks.append({'write': digit, 'value': value, 't': now, 'answer': [answer, '']})
     for digit in (watch.STATE, watch.LIVE, watch.CUE):
         for value in ('0000', '0100', '0200', '0300', '', '01'):
@@ -461,7 +462,7 @@ def watch_link():
 
 
 def watch_sends():
-    """What the watch app writes, and what it means. Its own tests (watch-app/LiftCore) read this too: they must make these bytes."""
+    """What the watch app writes, and what it means. Its own tests (phone/Core) read this too: they must make these bytes."""
     made = []
     for wearer in (0, 1):
         for halves in (0, 10, 105, 400, 800):                          # half pounds

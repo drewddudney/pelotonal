@@ -21,23 +21,12 @@ import app.homegym.Model.Record;
 
 /** Per-profile dashboard aggregates. Use calendar days so DST doesn't move a set into another week. */
 final class DashboardStats {
-    static String initials(JSONObject dash) {
-        return dash==null?"":dash.optString("homeInitials","");
-    }
-
-    private static String initial(JSONObject profile,String field) {
-        String value=profile.isNull(field)?"":profile.optString(field).trim();
-        return value.isEmpty()?"":value.substring(0,value.offsetByCodePoints(0,1)).toUpperCase(Locale.US);
-    }
-
     // Only display labels and aggregates enter the snapshot. Optional fields
     // are never required to view a verified profile or its saved history.
     static void enrich(PiClient client,JSONObject dash) {
         try {
             JSONObject profile=(JSONObject)client.get("/v6/api/users/userinfo");
             if(client.uid.equals(profile.opt("id"))) {
-                String initials=initial(profile,"firstName")+initial(profile,"lastName");
-                if(!initials.isEmpty())dash.put("homeInitials",initials);
                 if(!profile.isNull("goalId")) {
                     JSONArray goals=(JSONArray)client.get("/v6/api/goals");
                     for(int i=0;i<goals.length();i++) {

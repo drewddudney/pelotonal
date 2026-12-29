@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by bike/tools/machine-art.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="150dp"
+    android:viewportWidth="200"
+    android:viewportHeight="150">
+    <path
+        android:pathData="M73 4L127 4C130.9 4 134 7.1 134 11L134 129C134 132.9 130.9 136 127 136L73 136C69.1 136 66 132.9 66 129L66 11C66 7.1 69.1 4 73 4Z"
+        android:fillColor="#FF26262B"
+        android:strokeColor="#FF8E8E96"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M74 8.4L126 8.4C128 8.4 129.6 10 129.6 12L129.6 128C129.6 130 128 131.6 126 131.6L74 131.6C72 131.6 70.4 130 70.4 128L70.4 12C70.4 10 72 8.4 74 8.4Z"
+        android:fillColor="#FF1B1730" />
+    <path
+        android:pathData="M70.4 70L112 8.4L126 8.4L70.4 92Z"
+        android:fillColor="#FF332B5C" />
+    <path
+        android:pathData="M70.4 104L129.6 16L129.6 24L70.4 112Z"
+        android:fillColor="#FF29224A" />
+    <path
+        android:pathData="M91.5 114L108.5 114C109.3 114 110 114.7 110 115.5L110 115.5C110 116.3 109.3 117 108.5 117L91.5 117C90.7 117 90 116.3 90 115.5L90 115.5C90 114.7 90.7 114 91.5 114Z"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M95.1 120.4L104.9 120.4C105.5 120.4 106 120.9 106 121.5L106 121.5C106 122.1 105.5 122.6 104.9 122.6L95.1 122.6C94.5 122.6 94 122.1 94 121.5L94 121.5C94 120.9 94.5 120.4 95.1 120.4Z"
+        android:fillColor="#FFB3A6E6" />
+    <path
+        android:pathData="M72 134.8L86 134.8C86.9 134.8 87.6 135.5 87.6 136.4C87.6 137.3 86.9 138 86 138L72 138C71.1 138 70.4 137.3 70.4 136.4C70.4 135.5 71.1 134.8 72 134.8Z"
+        android:fillColor="#FF5A5A64"
+        android:strokeColor="#FF8E8E96"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M114 134.8L128 134.8C128.9 134.8 129.6 135.5 129.6 136.4C129.6 137.3 128.9 138 128 138L114 138C113.1 138 112.4 137.3 112.4 136.4C112.4 135.5 113.1 134.8 114 134.8Z"
+        android:fillColor="#FF5A5A64"
+        android:strokeColor="#FF8E8E96"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

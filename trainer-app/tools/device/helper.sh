@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # Does on the trainer what an app may not do itself: the Sleep button, Restart, Power off, Original App and Install of Home Gym.
-# And opens Home Gym when the trainer has started, if the maker's app is switched off.
+# And opens Home Gym when the trainer has started, if the maker's app and all other training apps in the permit are switched off.
 # Optional. Without it these five buttons say that the helper does not answer, and everything else works.
 # Needs root. To start it with the trainer:
 #   mkdir -p /data/adb/homegym, put this file there, and put a file 00-homegym.sh into /data/adb/service.d with the line
@@ -16,6 +16,24 @@ refuse() { [ "$said" = "$1 $2" ] || note "$1 refused: $2"; said="$1 $2"; }      
 up() { read -r t rest < /proc/uptime; echo "${t%%.*}"; }
 running() { ps | grep -q " $1\$"; }
 enabled() { pm list packages -e $1 2>/dev/null | grep -qx "package:$1"; }
+
+# 0 = one of the other training apps in the permit (otherApps in trainer.json) is switched on, or that cannot be told. who = why, for the log.
+# Then nothing here opens, installs or changes an app: two must never hold the motor. Without a permit no app is named, and Home Gym leaves the motor alone.
+other() {
+  named=; who=; [ -e $F/permit ] || return 1
+  who="the permit cannot be read"; [ -f $F/permit ] || return 0
+  while read -r line; do case "$line" in others=*) named=${line#others=}; who=;; esac; done < $F/permit
+  case "$named" in *[!A-Za-z0-9_.,]*) who="the permit cannot be read";; esac
+  [ -z "$who" ] || return 0
+  [ "$named" ] || return 1
+  on=" $(echo $(pm list packages -e 2>/dev/null)) "
+  case "$on" in *" package:android "*) ;; *) who="Android does not say which apps are switched on"; return 0;; esac
+  for one in $(IFS=,; echo $named); do
+    [ $one = $MAKER ] && continue                        # looked at wherever it matters, and "Original App" is there to switch it on
+    case "$on" in *" package:$one "*) who="$one is switched on"; return 0;; esac
+  done
+  return 1
+}
 
 # Home Gym's reader looks at the trainer for a second, in a process of its own. 0 = the weight is proven off.
 off() {
@@ -51,6 +69,7 @@ power() {
 }
 
 original() {
+  other && { note "original app refused: $who"; return; }
   off || { note "original app refused: the weight is not proven off"; return; }
   n=0; until enabled $MAKER; do
     pm enable $MAKER >/dev/null 2>&1; n=$((n + 1)); [ $n -gt 20 ] && { note "the original app cannot be switched on"; return; }; sleep 1
@@ -120,6 +139,7 @@ update() {
     else cp $F/update.apk $W/new.apk && cp "$old" $W/old.apk && cmp -s "$old" $W/old.apk || why=space; fi
   fi
   [ ! -e $F/workout-open ] || { refuse update "a workout is open"; return; }
+  other && { refuse update "$who"; return; }
   off || { refuse update "the weight is not proven off"; return; }
   lived=$(alive)
   case "$line " in *" permit=watch "*|*" permit=neutral "*|*" permit=trial "*) why=stage;; esac      # tools/commission.py knows this file only
@@ -157,6 +177,7 @@ goback() {
 settle() {
   was=; phase=; lived=; read -r was phase lived < $W/step
   now=$(version); enabled $MAKER && return               # the maker's app has the trainer. Later
+  other && return
   [ -z "$now" ] || enabled $OWN || return
   case "$phase" in
     copy|install)
@@ -174,7 +195,8 @@ until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done
 rm -f $F/sleep-request $F/use-old-app $F/restart-request $F/power-off-request $F/install-request     # from before this start
 note START
 [ ! -d $W ] || { rm -f $PUT; settle; }
-if enabled $OWN && ! enabled $MAKER && ! running $OWN; then open; note "opened Home Gym"; fi
+if other; then note "Home Gym stays closed: $who"
+elif enabled $OWN && ! enabled $MAKER && ! running $OWN; then open; note "opened Home Gym"; fi
 while [ -f "$ME" ]; do
   read -r p < $D/helper.pid; [ "$p" = $$ ] || break    # a newer one has taken over
   if [ -e $F/sleep-request ] && rm $F/sleep-request 2>/dev/null; then input keyevent 223; note sleep; fi     # never wakes

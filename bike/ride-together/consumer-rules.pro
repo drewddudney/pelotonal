@@ -1,0 +1,1 @@
+-keep public class app.homegym.bike.RideApp { public static void initialize(android.app.Application); }

@@ -1,5 +1,5 @@
 """Start the household companion beside the actual bound trainer, with a shared shutdown."""
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from http.server import ThreadingHTTPServer
 import ssl
 import subprocess
@@ -7,6 +7,8 @@ import sys
 import threading
 import time
 from urllib.parse import urlsplit
+
+from my_gym.door import Door
 
 from .companion_api import Companion, Handler
 from .installation import tailnet_address, tls_context
@@ -36,7 +38,7 @@ def config_for(home, trainer_port):
     if network['mode'] == 'tailscale':
         modes.append('tailscale-serve')
     return {
-        'listen': {'host': network['host'], 'port': network['port'], 'allowed_hosts': [host] if host else []},
+        'listen': {'host': network.get('host', '127.0.0.1'), 'port': network.get('port', 0), 'allowed_hosts': [host] if host else []},
         'backend': {'base': 'http://' + base, 'host_header': base, 'household': str(home.namespace)},
         'identity': {'modes': modes}, 'profiles': {}, 'state_dir': str(home.folder),
         'calendar': {'time_zone': home.home['timeZone']}
@@ -119,7 +121,8 @@ def mobile_service(home, trainer_port):
         worker = threading.Thread(target=server.serve_forever, name='homegym-mobile', daemon=True)
         worker.start()
         try:
-            with tailnet_proxy(network) as proxy:
+            door = Door(home.gym, network['door'], home.folder / 'door') if network.get('door') else nullcontext()
+            with door, tailnet_proxy(network) as proxy:
                 server.tailnet = proxy
                 available = network['mode'] != 'tailscale' or (proxy is not None and proxy.poll() is None)
                 address = network['url'] if available else None

@@ -1,0 +1,11 @@
+// Copy this file to App.xcconfig, next to it, and put your own values in.
+
+APP_ID = org.example.yourname.gym
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Only for a bike that keeps its rides in your own iCloud container.
+// USE_ICLOUD = YES
+// OWN_CONTAINER = iCloud.org.example.yourname.gym
+
+// Only with a Household.json: a build without it stops.
+// NEEDS_HOUSEHOLD = YES

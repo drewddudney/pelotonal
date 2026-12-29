@@ -1,0 +1,23 @@
+// The app's own settings: its id, team and iCloud container. Leave this file as it is and put yours in
+// Private/App.xcconfig (Private/App.example.xcconfig shows how); git ignores it.
+
+// One id for everything: the Watch app, the widgets and the lock's extensions add to it.
+APP_ID = org.example.pelotonal
+// What the app shares with its widgets, its Watch app and the lock.
+APP_GROUP = group.$(APP_ID)
+// An Apple developer team. Empty is enough for a simulator.
+DEVELOPMENT_TEAM =
+
+// iCloud, for a household whose bike keeps its rides there. Everybody else reads them from the home server.
+USE_ICLOUD = NO
+OWN_CONTAINER = iCloud.$(APP_ID)
+CLOUD_CONTAINER_YES = $(OWN_CONTAINER)
+CLOUD_CONTAINER = $(CLOUD_CONTAINER_$(USE_ICLOUD))
+// Which of each target's two entitlement files is used.
+ENTITLEMENTS_YES = -iCloud
+ENTITLEMENTS = $(ENTITLEMENTS_$(USE_ICLOUD))
+
+// YES makes a build without Private/Household.json fail, so an app that needs it can't go out without it.
+NEEDS_HOUSEHOLD = NO
+
+#include? "Private/App.xcconfig"

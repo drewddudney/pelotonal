@@ -23,7 +23,7 @@ final class WifiPage extends FrameLayout {
     private final WifiDesk.Listener listener=this::show;
     private final FrameLayout front,networks;
     private final ScrollView scroll;
-    private final OnOff power;
+    private final Rows.OnOff power;
     private Ask ask;                                       // the network somebody has tapped
     private FrameLayout question;                          // "Turn Wi-Fi off?"
     private String drawn="",listed="";
@@ -43,7 +43,7 @@ final class WifiPage extends FrameLayout {
         setBackgroundColor(Look.GROUND);
         LiftSheet.shield(this);
         Rows.head(a,this,"Wi-Fi","Back",880,close);
-        power=GymScreen.place(this,new OnOff(),924,72,116,68);
+        power=GymScreen.place(this,new Rows.OnOff(a,"Wi-Fi"),924,72,116,68);
         Look.tap(a,power,"Wi-Fi",34,()->{
             if(look==null || desk.busy())return;
             if(!look.now.on){desk.turn(true);return;}
@@ -306,18 +306,6 @@ final class WifiPage extends FrameLayout {
             p.setColor(Look.SECOND);c.drawRoundRect(16*u,17.6f*u,24*u,23.6f*u,1.2f*u,1.2f*u,p);
             p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.4f*u);
             box.set(17.6f*u,13.6f*u,22.4f*u,20*u);c.drawArc(box,180,180,false,p);
-        }
-    }
-    /** White is on, as everywhere. */
-    private final class OnOff extends View {
-        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private boolean on;
-        OnOff(){super(a);}
-        void set(boolean now){setContentDescription(now?"Wi-Fi is on":"Wi-Fi is off");if(on!=now){on=now;invalidate();}}
-        @Override protected void onDraw(Canvas c) {
-            float h=getHeight(),r=h/2;
-            p.setColor(on?Look.LABEL:Look.THUMB);c.drawRoundRect(0,0,getWidth(),h,r,r,p);
-            p.setColor(on?Look.GROUND:Look.LABEL);c.drawCircle(on?getWidth()-r:r,r,r-7,p);
         }
     }
 }

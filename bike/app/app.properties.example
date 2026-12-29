@@ -1,0 +1,10 @@
+# Copy to app.properties (git ignores it). Every line may be left out.
+
+# The app's id on Android. An installed app can't change it: another id is another app, with its own rides.
+applicationId=app.homegym.bike
+
+# Your own key for the release build. Every update has to be signed with the same one.
+storeFile=pelotonal-bike.jks
+storePassword=
+keyAlias=bike
+keyPassword=

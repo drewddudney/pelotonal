@@ -1,0 +1,15 @@
+<resources>
+    <!-- Pelotonal's one look, the same as the Tonal and the iPhone: a black page and white words. The person's own colour is set in code (Ui.accent). -->
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:colorAccent">#50A5FF</item>
+        <item name="android:colorControlActivated">#50A5FF</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
+</resources>

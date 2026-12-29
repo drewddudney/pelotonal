@@ -10,7 +10,7 @@ bar one of the two motors that pull on it. Normalised fields, all pounds:
   repsPerSide  for one-sided ("two-sided") moves only: the reps of each side in recorded order, else null
 """
 
-HOME = 'home'                       # the `source` of every workout: recorded by this household's server
+HOME, IMPORTED = 'home', 'imported'  # the `source` of a workout: recorded by a trainer of this household, or brought from elsewhere
 BAR = 'StraightBar'
 
 
@@ -21,6 +21,10 @@ def number(value):
 
 def _round(value):
     return None if value is None else round(float(value), 2)
+
+
+def source(row):
+    return IMPORTED if row.get('source') == IMPORTED else HOME
 
 
 def accessory(movement):

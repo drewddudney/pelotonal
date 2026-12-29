@@ -59,7 +59,7 @@ final class Welcome extends FrameLayout {
         for(int i=0;i<total;i++) {
             int index=order[i],x=(width-all)/2+step*i;
             FrameLayout one=place(row,new FrameLayout(a),x,0,size,size+70);
-            middle(one,a.initials(names[i]),0,0,size,size,size*2/5,title(a),GymScreen.ink(a.color(names[i]))).setBackground(shape(a.color(names[i]),size/2));
+            a.face(one,names[i],0,0,size);
             fit(middle(one,names[i],-20,size+20,size+40,44,30,semi(a),LABEL),size+40,30,.75f);
             Look.tap(a,one,"Start as "+names[i],40,home?()->a.enterMember(index):index==0?first:second);
             if(shown<300) {                                 // they come up once, not at every look for news
@@ -116,7 +116,8 @@ final class Welcome extends FrameLayout {
     boolean shows(MainActivity a,Household h){return !people.isEmpty() && a.household() && h!=null && people.equals(people(h));}
     private static String people(Household h) {
         StringBuilder b=new StringBuilder();
-        for(Household.Member m:h.members)b.append(m.profileId).append('/').append(m.uid).append('/').append(m.name).append('/').append(m.color).append('\n');
+        for(Household.Member m:h.members)b.append(m.profileId).append('/').append(m.uid).append('/').append(m.name).append('/')
+                .append(m.color!=0?m.color:People.color(m.uid,0)).append('/').append(People.etag(m.uid)).append('\n');
         return b.toString();
     }
     void state(MainActivity a) {

@@ -34,6 +34,8 @@ final class LiftHud extends FrameLayout {
         void moves();
         int color(int lifter);
         String initials(int lifter);
+        /** Only what is ready already: nothing is read or decoded beside a set. null = the letters. */
+        Bitmap picture(int lifter);
         /** Catalogue row of a movement for the arm guide, or null. */
         JSONObject movement(String id);
         double height(int lifter);
@@ -823,12 +825,17 @@ final class LiftHud extends FrameLayout {
         private boolean free;
         private final int[] colors=new int[4];
         private final String[] names=new String[4],marks=new String[4];
+        private final Bitmap[] pictures=new Bitmap[4];
+        private final Portrait.Disc[] discs=new Portrait.Disc[4];
         private String notice="",together="";
         private boolean alone,quiet;
         private double joules;
         private long workKey=-1;
         private final int[] beats=new int[4];
-        Top(){super(LiftHud.this.a,LiftHud.this,0,0,1080,290);}
+        Top() {
+            super(LiftHud.this.a,LiftHud.this,0,0,1080,290);
+            for(int i=0;i<4;i++)discs[i]=new Portrait.Disc(a);
+        }
         void take(LiftView v,boolean partner,long now) {
             int lifter=Math.max(0,v.lifter);
             long done=lifter;
@@ -849,14 +856,14 @@ final class LiftHud extends FrameLayout {
             if(partner)for(int i=0;i<v.workout.uids.length && people<4;i++) {
                 if(v.gone!=null && i<v.gone.length && v.gone[i])continue;
                 if(i==v.lifter)active=people;
-                colors[people]=owner.color(i);names[people]=v.workout.names[i];beats[people]=owner.heart(i);marks[people++]=owner.initials(i);
+                colors[people]=owner.color(i);names[people]=v.workout.names[i];beats[people]=owner.heart(i);pictures[people]=owner.picture(i);marks[people++]=owner.initials(i);
             } else if(v.workout!=null)beats[0]=owner.heart(lifter);
             together=partner && all>0?thousands(all):"";
             quiet=v.stage==LiftView.Stage.LIFTING;
             notice=face.notice;
             long k=mix(mix(accent,active*2L+(free?1:0)),notice);
             for(int i=0;i<4;i++)k=mix(mix(k,number[i]),beats[i]);
-            for(int i=0;i<people;i++)k=mix(mix(k,colors[i]),names[i]);
+            for(int i=0;i<people;i++)k=mix(mix(mix(k,colors[i]),names[i]),System.identityHashCode(pictures[i]));
             key(mix(k,together));
         }
         @Override void paint(Canvas c) {
@@ -885,9 +892,9 @@ final class LiftHud extends FrameLayout {
                 float m=84+136*i;
                 boolean now=i==active || active<0;
                 boolean pulse=beats[i]>0;
-                fill(now?colors[i]:alpha(colors[i],0x73));c.drawCircle(m,150,now?32:29,p);
+                if(pictures[i]!=null)discs[i].picture(c,pictures[i],m,150,now?32:29,now?0xff:0x73);
+                else discs[i].letters(c,marks[i],m,150,now?32:29,now?colors[i]:alpha(colors[i],0x73),now?GymScreen.ink(colors[i]):WHITE);
                 if(now){stroke(WHITE,3);c.drawCircle(m,150,39,p);}
-                text(c,marks[i],m,159,25,now?GymScreen.ink(colors[i]):WHITE,Look.semi(a),50);
                 who(c,names[i],m,216,now?WHITE:SOFT,now?Look.semi(a):Look.medium(a));
                 if(pulse) {
                     String n=Integer.toString(beats[i]);

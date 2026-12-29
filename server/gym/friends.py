@@ -275,6 +275,13 @@ class Friends:
             raise Missing('This post is gone')
         return found[0]
 
+    def count(self):
+        """How many friends the people here have; one of both counts once. None while nobody has turned this on."""
+        with self.store.read() as db:
+            if not db.execute('SELECT 1 FROM members WHERE is_on').fetchone():
+                return None
+            return db.execute('SELECT COUNT(DISTINCT f.pubkey) FROM follows f JOIN members m ON m.uid=f.uid WHERE m.is_on').fetchone()[0]
+
     def page(self, uid, looking=False):
         """Everything the page shows. `looking`: somebody has it open, so look again when the last time is a while ago."""
         with self.store.read() as db:

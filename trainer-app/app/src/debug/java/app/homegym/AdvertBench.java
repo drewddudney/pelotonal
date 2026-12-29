@@ -81,7 +81,7 @@ final class AdvertBench {
                 {"close","[stop 9, stop 9, UNREGISTER 9]"}};
         for(String[] s:steps) {
             fail=s[0].equals("refused")?4:0;
-            own.post(()->{switch(s[0]){case "stop":x.stop();break;case "quick":x.start(true);break;case "close":x.close();break;default:x.start(false);}});
+            own.post(()->{switch(s[0]){case "stop":x.stop();break;case "quick":x.start(true,false,3,true);break;case "close":x.close();break;case "watches":x.start(false,true,1,true);break;default:x.start(false,false,3,true);}});
             String was=since();
             out.append(was.equals(s[1])?"ok   ":"FAIL ").append(s[0]).append(" ").append(was).append(" quiet=").append(x.quiet()).append('\n');
         }

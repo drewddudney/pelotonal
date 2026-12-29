@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Template: keeps the coach service (python3 -m workout_mcp.service) running on macOS.
+
+  Replace every placeholder, save the result as ~/Library/LaunchAgents/<your label>.plist, run the service once by
+  hand with the check option first, then load it yourself (README, section "Coach service"). Nothing loads this file for you.
+
+    @LABEL@        a reverse-DNS label you choose, for example org.example.workout-mcp-coach
+    @PYTHON@       absolute path of a Python 3.9 or newer interpreter
+    @PACKAGE_DIR@  absolute path of the folder that holds the workout_mcp package
+    @CONFIG@       absolute path of the coach settings file
+    @LOG_DIR@      absolute path of an existing folder for the two log files
+
+  launchd starts it at login and again when it stops with an error (at most every 30 s).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>@LABEL@</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@PYTHON@</string>
+    <string>-B</string>
+    <string>-m</string>
+    <string>workout_mcp.service</string>
+    <string>--config</string>
+    <string>@CONFIG@</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>@PACKAGE_DIR@</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PYTHONPATH</key>
+    <string>@PACKAGE_DIR@</string>
+    <key>PYTHONDONTWRITEBYTECODE</key>
+    <string>1</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>@LOG_DIR@/coach.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>@LOG_DIR@/coach.err.log</string>
+</dict>
+</plist>

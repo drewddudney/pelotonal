@@ -2,7 +2,7 @@
 
 The trainer app turns a motor on and off that can pull harder than you can hold. The bike app can change the resistance while you pedal. Please take this page seriously.
 
-This page is about the trainer. For the bike, read [Safety in bike-app/README.md](bike-app/README.md#safety).
+This page is about the trainer. For the bike, read [Safety in bike/app/README.md](bike/app/README.md#safety).
 
 ## What can go wrong
 
@@ -24,7 +24,7 @@ This page is about the trainer. For the bike, read [Safety in bike-app/README.md
 - The number of pounds that can be set is limited. On a trainer that was just set up the limit is 5 lb, until you raise it. After an update that controls weight in a new way it is 5 lb again.
 - The optional watch app can turn weight on too, but only during your own set, and one tap counts once. The trainer decides.
 
-The app does this on our own trainer, the only one it has run on. This public version, its releases and the tool that installs them have only been tried on an emulator. **None of it is a safety system.** A program can't promise that a motor stops.
+The app does this on our own trainer, the only one we can speak for. Version 0.19.0 is installed there, but nobody has lifted with it yet; we lifted with the versions before it. The tool that installs it has only been tried on an emulator. **None of it is a safety system.** A program can't promise that a motor stops.
 
 ## Rules we follow and ask you to follow
 

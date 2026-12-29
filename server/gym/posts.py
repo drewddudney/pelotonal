@@ -93,7 +93,7 @@ def workout(secret, nickname, done, at=None):
     """`done` is the summary of a finished workout."""
     groups = [group for group in done['movementSets'] if group['movementId'] != REST]
     sets, pounds = sum(len(group['sets']) for group in groups), round(done['totalVolume'])
-    bests = list(dict.fromkeys(group['movementName'] for group in groups if any(line['prs'] for line in group['sets'])))[:MOST_BESTS]
+    bests = list(dict.fromkeys(group['movementName'] for group in groups if any(line.get('prs') for line in group['sets'])))[:MOST_BESTS]
     title = plain(done['name'], MOST_TITLE, 'Free Lift' if done['workoutId'] in FREE_LIFTS else 'Workout')
     return _finished(secret, nickname, done['id'], title, done['duration'], done['endTime'], at,
                      'Completed %s: %s lb across %d sets! 💪' % (title, format(pounds, ','), sets),

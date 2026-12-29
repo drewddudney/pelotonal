@@ -265,6 +265,7 @@ public final class MainActivity extends GymScreen {
         View window=getWindow().getDecorView();
         window.setOnSystemUiVisibilityChangeListener(seen->{if((seen&View.SYSTEM_UI_FLAG_FULLSCREEN)==0)window.postDelayed(bars,300);});
         lift=new LiftFlow(this,sounds=new Sounds(this));
+        People.open(this,lifting);
         if(samples)open();else connect();
         lift.reopen();
         // Last, so that its handle stays above every page, the workout too.
@@ -272,6 +273,8 @@ public final class MainActivity extends GymScreen {
             @Override public LiftControl motor(){return LiftFlow.blocker(MainActivity.this).isEmpty()?MotorLink.here(MainActivity.this):null;}
             @Override public ArmState arms(){return motor()==null?null:MotorLink.arms(MainActivity.this);}
             @Override public int color(String name){return MainActivity.this.color(name);}
+            @Override public String uid(String name){return MainActivity.this.uid(name);}
+            @Override public String initials(String name){return MainActivity.this.initials(name);}
             @Override public void dim(){dark();}
             @Override public void hold(){lift.hold();}
             @Override public boolean lifting(){Record r=session==null?null:session.snapshot();return r!=null && !r.paused && !r.complete();}
@@ -396,6 +399,15 @@ public final class MainActivity extends GymScreen {
         // The local date can change even when the server is offline or sends identical data.
         if(!touched && atHome() && stage.findViewWithTag("profileMenu")==null
                 && !((Dashboard)stage.getChildAt(0)).currentDay())home();
+        if(dark==null) {
+            People.look();
+            if(atHome())((Dashboard)stage.getChildAt(0)).look();
+            // Somebody has another picture, or a colour now.
+            if(!touched && canLeaveByGesture() && stage.getChildAt(0) instanceof Welcome
+                    && !((Welcome)stage.getChildAt(0)).shows(MainActivity.this,people))welcome();
+        }
+        // Another name or colour from a phone or the page of the gym: no need to wait for the next check.
+        if(!refreshing && People.newer(waiting==null?people:waiting)){refreshQuietly();return;}
         if(refreshing || !HouseholdLoader.due())return;
         int attempt=connection;
         refreshing=true;
@@ -419,6 +431,8 @@ public final class MainActivity extends GymScreen {
             }
         });
     }};
+    /** The pictures of the people keep still beside a workout. */
+    private final People.Quiet lifting=()->session!=null || lift.shown();
     private long left;
     /** Somebody changed his name, color or numbers: everybody's pages follow with the next answer. */
     void accountChanged(){refreshQuietly();}
@@ -914,6 +928,7 @@ public final class MainActivity extends GymScreen {
     }
     @Override protected void onDestroy() {
         ProgramDesk.close(programs);
+        People.close(lifting);
         lift.destroy();
         sounds.close();
         cancelHistoryFetch();
@@ -926,24 +941,23 @@ public final class MainActivity extends GymScreen {
 
     int color(String owner) {
         if(household())for(Household.Member m:people.members)
-            if(m.name.equals(owner))return m.color!=0?m.color:(m==primary?0xff50a5ff:0xff9878ff);
+            if(m.name.equals(owner))return m.color!=0?m.color:People.color(m.uid,m==primary?0xff50a5ff:0xff9878ff);
         if(household() && Guest.NAME.equals(owner))return Guest.COLOR;
         return prefs.getInt("accent."+owner,names[1].equals(owner)?0xff9878ff:0xff50a5ff);
     }
     String goal() {return household()?dashboard.optString("homeGoal","Household"):"Build Muscle";}
     int accent() { return color(names[0]); }
-    String initials(String name) {
-        if(household())for(Household.Member member:people.members)if(name.equals(member.name)) {
-            String initials=DashboardStats.initials(member.dashboard);
-            if(!initials.isEmpty())return initials;
-        }
-        String[] parts=name.trim().split(" +");
-        String s=parts[0].substring(0,parts[0].offsetByCodePoints(0,1));
-        if(parts.length>1) {
-            String end=parts[parts.length-1];
-            s+=end.substring(0,end.offsetByCodePoints(0,1));
-        }
-        return s.toUpperCase(Locale.US);
+    /** "" = nobody of this household. */
+    private String uid(String name) {
+        if(household())for(Household.Member m:people.members)if(m.name.equals(name))return m.uid;
+        return "";
+    }
+    String initials(String name){return People.initials(uid(name),name);}
+    /** For the small discs of a page that paints itself; null = the letters. */
+    android.graphics.Bitmap picture(String name){return People.picture(uid(name),64);}
+    /** Somebody who lives here, as a disc. */
+    Portrait face(FrameLayout p,String name,int x,int y,int size) {
+        return Portrait.place(p,uid(name),initials(name),color(name),x,y,size);
     }
     Plan plan() { return standalone==null?PLANS[planIndex]:standalone; }
     boolean editedPractice() {return standalone!=null && !standalone.id.isEmpty() && household()
@@ -1096,7 +1110,7 @@ public final class MainActivity extends GymScreen {
         dim.setForeground(null);
         FrameLayout card=tile(dim,620,152,420,household()?490:404,Look.RAISED,30);
         LiftSheet.shield(card);
-        Look.middle(card,initials(names[0]),32,32,72,72,26,Look.semi(this),ink(accent())).setBackground(shape(accent(),36,0));
+        face(card,names[0],32,32,72);
         Look.words(card,names[0],124,34,276,38,28,Look.semi(this),WHITE);
         Look.words(card,goal(),124,72,276,30,21,Look.medium(this),Look.SECOND);
         menuRow(card,"Your Activity","Your Activity",136,this::history);
@@ -1260,6 +1274,7 @@ public final class MainActivity extends GymScreen {
         },()->editProfile(0),()->drawer.sleep());
         place(stage,picker,0,0,1080,1920);
         grip(stage);
+        if(household())People.look();
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
@@ -1930,8 +1945,7 @@ public final class MainActivity extends GymScreen {
                 int x=12+i*142;
                 if(r.owner()==i)tile(v,x,108,128,150,0,16)
                         .setBackground(shape((color(r.owners[i])&0xffffff)|0x44000000,16,color(r.owners[i])));
-                center(v,initials(r.owners[i]),x+25,125,78,78,25,medium,ink(color(r.owners[i])))
-                        .setBackground(shape(color(r.owners[i]),39,0));
+                face(v,r.owners[i],x+25,125,78);
                 center(v,r.owners[i].toUpperCase(Locale.US),x,212,128,35,16,bold,WHITE);
             }
         }

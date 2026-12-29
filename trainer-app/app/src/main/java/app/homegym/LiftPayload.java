@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  *  one odd reading must not keep a whole workout out of the history. */
 final class LiftPayload {
     static final String SOURCE="homegym-powered",REST="00000000-0000-0000-0000-000000000005",
-            FREE_LIFT=FreeLift.WORKOUT,CALORIES="HomeGym";
+            FREE_LIFT=FreeLift.WORKOUT,CALORIES="HomeGym",WATCH="AppleWatch";
     static boolean ours(String algorithm){return CALORIES.equalsIgnoreCase(algorithm);}
     private static final Set<String> FREE=new HashSet<>(Arrays.asList(FREE_LIFT,"00000000-0000-0000-0000-000000000006"));
     private static final Set<String> TYPES=new HashSet<>(Arrays.asList("Linear","DailyLift","PT","Custom"));
@@ -344,7 +344,7 @@ final class LiftPayload {
     }
     static JSONObject heart(long count,long sum,int low,int high) throws JSONException {
         return new JSONObject().put("avgHeartRate",sum/count).put("minHeartRate",low).put("maxHeartRate",high)
-                .put("caloriesBurned",0).put("heartRateSource","AppleWatch");
+                .put("caloriesBurned",0).put("heartRateSource",WATCH);
     }
     static JSONObject beat(long wallMs,int bpm) throws JSONException {
         return new JSONObject().put("timestamp",utc(wallMs)).put("heartRate",bpm).put("sensorContact","ok");

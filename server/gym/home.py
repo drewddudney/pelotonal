@@ -4,6 +4,7 @@ import datetime as dt
 from .history import WEEK, amount
 
 WEEKS, TREND, RECENT = 12, 26, 5
+NEWEST, LATELY = 10, 4                   # for the week over all machines: lifts, and the weeks that say what somebody uses most
 MIX_DAYS, LIFT_DAYS, BEST_DAYS = 90, 180, 60
 LIFTS, SERIES, LEAST = 4, 20, 3
 DAY = dt.timedelta(days=1)
@@ -89,13 +90,14 @@ def dashboard(past, zone, now):
         by_day.setdefault(day, []).append(entry)
     first = monday - (TREND - 1) * WEEK
     grid = [{'date': day.isoformat(), 'volume': int(_sum(by_day.get(day, ()), 'totalVolume')),
-             'workouts': len(by_day.get(day, ())), 'future': day > today}
+             'workouts': len(by_day.get(day, ())), 'minutes': round(_sum(by_day.get(day, ()), 'duration') / 60), 'future': day > today}
             for day in (first + n * DAY for n in range(TREND * 7))]
     tops = _tops(past, zone, today)
     return {
         'weeks': weeks, 'days': grid, 'mix': _mix(days, today), 'trend': trend, 'lifts': _lifts(tops, today),
         'bests': _bests(tops, today),
-        'recent': [{'name': entry.top['name'] or 'Workout', 'date': day.isoformat(),
+        'recent': [{'id': entry.id, 'at': entry.at.astimezone(zone).isoformat(timespec='seconds'),
+                    'name': entry.top['name'] or 'Workout', 'date': day.isoformat(),
                     'minutes': round(amount(entry.top, 'duration') / 60), 'volume': int(amount(entry.top, 'totalVolume')),
                     'reps': int(amount(entry.top, 'totalReps')), 'area': _area(entry.top)} for day, entry in days[:RECENT]],
         'summary': {
@@ -105,3 +107,22 @@ def dashboard(past, zone, now):
             'activeDays30': sum(today - 30 * DAY < day <= today for day in by_day), 'totalWorkouts': len(past.entries),
             'totalVolume': int(_sum(past.entries, 'totalVolume')),
             'avgWeekVolume12': round(sum(week['volume'] for week in weeks) / WEEKS)}}
+
+
+def lifts(past, zone, now):
+    """What the week over all machines needs to know of the lifts (my_gym/week.py)."""
+    today = now.astimezone(zone).date()
+    monday, by_week, by_day = today - today.weekday() * DAY, past.weeks(zone), {}
+    for entry in past.entries:
+        by_day.setdefault(entry.at.astimezone(zone).date(), []).append(entry)
+    def minutes(some):
+        return round(_sum(some, 'duration') / 60)
+    return {
+        'days': [{'date': day.isoformat(), 'minutes': minutes(by_day[day])} for day in sorted(by_day) if monday - 52 * DAY < day <= today],
+        'weeks': [{'start': start.isoformat(), 'workouts': len(some), 'minutes': minutes(some), 'volume': int(_sum(some, 'totalVolume'))}
+                  for start in (monday - back * WEEK for back in reversed(range(LATELY))) for some in [by_week.get(start, [])]],
+        'recent': [{'id': entry.id, 'at': entry.at.astimezone(zone).isoformat(timespec='seconds'),
+                    'date': entry.at.astimezone(zone).date().isoformat(), 'name': entry.top['name'] or 'Workout',
+                    'minutes': round(amount(entry.top, 'duration') / 60), 'volume': int(amount(entry.top, 'totalVolume'))}
+                   for entry in past.entries if entry.at <= now][:NEWEST],
+        'earlierWeeks': sorted(start.isoformat() for start in by_week if start <= monday)}

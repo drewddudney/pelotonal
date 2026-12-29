@@ -19,6 +19,8 @@ final class WatchModel {
     final String name;
     final int wearer;
     boolean at=true;                              // near the trainer
+    boolean seeks;                                // it looks for both names and says so
+    boolean reads;                                // it leaves an advertisement alone that calls somebody else
     LongUnaryOperator dies=now->-1;               // for a new link: how long it lives, -1 = for good
     IntSupplier find=()->200,connect=()->500,service=()->900;
     BooleanSupplier deaf=()->false;               // this attempt gets no answer, as one of seven did through a used advertisement
@@ -63,7 +65,7 @@ final class WatchModel {
     /** An advertisement is heard once in a scan. Called when a scan begins, when one goes on air, and now and then. */
     void look() {
         int id=air.address,mine=scan;
-        if(!scanning || !at || !air.onAir() || !seen.add(id))return;
+        if(!scanning || !at || !air.onAir() || air.only && !seeks || reads && (air.called>>wearer&1)==0 || !seen.add(id))return;
         w.later(()->{if(scanning && mine==scan && at && air.onAir() && air.address==id)discovered(id);else seen.remove(id);},find.getAsInt());
     }
     private void discovered(int id) {
@@ -97,6 +99,7 @@ final class WatchModel {
                 status=Status.CONNECTED;readyAt=w.now;
                 if(awaySince>=0){away+=w.now-awaySince;longest=Math.max(longest,w.now-awaySince);awaySince=-1;}
                 air.greet(name,wearer);
+                if(seeks)air.say(name,WatchPackets.SEEKS,wearer);
                 beat();
             });
         });

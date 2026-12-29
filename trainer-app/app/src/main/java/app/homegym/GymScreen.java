@@ -98,9 +98,9 @@ abstract class GymScreen extends Activity {
                 shape(WHITE,24,0)));
         view.setOnClickListener(v->{ if(v.isAttachedToWindow())action.run(); });
     }
-    /** The ink that can be read on this colour: a profile may be lime. */
+    /** The ink that can be read on this colour: a profile may be lime. The bike, the phones and the page of the gym use the same limit. */
     static int ink(int fill) {
-        return .299*Color.red(fill)+.587*Color.green(fill)+.114*Color.blue(fill)>175 && Color.alpha(fill)>200?PAGE:WHITE;
+        return .299*(fill>>16&255)+.587*(fill>>8&255)+.114*(fill&255)>165 && fill>>>24>200?PAGE:WHITE;
     }
     TextView pill(FrameLayout p,String name,int x,int y,int w,int h,int fill,Runnable click) {
         TextView v=center(p,name,x,y,w,h,17,bold,ink(fill));

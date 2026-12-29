@@ -1,0 +1,18 @@
+{
+  "timeZone": "America/New_York",
+  "server": {
+    "address": "https://gym.example.org",
+    "certificate": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "riders": [
+    {"id": "Alex", "name": "Alex", "color": "#50A5FF", "slot": 0, "maxResistance": 60, "fund": "New Shoes"},
+    {"id": "Sam", "name": "Sam", "color": "#9878FF", "slot": 1, "fund": "A Trip"}
+  ],
+  "race": {
+    "challengesFrom": "2026-09-07",
+    "months": [
+      {"from": "2026-09", "counts": "distance", "challenges": true, "dollars": 100},
+      {"from": "2026-11", "counts": "move", "challenges": true, "dollars": 100, "percent": {"Alex": 90}}
+    ]
+  }
+}

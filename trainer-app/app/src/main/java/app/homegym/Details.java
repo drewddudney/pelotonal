@@ -202,7 +202,7 @@ final class Details extends FrameLayout {
         }
         boolean figure=listed && !area.isEmpty();
         int wide=figure?740:Look.WIDE;
-        TextView title=Look.lines(body,plan.name,Look.SIDE,0,wide,2,58,Look.heavy(a),WHITE);
+        TextView title=Look.lines(body,Programs.title(plan.name),Look.SIDE,0,wide,2,58,Look.heavy(a),WHITE);
         title.setLineSpacing(2,1);
         if(Look.wide(title)>wide*1.8f)title.setTextSize(TypedValue.COMPLEX_UNIT_PX,Math.max(36,58*wide*1.8f/Look.wide(title)));
         ((FrameLayout.LayoutParams)title.getLayoutParams()).topMargin=HERO-96-Look.tall(title);
@@ -569,11 +569,9 @@ final class Details extends FrameLayout {
             boolean chosen=i==selected;
             FrameLayout chip=box(chips,154*i,0,154,160,0,20);
             chip.setSelected(chosen);
-            GradientDrawable avatar=tile(a.color(partner),57);
-            if(chosen)avatar.setStroke(3,accent);
-            text(chip,a.initials(partner),20,0,114,114,25,Look.semi(a),GymScreen.ink(a.color(partner)),true).setBackground(avatar);
+            a.face(chip,partner,20,0,114).ring(chosen?accent:0);
             text(chip,partner,5,117,144,36,17,Look.semi(a),Look.SECOND,true);
-            if(chosen)symbol(box(chip,97,0,32,32,accent,16),TICK,0,0,32,32);
+            if(chosen)tick(chip);
             a.tap(chip,(chosen?"Deselect ":"Select ")+partner,
                     ()->choosePartner(options,chosen?-1:option,scroll.getScrollX()));
         }
@@ -600,6 +598,10 @@ final class Details extends FrameLayout {
         },true);
     }
 
+    private void tick(FrameLayout chip) {
+        place(box(chip,97,0,32,32,accent,16),new Look.Art(a,Look.Mark.TICK,GymScreen.ink(accent),.9f),0,0,32,32);
+    }
+
     private void partnerFeedback(String name) {
         // Each step has two turns. Only the original plan has a supplied solo
         // duration, and a partner's actual pace and rest can vary.
@@ -619,14 +621,9 @@ final class Details extends FrameLayout {
         text(sheet,"Select a partner to start a workout together.",24,166,772,54,24,Look.medium(a),PALE,true);
         text(sheet,selected ? "Workout with "+partner : "Solo workout",20,214,780,46,21,Look.medium(a),Look.SECOND,true);
         FrameLayout chip = box(sheet,269,320,154,160,0,20);
-        GradientDrawable avatar = tile(a.color(partner),57);
-        if (selected) avatar.setStroke(3,accent);
-        text(chip,a.initials(partner),20,0,114,114,25,Look.semi(a),GymScreen.ink(a.color(partner)),true).setBackground(avatar);
+        a.face(chip,partner,20,0,114).ring(selected?accent:0);
         text(chip,partner,5,117,144,36,17,Look.semi(a),Look.SECOND,true);
-        if (selected) {
-            FrameLayout tick = box(chip,97,0,32,32,accent,16);
-            symbol(tick,TICK,0,0,32,32);
-        }
+        if (selected) tick(chip);
         a.tap(chip,selected ? "Deselect "+partner : "Select "+partner,() -> partners(!selected));
         FrameLayout add = box(sheet,423,320,129,160,0,20);
         symbol(add,PLUS,0,0,129,116);

@@ -95,8 +95,23 @@ final class Dashboard extends FrameLayout {
         if(household && !a.guestHere()) {
             friends(FriendsDesk.known(a.primary.uid));
             FriendsDesk.glance(a.primary,(now,why)->{if(isAttachedToWindow() && now!=null && !now.text.equals(told)){friends(now);refresh();}});
+            gym=WeekDesk.known(a.primary.uid);
+            added();
+            look();
         }
         refresh();
+    }
+    private GymWeek gym;                                   // this person on all machines, null = not known: then Home shows the lifts alone
+    private View added;
+    /** Asks for the week again if the last answer is a few minutes old. */
+    void look() {
+        if(!household || a.guestHere())return;
+        WeekDesk.glance(a.primary,now->{
+            if(!isAttachedToWindow() || gym!=null && gym.text.equals(now.text))return;
+            gym=now;
+            added();
+            if(noSelection())refresh();else week();
+        });
     }
     private int social;                                    // how much room it takes, 0 = this person does not use Friends
     private String told="";                                // what the row of friends was made from
@@ -116,8 +131,7 @@ final class Dashboard extends FrameLayout {
         a.tap(all,"Show today",this::scrollToToday);
         all.setForeground(null);
         Look.round(a,content,Mark.CALENDAR,896,74,64,"Calendar",this::calendarPicker);
-        TextView who=middle(content,a.initials(a.names[0]),976,74,64,64,23,semi(a),GymScreen.ink(accent));
-        who.setBackground(shape(accent,32));
+        a.face(content,a.names[0],976,74,64);
         Look.tap(a,place(content,new View(a),966,64,84,84),a.names[0]+" • Change profile",42,a::profile);
     }
 
@@ -283,7 +297,7 @@ final class Dashboard extends FrameLayout {
         content.requestLayout();
     }
 
-    /** Seven days. A day with a dot in the colour of the person was lifted on, a grey dot is planned. */
+    /** Seven days. A dot in the colour of the person: lifted. An open ring beside it: ridden, on the bike. A grey dot is planned. */
     private void week() {
         days.removeAllViews();
         for(int i=0;i<7;i++) {
@@ -297,11 +311,24 @@ final class Dashboard extends FrameLayout {
                     on?now?GymScreen.ink(accent):GROUND:now?accent:LABEL);
             if(on)n.setBackground(shape(now?accent:LABEL,30));
             JSONArray planned=tiles(offset);
-            boolean lifted=stats.sessions.containsKey(stats.today+offset);
-            if(lifted || offset>=0 && (!household || planned!=null && planned.length()>0
-                    || now && byId.size()>0 && "daily".equals(a.PLANS[0].kind)))box(cell,w/2-4,108,8,8,lifted?accent:THUMB,4);
+            long date=stats.today+offset;
+            boolean lifted=stats.sessions.containsKey(date),rode=gym!=null && gym.ring(date),more=gym!=null && gym.dot(date);
+            boolean dot=lifted || offset>=0 && (!household || planned!=null && planned.length()>0
+                    || now && byId.size()>0 && "daily".equals(a.PLANS[0].kind));
+            int x=w/2+3-(dot?7:0)-(rode?8:0)-(more?7:0);       // the marks of a day stand in the middle together, 6 apart
+            if(dot){box(cell,x,108,8,8,lifted?accent:THUMB,4);x+=14;}
+            if(rode){ring(cell,x,107,10,2);x+=16;}
+            if(more)box(cell,x,108,8,8,accent,4);
             Look.tap(a,cell,formatted(day,"EEEE, MMMM d"),30,()->selectDay(offset));
         }
+    }
+
+    private FrameLayout ring(FrameLayout p,int x,int y,int size,int line) {
+        FrameLayout v=box(p,x,y,size,size,0,0);
+        android.graphics.drawable.GradientDrawable g=shape(0,size/2);
+        g.setStroke(line,accent);
+        v.setBackground(g);
+        return v;
     }
 
     private int workout() {
@@ -361,11 +388,12 @@ final class Dashboard extends FrameLayout {
         return y+132;
     }
 
-    /** A day without a plan: what was lifted, or that there was nothing. */
+    /** A day without a plan: what was lifted or done on another machine, or that there was nothing. */
     private int empty() {
         Record logged=stats.sessions.get(stats.today+dayOffset);
         boolean fresh=dayOffset==0 && household && stats.workouts==0;
-        String title,note,go,say;
+        long date=stats.today+dayOffset;
+        String title,note,go,say,did=logged!=null || dayOffset>=0 || gym==null?"":gym.did(date);
         Runnable act;
         if(logged!=null) {
             title=logged.plan.name;
@@ -378,13 +406,15 @@ final class Dashboard extends FrameLayout {
             title=fresh?"Find your first workout":"Nothing planned today";note=fresh?"Take one from the list, or build your own.":"Pick anything you feel like.";
             go="Browse";say="Browse workouts";act=a::choosePlan;
         } else {
-            title="No workout";note="Nothing was lifted on this day.";go="Back to Today";say="Return to today";act=this::scrollToToday;
+            title=did.isEmpty()?"No workout":did;note=did.isEmpty()?"Nothing was lifted on this day.":gym.about(date);go="Back to Today";say="Return to today";act=this::scrollToToday;
         }
         FrameLayout panel=box(hero,SIDE,0,WIDE,PICTURE,FILL,36);
-        int top=logged==null?130:150;
-        if(logged!=null) {
-            FrameLayout tick=box(panel,WIDE/2-32,70,64,64,accent,32);
-            place(tick,new Art(a,Mark.TICK,GymScreen.ink(accent),1.3f),0,0,64,64);
+        boolean trained=logged!=null || !did.isEmpty();
+        int top=trained?150:130;
+        if(trained) {
+            boolean open=logged==null && gym.ring(date) && !gym.dot(date);      // the mark of the day, large
+            FrameLayout tick=open?ring(panel,WIDE/2-32,70,64,5):box(panel,WIDE/2-32,70,64,64,accent,32);
+            place(tick,new Art(a,Mark.TICK,open?accent:GymScreen.ink(accent),1.3f),0,0,64,64);
         }
         fit(middle(panel,title,60,top,880,64,44,heavy(a),LABEL),880,44,.7f);
         if(!note.isEmpty())middle(panel,note,60,top+70,880,38,26,medium(a),SECOND);
@@ -415,6 +445,19 @@ final class Dashboard extends FrameLayout {
         section("Consistency",SIDE,STEADY,WIDE,330,"Consistency • Open history");
         if(household)StrengthPage.card(a,board,SIDE,SCORE);
         space(board,household?SCORE+380:SCORE,170);        // the last part can be scrolled clear of the bar
+    }
+    /** One small line under what the lifting came to: what the other machines add this week. */
+    private void added() {
+        if(added!=null)board.removeView(added);
+        added=null;
+        String line=gym==null?"":gym.line(stats.monday);
+        if(line.isEmpty())return;
+        FrameLayout row=place(board,new FrameLayout(a),SIDE,106,WIDE,30);
+        TextView t=words(row,line,0,0,WIDE,30,22,medium(a),SECOND);
+        int x=Math.max(0,(WIDE-wide(t))/2);
+        if(gym.onlyRides())ring(row,x-11,9,12,2);              // as under the days
+        ((LayoutParams)t.getLayoutParams()).leftMargin=gym.onlyRides()?x+11:x;
+        added=row;
     }
     private void hit(String say,int y,int w,int h) {
         View v=place(board,new View(a),SIDE-20,y,w+40,h);

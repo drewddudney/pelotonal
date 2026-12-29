@@ -18,34 +18,28 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.List;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 
 /** Private cache for the single household loopback service. Neither names nor
  * remote URLs are media identifiers. User-supplied files live separately. */
 final class PiMedia {
     // Never put a local file lookup behind a socket read. Bound queues when a
     // shelf scrolls rapidly or an unavailable server leaves old requests running.
-    private static final ExecutorService covers=pool(2,64), remoteCovers=pool(2,64);
-    private static final ExecutorService clips=pool(1,4), remoteClips=pool(1,4);
-    private static final ExecutorService warm=pool(1,1);
+    private static final ExecutorService covers=PictureQueue.of(2,64), remoteCovers=PictureQueue.of(2,64);
+    private static final ExecutorService clips=PictureQueue.of(1,4), remoteClips=PictureQueue.of(1,4);
+    private static final ExecutorService warm=PictureQueue.of(1,1);
     private static final Handler ui=new Handler(Looper.getMainLooper());
     private static final LruCache<String,Bitmap> frames=new LruCache<String,Bitmap>(6*1024*1024) {
         @Override protected int sizeOf(String key,Bitmap value){return value.getAllocationByteCount();}
     };
+    private static final PicturesHeld<Cover> held=new PicturesHeld<>(8*1024*1024,new PicturesHeld.Shelf<Cover>() {
+        @Override public boolean inSight(Cover tile){return tile.getGlobalVisibleRect(tile.visible);}
+        @Override public void release(Cover tile){tile.release();}
+    });
     private static MediaCache files;
     private static volatile int window;
 
     private PiMedia() {}
-
-    private static ExecutorService pool(int workers,int queue) {
-        ThreadPoolExecutor pool=new ThreadPoolExecutor(workers,workers,30,TimeUnit.SECONDS,
-                new ArrayBlockingQueue<>(queue),new ThreadPoolExecutor.DiscardOldestPolicy());
-        pool.allowCoreThreadTimeOut(true);
-        return pool;
-    }
 
     private static synchronized MediaCache cache(Context app) {
         if(files==null)files=new MediaCache(new File(app.getCacheDir(),"household-media-"+Permit.here().server+"-v1"),PiClient::download);
@@ -102,6 +96,8 @@ final class PiMedia {
         private final Model.Move move;
         private volatile int generation;
         private boolean requested,bindingFixedSize,moving;      // moving: the drawing itself comes in a moment
+        private boolean dropped;                                // it still has no picture, or only our drawing instead of one
+        private Bitmap image;
         private final Rect visible=new Rect();
         Cover(Context c,String asset,Model.Move move) {
             super(c);
@@ -113,6 +109,7 @@ final class PiMedia {
         }
         @Override protected void onAttachedToWindow() {
             super.onAttachedToWindow();
+            if(image!=null)held.hold(this,image.getAllocationByteCount());
             getViewTreeObserver().addOnScrollChangedListener(this);
             post(this::onScrollChanged);
         }
@@ -121,8 +118,16 @@ final class PiMedia {
         @Override public void setImageBitmap(Bitmap image) {
             android.view.ViewGroup.LayoutParams size=getLayoutParams();
             bindingFixedSize=size!=null && size.width>0 && size.height>0 && isLaidOut();
-            try {super.setImageBitmap(image);}
+            try {if(image==null)super.setImageDrawable(null);else super.setImageBitmap(image);}
             finally {bindingFixedSize=false;}
+            this.image=image;
+            if(image!=null && isAttachedToWindow())held.hold(this,image.getAllocationByteCount());
+        }
+        /** Out of sight, and others need the room. It asks again when it comes back. */
+        private void release() {
+            generation++;
+            setImageBitmap(null);
+            again();
         }
         @Override public void requestLayout() {
             if(!bindingFixedSize)super.requestLayout();
@@ -130,8 +135,8 @@ final class PiMedia {
         @Override public void onScrollChanged() {
             if(!isAttachedToWindow()||requested||!getGlobalVisibleRect(visible)) return;
             getViewTreeObserver().removeOnScrollChangedListener(this);
-            if(getDrawable()!=null) return;
-            requested=true;
+            if(getDrawable()!=null && !dropped) return;
+            requested=true;dropped=false;
             int ticket=++generation;
             WeakReference<Cover> target=new WeakReference<>(this);
             load(getContext().getApplicationContext(),asset,move,getWidth(),getHeight(),moving,()->{
@@ -141,12 +146,25 @@ final class PiMedia {
                     image->ui.post(()->{
                         Cover view=target.get();
                         if(view!=null&&ticket==view.generation&&view.isAttachedToWindow())view.setImageBitmap(image);
+                    }),
+                    ()->ui.post(()->{
+                        Cover view=target.get();
+                        // tiles that came later pushed it out of the queue
+                        if(view!=null&&ticket==view.generation&&view.isAttachedToWindow())view.again();
                     }));
+        }
+        /** On the screen it asks again soon, elsewhere when it comes back. */
+        private void again() {
+            requested=false;dropped=true;
+            getViewTreeObserver().removeOnScrollChangedListener(this);
+            getViewTreeObserver().addOnScrollChangedListener(this);
+            postDelayed(this::onScrollChanged,300);
         }
         @Override protected void onDetachedFromWindow() {
             getViewTreeObserver().removeOnScrollChangedListener(this);
             generation++;
-            requested=false;
+            held.forget(this);
+            requested=dropped=false;
             super.onDetachedFromWindow();
         }
     }
@@ -234,10 +252,10 @@ final class PiMedia {
     }
 
     private interface Current { boolean valid(); }
-    private static void load(Context app,String asset,Model.Move move,int wide,int high,boolean moving,Current current,Demo.OnFrame ready) {
+    private static void load(Context app,String asset,Model.Move move,int wide,int high,boolean moving,Current current,Demo.OnFrame ready,Runnable dropped) {
         // A list page shows two dozen cards, and a small memory cannot hold that many pictures in full size.
         boolean small=Math.max(wide,high)<=200;
-        covers.execute(()->{
+        covers.execute(PictureQueue.wish(()->{
             if(!current.valid())return;
             MediaCache media=cache(app);
             Bitmap local=thumbnail(media,asset,move,small,false,current);
@@ -250,12 +268,12 @@ final class PiMedia {
             // A cached fallback can appear immediately while the canonical
             // plan artwork is still missing. Never replace it with a blank.
             if(local!=null&&(asset==null||asset.isEmpty()||media.get(asset,false,false)!=null))return;
-            remoteCovers.execute(()->{
+            remoteCovers.execute(PictureQueue.wish(()->{
                 if(!current.valid())return;
                 Bitmap result=thumbnail(media,asset,move,small,true,current);
                 if(result!=null&&current.valid())ready.accept(result);
-            });
-        });
+            },dropped));
+        },dropped));
     }
 
     /** Our own picture of a movement: the lifter, or else the muscles it is for. null = it is not even clear which. */

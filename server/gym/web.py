@@ -14,6 +14,9 @@ import sys
 import traceback
 from urllib.parse import parse_qsl, urlsplit
 
+from companion.packed import pack
+from my_gym import trainer as my_gym
+
 from . import VERSION, by_hand, home, muscles, music, powered, weights
 from .checks import (ID, BadRequest, Missing, NotAllowed, Refused, WrongPerson, dump, need, now, paged, parse, valid_id,
                      when)
@@ -25,6 +28,7 @@ PHONES = 'home-gym-phones'               # how the phone service signs in
 BY_HAND, MEASURED = by_hand.SOURCE, powered.SOURCE
 PREFIXES = {'/local/homegym/v1': BY_HAND, '/local/homegym/v2': BY_HAND, '/local/homegym/v3': MEASURED}
 MOST_BYTES = 4 * 1024 * 1024
+MOST_CLIP = 8 * 1024 * 1024
 MOST_AT_ONCE, MOST_DETAILS = 8, 512 * 1024
 
 Answer = namedtuple('Answer', 'value status headers', defaults=(200, {}))
@@ -35,7 +39,7 @@ ROUTES = []
 
 def route(method, path, where=''):
     """{me} is the signed-in person, {id} any id. `where`: a = also under every prefix, 1 = under v1 and v2, 3 = under v3,
-    ! = only there."""
+    ! = only there, z = long and without a code or a key in it, see packed.py."""
     pattern = re.compile(re.escape(path).replace(r'\{me\}', '(?P<me>%s)' % ID).replace(r'\{id\}', '(%s)' % ID))
 
     def keep(call):
@@ -179,7 +183,35 @@ def settings(ask):
 
 
 # ---------------------------------------------------------------- movements and workouts
-@route('GET', '/v6/api/movements', 'a')
+@route('GET', '/local/demos/{id}')
+def clip(ask, ident):
+    """A clip this home has of a movement: demos/{id of the movement}.mp4 in its data folder. Without one the app draws it."""
+    try:
+        with (ask.gym.data / 'demos' / (valid_id(ident) + '.mp4')).open('rb') as file:
+            found = file.read(MOST_CLIP + 1)
+    except OSError:
+        raise Missing() from None
+    if len(found) > MOST_CLIP or found[4:8] != b'ftyp':
+        raise Missing()
+    return Answer(found, headers={'Content-Type': 'video/mp4'})
+
+
+@route('GET', '/v6/api/assets/{id}')
+def picture(ask, ident):
+    """A picture this home has of a workout or a movement: pictures/{assetId of the workout, imageAssetId of the movement}.jpg or .png
+    in its data folder. Without one the phone draws the muscles."""
+    for ending, start, kind in ('.jpg', b'\xff\xd8\xff', 'image/jpeg'), ('.png', b'\x89PNG\r\n\x1a\n', 'image/png'):
+        try:
+            with (ask.gym.data / 'pictures' / (valid_id(ident) + ending)).open('rb') as file:
+                found = file.read(MOST_CLIP + 1)
+        except OSError:
+            continue
+        if len(found) <= MOST_CLIP and found.startswith(start):
+            return Answer(found, headers={'Content-Type': kind})
+    raise Missing()
+
+
+@route('GET', '/v6/api/movements', 'az')
 def movements(ask):
     return list(ask.gym.library.catalog().values())
 
@@ -190,9 +222,12 @@ def nothing_yet(_ask):
     return []
 
 
-for path in ('/v6/api/users/{me}/favorites', '/v6/api/users/{me}/calibration-activities', '/v6/api/goals', '/v6/api/coaches',
-             '/v6/api/training-types', '/v6/api/explore/workouts'):
+for path in ('/v6/api/users/{me}/calibration-activities', '/v6/api/coaches'):
     route('GET', path)(nothing_yet)
+route('GET', '/v6/api/users/{me}/favorites')(lambda ask: ask.gym.library.favorites(ask.uid))
+route('GET', '/v6/api/training-types', 'z')(lambda ask: ask.gym.library.training_types())
+route('GET', '/v6/api/explore/workouts', 'z')(lambda ask: ask.gym.library.explore(ask.uid, ask.gym.history.past(ask.uid).last_done()))
+route('GET', '/v6/api/goals')(lambda ask: ask.gym.library.goals())
 route('GET', '/v6/api/training-effect-goals')(lambda _ask: {'goals': [], 'relations': []})
 
 
@@ -209,12 +244,12 @@ def replacements(ask):
     return ask.gym.library.replacements(valid_id(ask.query.get('replace')))
 
 
-@route('GET', '/v6/api/workouts/{id}', 'a')
+@route('GET', '/v6/api/workouts/{id}', 'az')
 def workout(ask, ident):
     return ask.gym.library.workout(ask.uid, ident)
 
 
-@route('GET', '/v6/api/homegym-workouts')
+@route('GET', '/v6/api/homegym-workouts', 'z')
 def some_workouts(ask):
     if not ask.snapshot():
         raise Missing()
@@ -229,7 +264,7 @@ def some_workouts(ask):
     return found if len(dump(found)) <= MOST_DETAILS else Answer({'error': 'Ask for one at a time'}, 413)
 
 
-@route('GET', '/v6/api/explore/custom-workouts')
+@route('GET', '/v6/api/explore/custom-workouts', 'z')
 def own_workouts(ask):
     rows = ask.gym.library.rails(ask.uid, ask.gym.history.past(ask.uid).last_done())
     return Answer(rows, headers={'X-HomeGym-Details': 'v1'} if ask.snapshot() else {})
@@ -264,24 +299,24 @@ def suggested_weights(ask):
 
 
 # ---------------------------------------------------------------- programs
-@route('GET', '/v6/api/explore/programs')
+@route('GET', '/v6/api/explore/programs', 'z')
 def program_shelf(ask):
     return ask.gym.programs.shelf(ask.uid)
 
 
-@route('GET', '/v6/api/program-tiles')
+@route('GET', '/v6/api/program-tiles', 'z')
 def program_tiles(ask):
     rows = ask.gym.programs.tiles(ask.uid, ask.query.get('Completed') == 'true')
     rows, more = paged(rows, {'Pg-' + key.title(): ask.query[key] for key in ('limit', 'offset') if key in ask.query})
     return Answer(rows, headers=more)
 
 
-@route('GET', '/v6/api/program-workouts')
+@route('GET', '/v6/api/program-workouts', 'z')
 def program_days(ask):
     return ask.gym.programs.days(ask.query.get('programId'))
 
 
-@route('GET', '/v6/api/program-workouts/{id}/workout')
+@route('GET', '/v6/api/program-workouts/{id}/workout', 'z')
 def program_day(ask, ident):
     return ask.gym.programs.day(ask.uid, ident)
 
@@ -341,7 +376,7 @@ def begin(ask):
     return NOTHING
 
 
-@route('GET', '/v6/users/{me}/workout-activities/{id}', 'a')
+@route('GET', '/v6/users/{me}/workout-activities/{id}', 'az')
 def recording(ask, ident):
     return Answer(ask.gym.recordings.find(ask.uid, ident).shown(), headers={'X-Local-Data-Source': 'native-local-recording'})
 
@@ -373,25 +408,58 @@ upload('POST', '/heart-rate-values', 'samples', '3!')
 
 
 # ---------------------------------------------------------------- looking back
-@route('GET', '/v6/api/formatted/users/{me}/workout-summaries')
+@route('GET', '/v6/api/formatted/users/{me}/workout-summaries', 'z')
 def summaries(ask):
     rows, more = ask.gym.history.page(ask.uid, ask.headers)
     return Answer(rows, headers=more)
 
 
-@route('GET', '/v6/api/formatted/users/{me}/workout-summaries/{id}', 'a')
+@route('GET', '/v6/api/formatted/users/{me}/workout-summaries/{id}', 'az')
 def summary(ask, ident):
     return Answer(ask.gym.history.one(ask.uid, ident), headers={'X-Local-Data-Source': 'native-saved-local-recording'})
 
 
-@route('GET', '/v6/api/users/{me}/workout-activities/{id}/heart-rates', '3')
+@route('GET', '/v6/api/users/{me}/workout-activities/{id}/heart-rates', '3z')
 def heart(ask, ident):
     return ask.gym.history.heart(ask.uid, ident)
 
 
-@route('GET', '/local/home/dashboard/{me}')
+@route('GET', '/local/home/dashboard/{me}', 'z')
 def dashboard(ask):
     return home.dashboard(ask.gym.history.past(ask.uid), ask.gym.zone, ask.gym.now())
+
+
+# ---------------------------------------------------------------- all machines of this home, and how its people look
+@route('GET', '/local/gym/people', 'a')
+def faces(ask):
+    with ask.gym.my_gym() as db:
+        return my_gym.people(ask.gym.people.directory(), db, ask.gym.key_for)
+
+
+@route('GET', '/local/gym/photo/{id}', 'a')
+def face(ask, uid):
+    with ask.gym.my_gym() as db:
+        etag, jpeg = my_gym.photo(ask.gym.people.directory(), db, ask.gym.key_for, uid)
+    fresh = etag.startswith(ask.query.get('v', ''))
+    return Answer(jpeg, 200, {'ETag': '"%s"' % etag, 'X-Content-Type-Options': 'nosniff',
+                              'Cache-Control': 'private, max-age=86400' if fresh else 'no-store'})
+
+
+@route('GET', '/local/gym/{me}/lifts')
+def lifts(ask):
+    return home.lifts(ask.gym.history.past(ask.uid), ask.gym.zone, ask.gym.now())
+
+
+@route('GET', '/local/gym/{me}/week', 'a')
+def week(ask):
+    profile = next(row['id'] for row in ask.gym.people.directory() if row['nativeUserId'] == ask.uid)
+    with ask.gym.my_gym() as db:
+        return my_gym.week_of(db, ask.gym.key_for(profile), lifts(ask), ask.gym.now().astimezone(ask.gym.zone), ask.gym.trainer)
+
+
+@route('GET', '/local/gym/friends')
+def friends_count(ask):
+    return {'friends': ask.gym.friends.count()}
 
 
 @route('GET', '/v6/api/users/{me}/statistics')
@@ -402,7 +470,7 @@ def statistics(ask):
 route('GET', '/v6/users/{me}/statistics')(statistics)
 
 
-@route('GET', '/v6/api/users/{me}/statistics/movements')
+@route('GET', '/v6/api/users/{me}/statistics/movements', 'z')
 def movement_statistics(ask):
     past = ask.gym.history.past(ask.uid)
     return [past.movement(ident) for ident in sorted(past.by_movement)]
@@ -413,7 +481,7 @@ def movement_statistic(ask, ident):
     return ask.gym.history.past(ask.uid).movement(ident)
 
 
-@route('GET', '/v6/api/users/{me}/movements/{id}/summaries')
+@route('GET', '/v6/api/users/{me}/movements/{id}/summaries', 'z')
 def movement_history(ask, ident):
     rows, more = ask.gym.history.of_movement(ask.uid, ident, ask.headers)
     return Answer(rows, headers=more)
@@ -426,7 +494,7 @@ def streak(ask):
 
 @route('GET', '/v6/users/{me}/muscle-readiness/current')
 def readiness(ask):
-    found, count = muscles.readiness(ask.gym.history.past(ask.uid).entries, ask.gym.now())
+    found, count = muscles.readiness(ask.gym.history.past(ask.uid).entries, ask.gym.now(), ask.gym.library.catalog())
     return Answer(found, headers={'X-Local-Data-Source': 'muscle-estimate', 'X-Local-Readiness-Workouts': str(count),
                                   'X-Local-Readiness-Window-Hours': str(muscles.FRESH_AFTER)})
 
@@ -443,7 +511,7 @@ def _by(ask):
     return name
 
 
-@route('GET', '/v6/api/users/{me}/user-workouts')
+@route('GET', '/v6/api/users/{me}/user-workouts', 'z')
 def due_today(ask):
     return ask.gym.daily.due(ask.uid) if ask.query.get('types') == 'DailyLift' else ask.gym.library.shelf(ask.uid)
 
@@ -571,7 +639,7 @@ class Handler(BaseHTTPRequestHandler):
         self.connection.setsockopt(6, 1, 1)      # TCP_NODELAY: small answers go out at once
 
     def _serve(self):
-        self.from_app, self.taken = {}, self.headers.get('Content-Length', '0') == '0'
+        self.from_app, self.long, self.taken = {}, False, self.headers.get('Content-Length', '0') == '0'
         try:
             if music.handles(self.command, self.path):
                 self.taken = True                # the music part reads and answers for itself
@@ -592,9 +660,13 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True         # nobody read the body, the next request would begin inside it
         if hasattr(answer.value, 'read'):
             return self.reply_file(answer.value)
+        if isinstance(answer.value, bytes):
+            self.reply(200, None, {'Content-Type': 'image/jpeg', 'Content-Length': str(len(answer.value)), **answer.headers})
+            return self.wfile.write(answer.value)
         raw = b'' if answer.status == 204 else json.dumps(answer.value, ensure_ascii=False, allow_nan=False,
                                                           separators=(',', ':')).encode()
-        self.reply(answer.status, raw, {**self.from_app, **answer.headers})
+        raw, packed = pack(raw, self.headers) if self.long and answer.status == 200 else (raw, {})
+        self.reply(answer.status, raw, {**self.from_app, **answer.headers, **packed})
 
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = _serve
 
@@ -631,6 +703,7 @@ class Handler(BaseHTTPRequestHandler):
         for each in ROUTES:
             match = each.pattern.fullmatch(path)
             if match and each.method == self.command and _open(each.where, source):
+                self.long = 'z' in each.where
                 if gym.trainer and (source or headers.get('X-HomeGym-Snapshot')):
                     self.from_app = {'X-HomeGym-Store': STORE}
                 ask = Ask(self, source)
@@ -670,7 +743,8 @@ class Handler(BaseHTTPRequestHandler):
         if status != 204 and raw is not None:
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(raw)))
-        self.send_header('Cache-Control', 'no-store')
+        if 'Cache-Control' not in headers:
+            self.send_header('Cache-Control', 'no-store')
         self.send_header('X-HomeGym-Engine', VERSION)
         for name, value in headers.items():
             self.send_header(name, value)

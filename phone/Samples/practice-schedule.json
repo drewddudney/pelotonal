@@ -1,0 +1,31 @@
+{
+  "id": "60E5A500-5DE2-4A04-A045-000000000001",
+  "title": "Practice schedule \u2014 not a Well class",
+  "duration": 480,
+  "cues": [
+    {
+      "id": "c126beb0-fde9-45e7-992f-0c297c262c81",
+      "second": 0,
+      "resistance": 25,
+      "note": "Practice the timer"
+    },
+    {
+      "id": "387466ed-9652-4a07-92d2-5019b65da9f0",
+      "second": 120,
+      "resistance": 35,
+      "note": "Example cue"
+    },
+    {
+      "id": "89bda9e0-b787-4f76-a668-1ed7b1978acb",
+      "second": 240,
+      "resistance": 30,
+      "note": "Example cue"
+    },
+    {
+      "id": "2e4c01a5-aaa2-4f7e-8465-85c8f3af6e05",
+      "second": 360,
+      "resistance": 20,
+      "note": "Example cue"
+    }
+  ]
+}

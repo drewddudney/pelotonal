@@ -18,6 +18,19 @@ final class Rows {
         Look.round(a,p,Look.Mark.BACK,Look.SIDE,74,64,back,close);
         Look.fit(Look.words(p,title,124,66,until-124,80,52,Look.heavy(a),Look.LABEL),until-124,52,.6f);
     }
+    /** White is on, as everywhere. */
+    static final class OnOff extends View {
+        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final String name;
+        private boolean on;
+        OnOff(GymScreen a,String name){super(a);this.name=name;}
+        void set(boolean now){setContentDescription(name+(now?" is on":" is off"));if(on!=now){on=now;invalidate();}}
+        @Override protected void onDraw(Canvas c) {
+            float h=getHeight(),r=h/2;
+            p.setColor(on?Look.LABEL:Look.THUMB);c.drawRoundRect(0,0,getWidth(),h,r,r,p);
+            p.setColor(on?Look.GROUND:Look.LABEL);c.drawCircle(on?getWidth()-r:r,r,r-7,p);
+        }
+    }
     /** Lists of settings stand together on one ground. */
     static FrameLayout group(FrameLayout p,int y,int h){return Look.box(p,Look.SIDE,y,Look.WIDE,h,Look.FILL,36);}
     /** One line: the name, and what it is now on the right in grey. With click it leads somewhere and has a small arrow.

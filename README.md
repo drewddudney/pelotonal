@@ -8,7 +8,7 @@ one for your Apple Watch, and a small server in your home that holds it all toge
 <p align="center">
   <img src="docs/pictures/trainer/together.jpg" height="240" alt="Two people lifting on the trainer, with a ghost of last time">
   <img src="docs/pictures/bike/home.jpg" height="240" alt="The bike app's home page">
-  <img src="docs/pictures/phone/home.jpg" height="240" alt="Your week on the phone: lifts, rides and the race of the month">
+  <img src="docs/pictures/phone/home.jpg" height="240" alt="Your week on the phone: lifts and rides">
   <img src="docs/pictures/watch/on.jpg" height="110" alt="Weight on and off from the watch">
 </p>
 <p align="center"><sub>Real screens with made-up people and simulated weight.</sub></p>
@@ -16,20 +16,20 @@ one for your Apple Watch, and a small server in your home that holds it all toge
 | | Runs on | What it does |
 | --- | --- | --- |
 | [**Trainer app**](trainer-app/) | The first Tonal ("Tonal 1") | Free lift, your own workouts, two people, records, music lights |
-| [**Bike app**](bike-app/) | Peloton Bike+ | Free and scenic rides, live numbers, history, a monthly race |
-| [**Phone app**](phone-app/) | iPhone, iOS 17 or newer | Every lift and ride, progress, a workout builder |
-| [**Watch app**](watch-app/) | Apple Watch, watchOS 10 or newer | Weight on and off, pause, skip, music, heart rate |
+| [**Bike app**](bike/app/) | Peloton Bike+ | Free and scenic rides, live numbers, history |
+| [**iPhone app**](phone/) | iOS 17 or newer | Every lift and ride, progress, a workout builder, your gym |
+| [**Watch app**](phone/) | watchOS 10 or newer | Weight on and off, pause, skip, music, heart rate, on the trainer and on the bike |
 | [**Server**](server/) | A Mac, a Linux computer or a Raspberry Pi | People, workouts, history, suggested weights |
 
-We lift and ride with these apps at home, on our own Tonal and Bike+. The bike, phone and watch apps here are slimmed-down versions of ours, and
-these versions have so far only run on an emulator or simulator.
+We lift and ride with these apps at home, on our own Tonal and Bike+. This is the same code. Who lives here, our race and our addresses stand in the
+server's database and in small private files, with an example of each. Only what we may not share stays out: games and a few pictures for the bike.
 
 Take only what you have. The trainer and the bike each work on their own, and both keep going when the network or the server is down.
 
 > [!CAUTION]
 > **The trainer app controls a motor that pulls on you, and the bike app can change the resistance under your feet.** A bug, a wrong setting or a different machine can
-> hurt you badly. We use these apps at home, on **our own** machines and nowhere else. The server and the tool that puts the app on a trainer are new in this public
-> version and have only run on a computer. There is no support and no promise that it works. Read [SAFETY.md](SAFETY.md) before you connect anything to a machine.
+> hurt you badly. We use these apps on **our own** machines, and those are the only ones we can speak for. The tool that puts the app on a trainer has only been tried on an
+> emulator. There is no support and no promise that it works. Read [SAFETY.md](SAFETY.md) before you connect anything to a machine.
 
 > [!IMPORTANT]
 > **Not made by Tonal or Peloton, not approved by them, no connection with them.** The names Tonal and Peloton belong to them. Changing
@@ -38,9 +38,9 @@ Take only what you have. The trainer and the bike each work on their own, and bo
 
 ## Look around first
 
-- **On an iPhone simulator, in a few minutes:** open [phone-app/](phone-app/README.md) in Xcode, run it and tap **Look around without one**. You get a made-up household with months of lifts and rides.
+- **On an iPhone simulator, in a few minutes:** open [phone/](phone/README.md) in Xcode, run it and tap **Look Around First**. You get a made-up household with months of lifts and rides.
 - **The trainer without a trainer:** an Android emulator and a stand-in for the motor: [docs/TRY_IT.md](docs/TRY_IT.md).
-- **The bike without a bike:** an Android emulator with simulated pedaling: [bike-app/README.md](bike-app/README.md).
+- **The bike without a bike:** an Android emulator with simulated pedaling: [bike/app/README.md](bike/app/README.md#try-it-without-a-bike).
 
 ## How it fits together
 
@@ -50,10 +50,11 @@ flowchart LR
   B["Bike app<br/>(Peloton Bike+)"] <-->|"home network"| S
   P["Phone app"] <-->|"private https"| S
   W["Watch app"] <-->|"Bluetooth"| T
+  W <-->|"Bluetooth"| B
 ```
 
 The machines save everything themselves and send it to the server when they can reach it. The phone reads it from there, and a workout you build on the phone waits
-on the trainer the next time you lift. The watch talks to the trainer directly and needs neither the phone nor the server.
+on the trainer the next time you lift. The watch talks to the trainer and the bike directly and needs neither the phone nor the server.
 
 ## Set it up
 
@@ -66,11 +67,12 @@ on the trainer the next time you lift. The watch talks to the trainer directly a
    All about the server, starting it by itself and backups: [docs/HOUSEHOLD.md](docs/HOUSEHOLD.md).
 2. **The trainer**, only if you are used to `adb` and root. A tool on your computer fetches the newest release and puts it on the trainer. The app starts **read-only**, and
    each step towards real weight has to be proven before the next one opens: [docs/TRAINER.md](docs/TRAINER.md).
-3. **The bike.** [Download the app](https://github.com/drewddudney/pelotonal/releases?q=bike) or build it, and install it with `adb`. No root: [bike-app/README.md](bike-app/README.md).
-4. **Phones and the bike's connection to the server.** One command opens the settings page, where you make a key for each phone and a code for the bike:
-   [step 5 of docs/HOUSEHOLD.md](docs/HOUSEHOLD.md#5-phones-and-bikes-optional). Then build the [phone app](phone-app/README.md).
-5. **Watches.** Build the [watch app](watch-app/README.md) for yours.
-6. **Music**, if you like: with a small Linux computer the trainer shows up as an AirPlay speaker, with lights and lyrics that follow the song: [extras/airplay](extras/airplay/README.md).
+3. **The bike.** [Download the app](https://github.com/drewddudney/pelotonal/releases?q=bike) or build it, and install it with `adb`. No root: [bike/app/README.md](bike/app/README.md).
+4. **Phones and the bike's connection to the server.** One command opens the page of your home, where you make a key for each phone and a code for the bike:
+   [step 5 of docs/HOUSEHOLD.md](docs/HOUSEHOLD.md#5-phones-and-bikes-optional). Then build the [iPhone app](phone/README.md).
+5. **Watches.** The [Watch app](phone/README.md) comes with the iPhone app.
+6. **An AI coach**, if you like, with a model of your choice: at home, Claude, or any other. It plans, comments and answers on the phone: [docs/COACH.md](docs/COACH.md).
+7. **Music**, if you like: with a small Linux computer the trainer shows up as an AirPlay speaker, with lights and lyrics that follow the song: [extras/airplay](extras/airplay/README.md).
 
 ## Lifting
 
@@ -118,14 +120,14 @@ The app never replaces that service and never writes firmware.
   <img src="docs/pictures/bike/history.jpg" width="49%" alt="Every ride in a calendar">
 </p>
 <p align="center">
-  <img src="docs/pictures/bike/board.jpg" width="49%" alt="The race of the month">
+  <img src="docs/pictures/bike/charts.jpg" width="49%" alt="The charts of one ride">
   <img src="docs/pictures/bike/scenic.jpg" width="49%" alt="Scenic rides and streaming">
 </p>
 
 - Free rides with time, distance, power, cadence, resistance, speed, heart rate and zones. A ride starts when you pedal.
 - Scenic rides: videos of real roads that run as fast as you pedal. Or a show from a streaming site that pauses when you slow down.
 - Every ride in a calendar, with charts and records.
-- Two or more riders race for the month, with weekly challenges against each other and together.
+- A monthly race between the riders in your home, if you want one. It's off until you turn it on, and you choose what counts.
 - **Auto resistance** holds a level or rides intervals for you. It's off until you turn it on, and the knob always wins.
 
 **Only for the Bike+.** It reads the sensors through a service that is already on the bike. The first Peloton Bike, and a Bike+ with another version of that service, may show no readings.
@@ -137,7 +139,7 @@ The app never replaces that service and never writes firmware.
   <img src="docs/pictures/phone/workout.jpg" width="19%" alt="One workout, set by set">
   <img src="docs/pictures/phone/progress.jpg" width="19%" alt="Progress and top sets">
   <img src="docs/pictures/phone/builder.jpg" width="19%" alt="Building a workout">
-  <img src="docs/pictures/phone/ride.jpg" width="19%" alt="Rides and the race">
+  <img src="docs/pictures/phone/ride.jpg" width="19%" alt="Your rides">
 </p>
 <p align="center">
   <img src="docs/pictures/watch/on.jpg" width="13%" alt="Weight on">
@@ -174,9 +176,8 @@ web pages of their owners, with your own accounts. The data folder holds private
 | Folder | What it is |
 | --- | --- |
 | `trainer-app/` | The Android app for the trainer |
-| `bike-app/` | The Android app for the bike |
-| `phone-app/` | The iPhone app |
-| `watch-app/` | The Apple Watch app |
+| `bike/` | The Android app for the bike: `app/` builds it, `ride-together/` is its code |
+| `phone/` | The iPhone, Watch and widget apps |
 | `server/` | The household server |
 | `starter/` | Our movements, starter workouts and programs. Easy to read and to extend |
 | `simulator/` | A stand-in for the trainer's motor service, so you can try everything on a computer |
@@ -194,10 +195,10 @@ Don't send anything taken from a maker's app, website or videos.
     cd server      && python3 -m unittest discover -s tests && python3 -m unittest discover -s companion/tests
     cd trainer-app && ./gradlew :app:testDebugUnitTest :simulator:testDebugUnitTest
     python3 trainer-app/tools/test_commission.py # the tool that puts the app on a trainer, against a made-up one
+    python3 trainer-app/tools/test_helper.py     # the helper that runs on the trainer
     python3 trainer-app/tools/try_it.py          # the whole trainer app on an emulator, about ten minutes
-    cd bike-app    && ./gradlew :app:testDebugUnitTest
-    cd phone-app/GymCore && swift test           # a Mac with Xcode
-    cd watch-app/LiftCore && swift test          # what the watch says and understands
+    cd bike/app    && ./gradlew :ride-together:testDebugUnitTest
+    cd phone/Core  && swift test                 # iPhone and Watch, on a Mac with Xcode
 
 None of them needs a machine. Whatever changes a weight or a resistance needs a test that fails without the change.
 

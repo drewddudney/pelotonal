@@ -1,0 +1,16 @@
+{
+  "_comment": "Coach service settings (python3 -m workout_mcp.service --config this-file). No secrets here: the key files and the Oura application file hold those.",
+  "daily_config": "~/.config/workout-mcp/daily.json",
+  "listen": "127.0.0.1:8748",
+  "path_prefix": "/coach",
+  "server_key_file": "~/.config/workout-mcp/token",
+  "auto_switch": true,
+  "tier_check_hours": [
+    5,
+    12
+  ],
+  "tier_check_minutes": 15,
+  "notify_command": [],
+  "notify_from_hour": 6,
+  "notify_wait_hour": 8
+}

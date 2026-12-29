@@ -9,7 +9,7 @@ from . import by_hand, powered, summary, weights
 from .checks import (FREE_LIFTS, Conflict, Missing, NotAllowed, NotHere, WrongPerson, dump, need, now, same, stamp,
                      when)
 from .shapes import shape
-from .store import WORKOUTS, Store
+from .store import WORKOUTS, Store, pack, unpack
 
 RULES = {rules.SOURCE: rules for rules in (powered, by_hand)}
 _INFO = ('setId', 'workoutId', 'blockId', 'movementId', 'originalMovementId', 'movementSide', 'repetition',
@@ -81,6 +81,24 @@ class Recording:
                     workoutSetActivity=rows, calories=self.calories(), workoutHeartRate=self.heart())
 
 
+class Earlier:
+    """A finished workout from before this server. It is only shown."""
+    open = False
+
+    def __init__(self, row):
+        self.id, self.uid, self._row = row['id'], row['uid'], row
+
+    def shown(self):
+        return dict(unpack(self._row['recording']), workoutHeartRate=self.heart())
+
+    @property
+    def sets(self):
+        return {done['id']: done for done in self.shown()['workoutSetActivity']}
+
+    def heart(self):
+        return unpack(self._row['heart'])
+
+
 class Recordings:
     """`plans` finds the plan of a start, `library` the movements, `trainer` is the number of the machine."""
 
@@ -102,7 +120,8 @@ class Recordings:
 
     def find(self, uid, ident):
         with self.store.read() as db:
-            return self._find(db, uid, ident)
+            row = db.execute('SELECT * FROM earlier WHERE id=? AND uid=?', (ident, uid)).fetchone()
+            return Earlier(row) if row else self._find(db, uid, ident)
 
     def one_set(self, uid, ident, set_id):
         """The set as it was sent, with every repetition."""
@@ -111,25 +130,33 @@ class Recordings:
             raise Missing('No such set')
         return found
 
-    def summaries(self, uid):
-        """(summary, lifts for the starting weights) of every finished workout."""
+    def summaries(self, uid, known=()):
+        """{(id, version): (summary, lifts for the starting weights)} of every finished workout, None for a known one."""
+        found = {}
         with self.store.read() as db:
-            rows = db.execute('SELECT s.body,s.lifts FROM summaries s JOIN recordings r ON r.id=s.recording WHERE r.uid=?',
-                              (uid,)).fetchall()
-        return [(json.loads(row['body']), json.loads(row['lifts'])) for row in rows]
+            for ident, seq in db.execute('SELECT s.recording,s.seq FROM summaries s JOIN recordings r ON r.id=s.recording '
+                                         'WHERE r.uid=? UNION ALL SELECT id,-1 FROM earlier WHERE uid=?', (uid, uid)).fetchall():
+                read, table = (json.loads, 'summaries WHERE recording=?') if seq >= 0 else (unpack, 'earlier WHERE id=?')
+                found[ident, seq] = None if (ident, seq) in known else tuple(
+                    map(read, db.execute('SELECT body,lifts FROM ' + table, (ident,)).fetchone()))
+        return found
 
-    def summary(self, uid, ident):
-        """One finished workout with its heart rates."""
+    def summary(self, uid, ident, heart=True):
+        """One finished workout with its heart rates. A long list is there much sooner without them."""
         with self.store.read() as db:
+            row = db.execute('SELECT * FROM earlier WHERE id=? AND uid=?', (ident, uid)).fetchone()
+            if row:
+                return dict(unpack(row['body']), **({'workoutHeartRate': unpack(row['heart'])} if heart else {}))
             recording = self._find(db, uid, ident)
             row = db.execute('SELECT body FROM summaries WHERE recording=?', (ident,)).fetchone()
-        return dict(json.loads(row['body']), workoutHeartRate=recording.heart()) if row else None
+        return dict(json.loads(row['body']), **({'workoutHeartRate': recording.heart()} if heart else {})) if row else None
 
     def stamp(self, uid):
         """Another value as soon as one summary of this person is new or different."""
         with self.store.read() as db:
-            return tuple(db.execute('SELECT COUNT(*), COALESCE(SUM(s.seq),0), COALESCE(MAX(s.seq),0) FROM summaries s JOIN '
-                                    'recordings r ON r.id=s.recording WHERE r.uid=?', (uid,)).fetchone())
+            return tuple(db.execute('SELECT COUNT(*), COALESCE(SUM(s.seq),0), COALESCE(MAX(s.seq),0), (SELECT COUNT(*) FROM '
+                                    'earlier WHERE uid=?) FROM summaries s JOIN recordings r ON r.id=s.recording WHERE r.uid=?',
+                                    (uid, uid)).fetchone())
 
     def running(self, uid):
         with self.store.read() as db:
@@ -137,6 +164,20 @@ class Recordings:
             return [self._build(db, row) for row in rows]
 
     # ------------------------------------------------------------ writing
+    def bring(self, uid, body, heart, recording, lifts):
+        """Keeps a finished workout from before this server (bring.py has checked it). False when it is here already."""
+        with self.store.write() as db:
+            if db.execute('SELECT 1 FROM recordings WHERE id=?', (body['id'],)).fetchone():
+                raise Conflict('A workout of this server has the same id')
+            held = db.execute('SELECT * FROM earlier WHERE id=?', (body['id'],)).fetchone()
+            if held is None:
+                db.execute('INSERT INTO earlier VALUES(?,?,?,?,?,?)', (body['id'], uid, *map(pack, (body, heart, recording, lifts))))
+                return True
+            if held['uid'] != uid or any(not same(unpack(held[key]), value) for key, value in (
+                    ('body', body), ('heart', heart), ('recording', recording))):
+                raise Conflict('This workout is here already and says something else')
+            return False
+
     def begin(self, uid, body, source):
         """A new workout. `source` says whether it is measured or entered by hand."""
         rules = RULES[source]
@@ -147,6 +188,8 @@ class Recordings:
         if self.trainer is None or body.get('deviceId') != self.trainer:
             raise NotAllowed('Another trainer')
         with self.store.write() as db:
+            if db.execute('SELECT 1 FROM earlier WHERE id=?', (body['id'],)).fetchone():
+                raise Conflict('This workout is over')
             held = db.execute('SELECT uid,start FROM recordings WHERE id=?', (body['id'],)).fetchone()
             if held:
                 if held['uid'] != uid:

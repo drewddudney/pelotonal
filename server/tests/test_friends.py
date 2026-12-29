@@ -170,9 +170,13 @@ class SharingTests(FriendsTest):
                                                         'setsCount', 'repsCount', 'prCount', 'durationSec', 'prs', 'app')))
         self.assertEqual((30101, ['app', 'pelotonal'], ['title', 'Push']), (event['kind'], event['tags'][3], event['tags'][4]))
         # None of the ids, names and body numbers this household has.
-        everything = json.dumps(event) + ''.join(self.relay.heads)
-        for secret in ('River', 'Kai', ident, home.uid['River'], home.gym.id, 'FICTIONAL_33', 'secret-user-id', '141', '333', 'Europe'):
+        everything = event['content'] + json.dumps(event['tags']) + ''.join(self.relay.heads)
+        for secret in ('River', 'Kai', ident, home.uid['River'], home.gym.id, 'FICTIONAL_33', 'secret-user-id', 'Europe'):
             self.assertNotIn(secret, everything)
+        # Heart rates. Any digits can be in the id of the post, in its time and in what the connection itself says.
+        told = json.dumps({key: value for key, value in content.items() if key not in ('sessionId', 'completedAt')})
+        for secret in ('141', '333'):
+            self.assertNotIn(secret, told)
 
     def test_friends_see_each_other_and_react(self):
         one, two = self.two()

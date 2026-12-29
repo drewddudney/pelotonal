@@ -1,9 +1,9 @@
 # The household server
 
 The server keeps the people, the workouts, the history and the suggested weights of one household. It runs on a computer
-in your home: a Mac, a Linux computer or a Raspberry Pi. So far it has only been run on a Mac; the Linux and tunnel steps below are
-written from the manuals and not tried. It needs Python 3.11 or newer and nothing else. The trainer app
-also works while the server is off; it sends its workouts later.
+in your home: a Mac, a Linux computer or a Raspberry Pi. Ours is a Raspberry Pi 5 with Debian 12, and it was tried on a Mac and on
+Ubuntu 24.04 (64-bit ARM). The tunnel steps below are written from the manuals and not tried. It needs Python 3.11 or newer and
+nothing else. The trainer app also works while the server is off; it sends its workouts later.
 
 Run all commands from the top folder of this repository.
 
@@ -69,14 +69,14 @@ How the app gets onto the trainer is in [TRAINER.md](TRAINER.md).
 ## 4. Watches (optional)
 
 An Apple Watch links to the trainer over Bluetooth and needs neither a phone nor this server while you lift. The app is in
-[watch-app](../watch-app/README.md). Each machine has two places for watches, and you choose who gets them. The first name is
+[phone/](../phone/README.md). Each machine has two places for watches, and you choose who gets them. The first name is
 `Watch 1` in the watch app and the second is `Watch 2`; a dash leaves a place empty:
 
     python3 server/manage_gym.py --data ~/pelotonal-data slots --trainer Alex Sam
 
 ## 5. Phones and bikes (optional)
 
-Nothing on the trainer needs this. It's for the [phone app](../phone-app/README.md) and the [bike app](../bike-app/README.md):
+Nothing on the trainer needs this. It's for the [iPhone app](../phone/README.md) and the [bike app](../bike/app/README.md):
 a second service with its own port, where every device needs a key. If you want to write an app of your own, the interface is
 described in [server/companion/README.md](../server/companion/README.md).
 
@@ -93,23 +93,51 @@ Do this while the server is stopped. Choose one way to reach it, always with HTT
 
 You can change it later with `manage_gym.py ... network` and one of the first three.
 
-**Give a device access.** The easiest way is the settings page. It prints a link that works once, on this computer only:
+**Open the page of your home.** One page shows who trained this week, the machines and the race, and it is where you change things. This
+prints a link that works once, on this computer only:
 
     python3 server/manage_gym.py --data ~/pelotonal-data dashboard
 
 On a computer without a screen, add `--port 8790` and open the link on your own computer through
 `ssh -L 127.0.0.1:8790:127.0.0.1:8790 you@your-server`.
 
-There you add and rename people, make a key for a phone, choose whose workouts it may see or change, pair a bike with a
-code that works once for ten minutes, and take a key back when a phone gets lost. Taking it back can't delete what is
-already on that phone.
+There you add and rename people, make a key for a phone, choose whose workouts it may see or change, and take a key back when a phone
+gets lost. Taking it back can't delete what is already on that phone. You also choose who gets the two places for watches on each
+machine.
 
-You also choose there who gets the two places for watches on each machine.
+Phones and computers with access find the same page at `/gym/` behind your address. Everybody can choose their own color and picture
+there. Changing machines takes the right to change everybody. A key made with *the whole home* may do everything the page on the server can: give
+it only to somebody you would hand this computer to.
+
+**Machines.** A bike joins with a code that works once, for ten minutes: *Add* on the page, or `manage_gym.py ... machine add peloton-bike`. The bike app asks for
+the address and the code. From then on it knows the people of your home with their colors and pictures, sends its rides here and gets them back
+when it is set up again. Choose the people under *Who uses it*. A second bike, a walking pad or a rower joins the same way. So far the bike is the only
+one with an app of its own; for the others there is an interface, see [server/companion/README.md](../server/companion/README.md).
+
+**A door in the home network.** A bike can't sign in to Tailscale. If your server has no HTTPS address that the bike can reach, open a door for machines:
+
+    python3 server/manage_gym.py --data ~/pelotonal-data door 192.168.1.20
+
+Take the address of the server at home, and give it a fixed one in your router. Restart the server. Only machines with a key or a code get in there, always
+encrypted, and phones don't. The page shows a check number next to the code. Compare it with the one the bike shows: the same number means the bike talks to your
+server and to nothing in between. `door off` closes it.
+
+**A race between riders** is off until you turn it on, under *Race*. You choose what it counts: distance, calories, ride time, the number of
+rides, the calories of the Move ring, or points for time in the heart rate zones. You can add three weekly challenges for two riders, what
+the winner gets, and how much of a rider's score counts, for a fair race between a beginner and somebody who rides every day. A changed rule begins with the month you
+choose; months that are over keep theirs. The bike and the phones then show the month's standings, and nothing of it while it's off.
+
+**A gym nearby.** If yours publishes its class plan for the phone app, connect it with `club NAME URL`.
 
 ## 6. Friends (optional)
 
 Everybody can follow friends in other homes and share their own workouts and rides. It's off until somebody turns it on for themselves, on the
 trainer or the phone. What is public then, and which servers pass it on: [FRIENDS.md](FRIENDS.md).
+
+## 7. An AI coach (optional)
+
+It plans the Daily Lift, says a few words about each workout and answers questions on the phone, with the AI model you
+choose. It's off until you connect one: [COACH.md](COACH.md).
 
 ## The same without a browser
 
@@ -121,9 +149,13 @@ trainer or the phone. What is public then, and which servers pass it on: [FRIEND
     python3 server/manage_gym.py --data ~/pelotonal-data permissions DEVICE_ID --write Alex --read Sam
     python3 server/manage_gym.py --data ~/pelotonal-data revoke DEVICE_ID
     python3 server/manage_gym.py --data ~/pelotonal-data slots --trainer Alex Sam --bike Sam -
-    python3 server/manage_gym.py --data ~/pelotonal-data bike Studio --person Alex --person Sam
-    python3 server/manage_gym.py --data ~/pelotonal-data competition --monthly-dollars 25 --start 2027-01
+    python3 server/manage_gym.py --data ~/pelotonal-data phone Alex --name 'Alex laptop' --whole-home
+    python3 server/manage_gym.py --data ~/pelotonal-data machine add peloton-bike --name Studio --person Alex --person Sam
+    python3 server/manage_gym.py --data ~/pelotonal-data machine code Studio
+    python3 server/manage_gym.py --data ~/pelotonal-data machine remove Studio
+    python3 server/manage_gym.py --data ~/pelotonal-data race distance --challenges
     python3 server/manage_gym.py --data ~/pelotonal-data friends
+    python3 server/manage_gym.py --data ~/pelotonal-data coach http://127.0.0.1:8748/coach --name Coach
 
 `login` works only with `--tailscale`. `permissions` replaces the whole list, and `--write` includes reading. With `slots`
 the first name gets the first place, and a dash leaves a place empty. A key is shown once, when it's made: don't keep it in a log.
@@ -133,6 +165,17 @@ the first name gets the first place, and a dash leaves a place empty. A key is s
 - **Backup:** stop the server, copy the whole data folder, start it again. It holds private health data, so keep the
   copy private too.
 - **Another computer:** stop the server here, copy the folder there, start it there. Never run both.
+- **Earlier workouts:** `manage_gym.py --data "$DATA" bring workouts.jsonl` takes in what people did before they had this
+  server: finished workouts with their sets, own and shared workouts, movements, programs, profiles, what somebody saved and rows for the
+  page Explore. The file has one JSON object per line;
+  [server/gym/bring.py](../server/gym/bring.py) says which. Each workout has the form in which this server shows one
+  (`/v6/api/formatted/users/…/workout-summaries/{id}` and `/v6/users/…/workout-activities/{id}`). They count in every total,
+  record and suggested weight. What is here already stays as it is, so the same file can come twice. Restart the server
+  afterwards.
+- **Your own clips of movements:** put `demos/ID.mp4` into the data folder, with the id of the movement as
+  `GET /v6/api/movements` shows it (H.264, up to 8 MB). The trainer app plays it instead of its drawing.
+- **Your own pictures:** put `pictures/ID.jpg` or `.png` into the data folder, with the `assetId` of a workout or the
+  `imageAssetId` of a movement. The iPhone shows it instead of the drawn muscles.
 - **Music from a phone** is a separate part: [extras/airplay](../extras/airplay/README.md).
 
 ## Updating

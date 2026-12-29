@@ -85,6 +85,14 @@ public class ProgramsTest {
         assertEquals("Press Day",Programs.name(p.days.get(0)));
         assertEquals("Workout 2",Programs.name(p.days.get(1)));                    // without a title it is its number
         assertEquals("Leg Day",Programs.name(p.days.get(2)));
+        Programs.Day coded=new Programs.Day();
+        coded.title="Twelve Weeks - Part 1 - WO5 (W2D1)";
+        assertEquals("Workout 5",Programs.name(coded));
+        assertEquals("Workout 13",Programs.title("WO13 (W4D1)"));
+        assertEquals("Workout 2",Programs.title("WO2(W1D2)"));
+        for(String own:new String[]{"Push WO5","Leg Day","WO13",""})assertEquals(own,Programs.title(own));
+        coded.title="Advanced Day - WO5 (W2D1)";
+        assertEquals("days for several levels have to be told apart",coded.title,Programs.name(coded));
         assertEquals("LOWER BODY",p.day("p2").area);
         assertEquals("FULL BODY",p.card.area);
         assertEquals(2,p.weeks());

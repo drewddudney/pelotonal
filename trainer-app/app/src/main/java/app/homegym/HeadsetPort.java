@@ -3,7 +3,7 @@ package app.homegym;
 import java.util.List;
 
 /** All this app asks of the tablet's Bluetooth for headphones and speakers. Called on the thread of HeadsetDesk only.
- *  On purpose there is no way here to turn Bluetooth off: the watches hang on it.
+ *  Turning Bluetooth off and on is RadioSwitch's alone: the watches hang on it.
  *  Real: HeadsetAndroid. For the tests, and for the test tablet, which has no Bluetooth: FakeHeadset. */
 interface HeadsetPort {
     enum Radio {NONE,OFF,CHANGING,ON}
@@ -20,6 +20,7 @@ interface HeadsetPort {
     enum Answer {OK,REFUSED,MISSING}
     Radio radio();
     void turnOn();
+    void turnOff();
     /** The service that sends sound over Bluetooth answers. The first question starts it. */
     boolean ready();
     /** The paired ones, and what the last search has found. */

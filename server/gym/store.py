@@ -1,7 +1,11 @@
 """The three files of a household in its private folder. Each opens with one transaction and closes again."""
 from contextlib import contextmanager
+import json
 from pathlib import Path
 import sqlite3
+import zlib
+
+from .checks import dump
 
 PEOPLE = '''
 CREATE TABLE IF NOT EXISTS config(name TEXT PRIMARY KEY, value BLOB NOT NULL);
@@ -11,7 +15,8 @@ CREATE TABLE IF NOT EXISTS sessions(
     id TEXT PRIMARY KEY, uid TEXT NOT NULL, refresh_hash TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL);
 '''
 
-# What was lifted. Events are only ever added: a correction is a later event, not a change.
+# What was lifted. Events are only ever added: a correction is a later event, not a change. `earlier` has the finished
+# workouts from before this server (bring.py), packed, because they come with everything another program kept of them.
 WORKOUTS = '''
 CREATE TABLE IF NOT EXISTS recordings(
     id TEXT PRIMARY KEY, uid TEXT NOT NULL, workout_id TEXT NOT NULL, session_id TEXT NOT NULL, state TEXT NOT NULL,
@@ -26,9 +31,13 @@ CREATE TRIGGER IF NOT EXISTS events_stay BEFORE UPDATE ON events BEGIN SELECT RA
 CREATE TRIGGER IF NOT EXISTS events_never_go BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT, 'events stay'); END;
 CREATE TABLE IF NOT EXISTS summaries(recording TEXT PRIMARY KEY, seq INTEGER NOT NULL, version INTEGER NOT NULL,
     body TEXT NOT NULL, lifts TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS earlier(
+    id TEXT PRIMARY KEY, uid TEXT NOT NULL, body BLOB NOT NULL, heart BLOB NOT NULL, recording BLOB NOT NULL, lifts BLOB NOT NULL);
+CREATE INDEX IF NOT EXISTS earlier_person ON earlier(uid);
 '''
 
-# What was planned, and what people say about themselves.
+# What was planned, and what people say about themselves. `goals`, `shared` and `programs` are what a home brought for everybody
+# (bring.py), `followed` the days of a program somebody had done, or passed over, before this server.
 LIBRARY = '''
 CREATE TABLE IF NOT EXISTS workouts(
     id TEXT PRIMARY KEY, uid TEXT NOT NULL, origin TEXT NOT NULL, created_at TEXT NOT NULL, body TEXT,
@@ -37,6 +46,14 @@ CREATE INDEX IF NOT EXISTS workouts_person ON workouts(uid, created_at);
 CREATE TABLE IF NOT EXISTS versions(
     seq INTEGER PRIMARY KEY AUTOINCREMENT, workout_id TEXT NOT NULL, at TEXT NOT NULL, body TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS versions_workout ON versions(workout_id);
+CREATE TABLE IF NOT EXISTS movements(id TEXT PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS goals(id TEXT PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS shared(id TEXT PRIMARY KEY, shelf TEXT, body BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS shelves(
+    seq INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, title TEXT NOT NULL, workouts TEXT NOT NULL, UNIQUE(uid, title));
+CREATE TABLE IF NOT EXISTS favorites(uid TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(uid, kind, id));
+CREATE TABLE IF NOT EXISTS training_types(id TEXT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS programs(id TEXT PRIMARY KEY, shelf TEXT, body BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS starter_offers(uid TEXT NOT NULL, workout_key TEXT NOT NULL, PRIMARY KEY(uid, workout_key));
 CREATE TABLE IF NOT EXISTS plans(
     seq INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, workout_id TEXT NOT NULL, timeline_id TEXT NOT NULL,
@@ -50,7 +67,16 @@ CREATE TABLE IF NOT EXISTS daily_lifts(
 CREATE TABLE IF NOT EXISTS accounts(uid TEXT PRIMARY KEY, body TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS enrollments(
     id TEXT PRIMARY KEY, uid TEXT NOT NULL, program_id TEXT NOT NULL, began_at TEXT NOT NULL, ended_at TEXT);
+CREATE TABLE IF NOT EXISTS followed(enrollment TEXT NOT NULL, day TEXT NOT NULL, done INTEGER NOT NULL, PRIMARY KEY(enrollment, day));
 '''
+
+
+def pack(value):
+    return zlib.compress(dump(value).encode())
+
+
+def unpack(packed):
+    return json.loads(zlib.decompress(packed))
 
 
 class Store:

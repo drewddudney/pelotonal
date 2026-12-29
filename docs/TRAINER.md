@@ -1,8 +1,9 @@
 # Pelotonal on a trainer
 
 > [!CAUTION]
-> **The app runs on one real trainer, ours.** It got there by the same four stages, but with our older tools. The tool described here,
-> `commission.py`, and the file it writes for the app are new and have not been used on a real trainer yet. Another
+> **The app runs on one real trainer, ours.** It got there by the same four stages, but with older tools of our own. We lifted with the versions
+> before 0.19.0; this one is installed there, but nobody has lifted with it yet. The tool
+> described here, `commission.py`, has only been used on an emulator. Another
 > unit, another motor board or another version of its software can behave differently, and then the weight can come on
 > when it shouldn't, or stay on. Read [SAFETY.md](../SAFETY.md) first. Try everything on an emulator before
 > ([TRY_IT.md](TRY_IT.md)). You do this at your own risk.
@@ -135,7 +136,7 @@ everything it had stored. The stage stays.
     python3 tools/commission.py back  --owner-approved        # weight proven off, Pelotonal off, the maker's app on
     python3 tools/commission.py forth --owner-approved        # the other way round
 
-Never have both switched on. If Pelotonal doesn't answer any more, the weight is off and the handles are on the arms: `back --unseen`. If even
+Never have both switched on. `forth` refuses while another training app from `otherApps` is on, and names it. If Pelotonal doesn't answer any more, the weight is off and the handles are on the arms: `back --unseen`. If even
 that fails, this is all it does:
 
     adb shell su -c '"pm disable-user --user 0 app.homegym; pm enable com.tonal.apps.machineclient2.beta"'
@@ -147,6 +148,9 @@ that fails, this is all it does:
 An app may not put the trainer to sleep or restart it. The small script `trainer-app/tools/device/helper.sh` does that as root, only on a tap in the app
 and only after the weight is proven off. It also opens Pelotonal after a restart, and brings back the maker's app when somebody taps **Original
 App**. How to put it on the trainer is in its first lines. It needs a root solution that runs scripts in `/data/adb/service.d`.
+
+While another training app from `otherApps` is switched on, or Android doesn't say which apps are, it doesn't open Pelotonal, installs nothing and doesn't
+switch to the maker's app. `helper.log` says why. Sleep and restart still work.
 
 Stand clear of the handles whenever the trainer restarts: the cables may pull in hard.
 
@@ -185,7 +189,7 @@ ignores both. Keep them, don't publish them, and don't write the hashes in by ha
 | --- | --- |
 | `serverPort` | The port of the household server, usually 8744. The same number on the trainer and on the server |
 | `musicPort` | The port of the optional music part, usually 8758 |
-| `otherApps` | Package names of other training apps you've put on this trainer. While one of them is switched on, Pelotonal doesn't touch the motor |
+| `otherApps` | Package names of other training apps you've put on this trainer. While one of them is switched on, Pelotonal doesn't touch the motor. Another build of Pelotonal, any app whose name begins with `app.homegym.`, counts without being named here, but only the app itself looks for those: `forth` and the helper go by this list |
 | `repository` | Where releases come from on GitHub, as `OWNER/NAME`. Empty: what `release.json` in the top folder says |
 
 The permit on the trainer is `/data/data/app.homegym/files/permit`. Root owns it and the app can only read it. It names this trainer, its motor service, this installation, the

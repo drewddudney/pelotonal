@@ -193,21 +193,23 @@ final class FriendsPage extends FrameLayout {
         row.setHorizontalScrollBarEnabled(false);
         FrameLayout in=new FrameLayout(a);
         int x=Look.SIDE-14;
-        face(in,x,now.nickname,"You",accent,"Your friend code",()->go(Part.ADD));
-        for(Friends.Person f:now.friends)face(in,x+=128,f.name,f.name,color(f.name),f.name,()->friend(f));
+        a.face(face(in,x,"You","Your friend code",()->go(Part.ADD)),who.name,16,10,88);
+        for(Friends.Person f:now.friends)disc(face(in,x+=128,f.name,f.name,()->friend(f)),f.name,color(f.name),16,10,88);
         int whole=Math.max(1080,x+128+26);
         in.setMinimumWidth(whole);
         row.addView(in,new HorizontalScrollView.LayoutParams(whole,150));
         return 170;
     }
-    private void face(FrameLayout p,int x,String name,String label,int ink,String say,Runnable go) {
+    /** The place of a face with its name below. */
+    private FrameLayout face(FrameLayout p,int x,String label,String say,Runnable go) {
         FrameLayout cell=Look.box(p,x,0,120,150,0,0);
-        disc(a,cell,name,ink,16,10,88);
         Look.middle(cell,label,2,106,116,32,20,Look.medium(a),Look.SECOND);
         Look.tap(a,cell,say,28,go);
+        return cell;
     }
-    private static void disc(MainActivity a,FrameLayout p,String name,int ink,int x,int y,int size) {
-        Look.middle(p,a.initials(name),x,y,size,size,Math.round(size*.36f),Look.semi(a),GymScreen.ink(ink)).setBackground(Look.shape(ink,size/2));
+    /** A friend from another home: only the nickname is known, even if somebody here is called the same. */
+    private static void disc(FrameLayout p,String name,int color,int x,int y,int size) {
+        Portrait.place(p,"",PeopleList.initials(name),color,x,y,size);
     }
     /** One of each before any comes again, and none has the colour of the person in front. */
     private static int color(MainActivity a,Friends f,String name) {
@@ -228,7 +230,7 @@ final class FriendsPage extends FrameLayout {
     private int post(Friends.Post s,int y,long time) {
         Look.line(body,Look.SIDE,y,Look.WIDE);
         y+=30;
-        disc(a,body,s.name,s.mine?accent:color(s.name),Look.SIDE,y,FACE);
+        if(s.mine)a.face(body,who.name,Look.SIDE,y,FACE);else disc(body,s.name,color(s.name),Look.SIDE,y,FACE);
         TextView name=Look.words(body,s.mine?"You":s.name,TEXT,y-4,420,38,27,Look.semi(a),Look.LABEL);
         int w=Math.min(420,Look.wide(name)+2);
         name.getLayoutParams().width=w;
@@ -305,7 +307,7 @@ final class FriendsPage extends FrameLayout {
             for(int i=0;i<now.nearby.size();i++) {
                 Friends.Person p=now.nearby.get(i);
                 FrameLayout row=Rows.row(a,g,i,ROW,120,p.name,"Add","Add "+p.name,()->want(c->c.follow(p.code,""),"This did not work.",()->go(Part.FEED)));
-                disc(a,row,p.name,color(p.name),Rows.INSET,16,64);
+                disc(row,p.name,color(p.name),Rows.INSET,16,64);
             }
             y+=ROW*now.nearby.size()+48;
         }
@@ -376,7 +378,7 @@ final class FriendsPage extends FrameLayout {
         Friends.Post s=f.latest();
         if(s==null)Look.words(p,f.friends.isEmpty()?"Add a friend to see their workouts here.":"What your friends share shows up here.",Look.SIDE,72,Look.WIDE,60,24,Look.medium(a),Look.SECOND);
         else {
-            disc(a,p,s.name,color(a,f,s.name),Look.SIDE,72,FACE);
+            disc(p,s.name,color(a,f,s.name),Look.SIDE,72,FACE);
             Look.words(p,s.name+" · "+s.title,TEXT,70,1040-TEXT,40,28,Look.semi(a),Look.LABEL);
             Look.words(p,Look.dots(s.when(System.currentTimeMillis()),s.kind==Friends.Kind.PLAN?"":s.facts()),TEXT,110,1040-TEXT,34,22,Look.medium(a),Look.SECOND);
         }

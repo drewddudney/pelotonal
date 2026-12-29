@@ -4,6 +4,7 @@ import datetime as dt
 
 from . import starter
 from .checks import stamp
+from .library import HOLDING
 from .summary import curve
 
 REGIONS = {'upper': ('Back', 'Chest', 'Shoulders', 'Biceps', 'Triceps', 'Forearms'), 'core': ('Abs', 'Obliques'),
@@ -16,14 +17,18 @@ FRESH_AFTER = 72                     # hours
 UP, DOWN = .5, .25                   # how far a level follows a better or a weaker day
 
 
-def _tires():
+def _tires(catalog):
+    """{movement: {muscle: percent per repetition}}. A movement a home brought names its main muscle first. The ones that only
+    hold the body still are in most of these lists, and work a little."""
+    words = {ident: {name: 3 if not place else 1 if name in HOLDING else 2 for place, name in enumerate(row.get('muscleGroups') or ())}
+             for ident, row in catalog.items()}
     return {ident: {name: PER_REP[much] for name, much in muscles.items() if name in GROUPS}
-            for ident, muscles in starter.muscle_words().items()}
+            for ident, muscles in {**words, **starter.muscle_words()}.items()}
 
 
-def readiness(entries, now):
+def readiness(entries, now, catalog):
     """({muscle: 0 to 100 percent rested}, how many workouts say so)"""
-    tires, tired, count = _tires(), dict.fromkeys(GROUPS, 0), 0
+    tires, tired, count = _tires(catalog), dict.fromkeys(GROUPS, 0), 0
     for entry in entries:
         hours = (now - entry.at) / dt.timedelta(hours=1)
         if not 0 <= hours < FRESH_AFTER:

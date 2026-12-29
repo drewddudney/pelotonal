@@ -99,14 +99,16 @@ final class Results extends FrameLayout {
 
     private int head(FrameLayout p,boolean paired) {
         int y=record.recording?168:74;                          // above it stands whether it was sent
-        Look.words(p,"Great job, "+record.owners[owner],Look.SIDE,y,900,34,25,Look.semi(a),Look.SECOND);
+        HistoryProjection.Label[] lifters=new HistoryProjection.Label[record.owners.length];
+        for(int i=0;i<lifters.length;i++)lifters[i]=HistoryProjection.label(a.people,record,i);
+        Look.words(p,"Great job, "+lifters[owner].name,Look.SIDE,y,900,34,25,Look.semi(a),Look.SECOND);
         y=LiftSummary.title(a,p,record.plan.name,y+38,record.recording?Look.WIDE:900);
         Look.words(p,LiftSummary.day(record.startedMs),Look.SIDE,y+8,Look.WIDE,34,24,Look.medium(a),Look.SECOND);
         y+=42;
         if(!paired)return y+38;
         long total=0;
         for (int i=0;i<record.owners.length;i++) total+=record.volume(i);
-        LiftSummary.people(a,p,record.owners,owner,y+28,total,i->{owner=i;render();});
+        LiftSummary.people(a,p,lifters,owner,y+28,total,i->{owner=i;render();});
         return y+28+64+44;
     }
 

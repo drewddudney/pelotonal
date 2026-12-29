@@ -29,6 +29,18 @@ final class WatchDesk {
         return true;
     }
     int generation(){return generation;}
+    private final long[] began=new long[WatchAssignments.SIZE];     // since when each wearer has been in it, wall clock
+    private String beganIn="";
+    /** Whoever is there at the first look came with the workout, everybody else when we first see them. */
+    private void came(LiftView v) {
+        boolean first=!v.workout.sessionId.equals(beganIn);
+        if(first){beganIn=v.workout.sessionId;java.util.Arrays.fill(began,0);}
+        int people=people(v);
+        for(int i=0;i<began.length;i++) {
+            if((people>>i&1)==0)began[i]=0;
+            else if(began[i]==0)began[i]=first?v.workout.beganWallMs:WorkoutClock.now();
+        }
+    }
     String sessionId(){return open(view)?view.workout.sessionId:null;}
     void stop(){generation++;}
     private String aimed="";                       // what the number on the wrist belongs to
@@ -39,6 +51,7 @@ final class WatchDesk {
     /** null = no workout. */
     void show(LiftView v,long now) {
         if(open(v) && (!open(view) || !v.workout.sessionId.equals(view.workout.sessionId)))sessionRoster=roster;
+        if(open(v))came(v);
         if(view!=null && view.weightOn && (v==null || !v.weightOn))offAt=now;
         LiftView previous=view;
         view=v;
@@ -89,6 +102,7 @@ final class WatchDesk {
         l.lifting=v.stage==Stage.LIFTING;
         l.on=v.weightOn;
         l.people=people(v);
+        System.arraycopy(began,0,l.began,0,began.length);
         if(!covered && t!=null && t==v.turn && v.mayTurnOn && !l.on && !l.paused && !guest(v,t) && !t.spring())
             l.eligible=bit(v,t.lifter);
         l.move=t!=null?t.name:v.turn.kind==LiftTurn.Kind.REST?"":v.turn.name;

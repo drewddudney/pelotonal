@@ -1,0 +1,8 @@
+<resources>
+    <!-- The colour a slider returns to when it's heard again. -->
+    <item name="slider_tint" type="id" />
+    <!-- A chip's ground, which its selection paints. -->
+    <item name="chip_back" type="id" />
+    <!-- Marks a container that is grey itself (a drawer, a card over a page): grey things on it are one step lighter. -->
+    <item name="raised" type="id" />
+</resources>

@@ -39,6 +39,38 @@ public class HistoryProjectionTest {
         return Store.decode(r.id,r.finishedMs,Store.encode(r,-1,false),log?1:0);
     }
 
+    @Test public void resultLabelsFollowTheOriginalPartnerEvenAfterTheNameIsReused() {
+        Record r=saved(6,true);
+        Household home=new Household();
+        home.members.add(member("p3","other","Second"));
+        home.members.add(member("p2","owner2","New name"));
+        for(HistoryProjection.Label label:new HistoryProjection.Label[]{
+                HistoryProjection.label(home,r,1),HistoryProjection.label(home,"owner2","Second")}) {
+            assertEquals("owner2",label.uid);
+            assertEquals("New name",label.name);
+        }
+        assertEquals("Second",r.owners[1]);
+        home.members.remove(1);
+        assertEquals("",HistoryProjection.label(home,"owner2","Second").uid);
+        assertEquals("Second",HistoryProjection.label(home,r,1).name);
+        assertEquals("",HistoryProjection.label(home,r,1).uid);
+        assertEquals("",HistoryProjection.label(null,r,1).uid);
+    }
+
+    @Test public void manualResultsDoNotBorrowPhotosAcrossProfilesOrDamagedRosters() {
+        Household home=new Household();
+        Record r=saved(6,true);
+        home.members.add(member("wrong","owner2","Second"));
+        assertEquals("",HistoryProjection.label(home,r,1).uid);
+        home.members.clear();
+        home.members.add(member("p2","owner2","Second"));
+        r.ownerUids[0]="changed";
+        assertEquals("",HistoryProjection.label(home,r,1).uid);
+        Record withoutIds=new Record("old",plan,new String[]{"Second"},new int[][]{{11,1,13}},started,
+                started+10000,Collections.emptyList(),0,false);
+        assertEquals("",HistoryProjection.label(home,withoutIds,0).uid);
+    }
+
     @Test public void pairedRowsRestoreIntoSeparateOwnersWithoutCountingTimedSecondsAsReps() {
         Record r=saved(6,true);
         Household.Member a=member("p1","owner1","New label"),b=member("p2","owner2","Second");

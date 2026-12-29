@@ -35,6 +35,7 @@ final class Player extends FrameLayout {
     private final String owner, ghostKey;
     private final int accent, weight, goal;
     private final Shader progressGlow;
+    private final Portrait.Disc[] discs;
     private final String planMinutes;
     private int reps;
     private boolean live, hit;
@@ -81,6 +82,8 @@ final class Player extends FrameLayout {
         host = a;
         record = a.session.snapshot();
         owner = record.owners[record.owner()];
+        discs = new Portrait.Disc[record.owners.length];
+        for (int i=0; i<discs.length; i++) discs[i] = new Portrait.Disc(a);
         accent = a.color(owner);
         int tint=accent & 0x00ffffff;
         progressGlow=new RadialGradient(180,531,91,
@@ -428,7 +431,7 @@ final class Player extends FrameLayout {
         if(boardText!=null) {
             fill(accent);
             c.drawRoundRect(123,394,237,422,14,14,p);
-            cap(c,boardText,180,411,8.8f,0xff0c1015,106);
+            cap(c,boardText,180,411,8.8f,GymScreen.ink(accent),106);
         } else if(fresh && !host.diagnostic()) {
             cap(c,boardButton==null?"CONTROLLER MONITOR • READ ONLY":"SIMULATED BOARD",180,410,7,SOFT,186);
         }
@@ -558,10 +561,9 @@ final class Player extends FrameLayout {
                 stroke(color, .6f);
                 c.drawRoundRect(x-21, 26, x+21, 64, 4, 4, p);
             }
-            fill(color);
-            c.drawCircle(x, 39, 10.5f, p);
-            text(c,host.initials(name),
-                    x,42,8,TEXT,host.medium,16);
+            android.graphics.Bitmap face = host.picture(name);
+            if (face != null) discs[i].picture(c,face,x,39,10.5f,255);
+            else discs[i].letters(c,host.initials(name),x,39,10.5f,color,GymScreen.ink(color));
             cap(c,name.toUpperCase(Locale.ROOT),x,57,5.3f,i == record.owner() ? TEXT : SOFT,38);
         }
         cap(c,monitored?host.sensorLabel():record.recording?"MANUAL LOG":"SIMULATOR",180,27,5.8f,SOFT,110);
@@ -591,7 +593,7 @@ final class Player extends FrameLayout {
         if (!hit && !running) {
             fill(accent);
             c.drawRoundRect(140,394,220,422,14,14,p);
-            cap(c,timed ? (switching?"START SIDE 2":live ? "RESUME TIMER" : "START TIMER") : "+  ADD REP",180,411,8.8f,0xff0c1015,69);
+            cap(c,timed ? (switching?"START SIDE 2":live ? "RESUME TIMER" : "START TIMER") : "+  ADD REP",180,411,8.8f,GymScreen.ink(accent),69);
         }
     }
 
@@ -781,7 +783,7 @@ final class Player extends FrameLayout {
             stroke(enabled ? accent : TRACK,.7f);
             c.drawRoundRect(262,595,346,618,12,12,p);
             cap(c,finalTurn ? "FINISH WORKOUT" : "END SET",304,609.5f,7.6f,
-                    !enabled ? 0xff87909d : hit ? 0xff10141b : TEXT,72);
+                    !enabled ? 0xff87909d : hit ? GymScreen.ink(accent) : TEXT,72);
         }
         int total = record.plan.sets()*record.owners.length;
         float length=planMinutes.isEmpty()?334:304;
@@ -839,15 +841,16 @@ final class Player extends FrameLayout {
         c.scale(GHOST_SCALE,GHOST_SCALE);
         float left = buttonLeft();
         boolean both = !muted && prior != null;
+        int ink = muted ? 0xff10141b : GymScreen.ink(accent);
         fill(0xee10141b);
         c.drawRoundRect(left,0,504-left,both ? 206 : 48,22,22,p);
         fill(muted ? DIM : accent);
         c.drawRoundRect(left+12,8,left+144,40,16,16,p);
-        fill(0xff10141b);
+        fill(ink);
         c.drawCircle(left+30,24,9,p);
         fill(muted ? DIM : accent);
         c.drawCircle(left+(muted ? 27 : 33),24,4,p);
-        text(c,muted ? "GHOST OFF" : "GHOST ON",left+88,30,16,0xff10141b,host.bold,94);
+        text(c,muted ? "GHOST OFF" : "GHOST ON",left+88,30,16,ink,host.bold,94);
         if (both) {
             text(c,caption(),324,31,19,TEXT,host.bold,312);
             fill(RULE);

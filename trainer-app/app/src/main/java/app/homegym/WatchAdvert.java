@@ -31,7 +31,7 @@ final class WatchAdvert {
     private AdvertiseCallback now,kept;            // now: what was asked for last, null = off the air. kept: the callback of the client that stays
     private Object gatt;                           // Android's way to the Bluetooth service
     private int client;                            // 0 = none stays
-    private boolean never;
+    private boolean never,plain;                   // plain: without the bits of whom we call, tried in turns when one is refused
 
     WatchAdvert(BluetoothLeAdvertiser le,Post own,WatchBluetooth.Journal journal,Answer answer) {
         this.le=le;this.own=own;this.journal=journal;this.answer=answer;
@@ -39,10 +39,10 @@ final class WatchAdvert {
     /** The next stop() leaves all links alone, as far as Android is concerned. */
     boolean quiet(){return client>0;}
 
-    void start(boolean quick) {
+    void start(boolean quick,boolean watches,int people,boolean open) {
         if(client>0) {
             now=kept;
-            if(!tell("startMultiAdvertising",new Class<?>[]{int.class,AdvertiseData.class,AdvertiseData.class,AdvertiseSettings.class},client,data(),null,settings(quick)))heard(kept,-1);
+            if(!tell("startMultiAdvertising",new Class<?>[]{int.class,AdvertiseData.class,AdvertiseData.class,AdvertiseSettings.class},client,data(watches,people,open),null,settings(quick)))heard(kept,-1);
             return;
         }
         AdvertiseCallback mine=new AdvertiseCallback() {
@@ -50,14 +50,14 @@ final class WatchAdvert {
             @Override public void onStartFailure(int code){heard(this,code==0?-1:code);}
         };
         now=mine;
-        try{le.startAdvertising(settings(quick),data(),mine);}
+        try{le.startAdvertising(settings(quick),data(watches,people,open),mine);}
         catch(RuntimeException refused){journal.line("HR_BRIDGE_ADVERTISE_REFUSED "+refused);heard(mine,-1);}
     }
     private void heard(AdvertiseCallback me,int code) {
         own.later(()->{
             if(now!=me)return;
             if(code==0)keep(me);
-            else {now=null;release();}             // a client that cannot advertise is of no use; the next one is new
+            else {now=null;plain=!plain;release();}  // a client that cannot advertise is of no use; the next one is new
             answer.on(code);
         });
     }
@@ -80,9 +80,12 @@ final class WatchAdvert {
         return new AdvertiseSettings.Builder().setAdvertiseMode(quick?AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY:AdvertiseSettings.ADVERTISE_MODE_BALANCED)
                 .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM).setConnectable(true).setTimeout(0).build();
     }
-    private static AdvertiseData data() {
-        return new AdvertiseData.Builder().setIncludeDeviceName(false).setIncludeTxPowerLevel(false)
-                .addServiceUuid(new ParcelUuid(WatchPackets.id(WatchPackets.SERVICE))).build();
+    /** 29 of the 31 bytes there are. */
+    private AdvertiseData data(boolean watches,int people,boolean open) {
+        AdvertiseData.Builder b=new AdvertiseData.Builder().setIncludeDeviceName(false).setIncludeTxPowerLevel(false)
+                .addServiceUuid(new ParcelUuid(WatchPackets.id(watches?WatchPackets.WATCHES:WatchPackets.SERVICE)));
+        if(!plain)b.addManufacturerData(WatchPackets.MAKER,WatchPackets.call(people,open));
+        return b.build();
     }
 
     private static Class<?> service() throws ClassNotFoundException {return Class.forName("android.bluetooth.IBluetoothGatt");}

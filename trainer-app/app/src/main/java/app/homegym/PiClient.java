@@ -291,6 +291,9 @@ final class PiClient implements AutoCloseable {
     void friendsSeen() throws IOException {json("/local/friends/"+uid+"/seen",new JSONObject(),access,uid,0,0,this,"POST",204,null);}
 
     static JSONObject colors() throws IOException {return object(json("/local/profiles/colors",null,null,null,0,0,null));}
+    // Who lives here, with pictures, and one person's week on all machines. Read only. A server without it refuses all of it.
+    static JSONObject people() throws IOException {return object(json("/local/gym/people",null,null,null,0,0,null));}
+    JSONObject week() throws IOException {return object(json("/local/gym/"+uid+"/week",null,access,uid,0,0,this,"GET",200,null));}
 
     // Only for UpdateDesk: a new version of this app that the home server has fetched. code: the one that runs here.
     static JSONObject update(int code) throws IOException {return object(json("/local/update?code="+code,null,null,null,0,0,null));}
@@ -371,7 +374,8 @@ final class PiClient implements AutoCloseable {
     static void download(String path,File tmp,int maxBytes) throws IOException {
         boolean demo=path.matches("/local/demos/[a-zA-Z0-9_-]{1,128}");
         boolean voice=path.matches("/local/coaching-cue-audio/[0-9a-f-]{36}[.]mp3");
-        if(!demo && !voice && !path.matches("/v6/api/assets/[a-zA-Z0-9_-]{1,128}[?]width=660&height=400"))
+        boolean person=path.matches("/local/gym/photo/[a-zA-Z0-9_-]{1,128}[?]v=[0-9a-f]{16}");
+        if(!demo && !voice && !person && !path.matches("/v6/api/assets/[a-zA-Z0-9_-]{1,128}[?]width=660&height=400"))
             throw new IOException("Unknown media route");
         HttpURLConnection c=connection(path);
         try {
@@ -379,7 +383,7 @@ final class PiClient implements AutoCloseable {
             int status=c.getResponseCode();
             if(status!=200)throw new HttpError(status);
             String mime=String.valueOf(c.getContentType()).toLowerCase(Locale.US).split(";")[0].trim();
-            if(!(demo?"video/mp4".equals(mime):voice?"audio/mpeg".equals(mime):mime.matches("image/(png|gif|jpeg|webp)")))
+            if(!(demo?"video/mp4".equals(mime):voice?"audio/mpeg".equals(mime):person?"image/jpeg".equals(mime):mime.matches("image/(png|gif|jpeg|webp)")))
                 throw new IOException("Unexpected media format");
             try(OutputStream out=new BufferedOutputStream(new FileOutputStream(tmp))) {
                 copy(c,out,maxBytes);

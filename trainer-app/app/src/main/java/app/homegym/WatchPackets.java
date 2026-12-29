@@ -9,7 +9,15 @@ final class WatchPackets {
     /** Characteristics by their last digit. IN = the watch writes, OUT = it reads or is told. */
     static final int SERVICE=1,HEART_IN=2,STATE_OUT=3,LIVE_OUT=4,COMMAND_IN=5,TEXT_OUT=6,CUE_OUT=7,HELLO_IN=8;
     static final int SET_WEIGHT=1,WEIGHT=2,PAUSE=3,RESUME=4,BACK=5,NEXT=6,MUSIC_PLAY=7,MUSIC_PAUSE=8,MUSIC_BACK=9,MUSIC_NEXT=10,ENERGY=11,
-            END=12;                                // from Pelotonal 0.4.0 (76) on; older watches end only their own workout
+            END=12,                                // from Pelotonal 0.4.0 (76) on; older watches end only their own workout
+            SEEKS=13;                              // this watch also looks for WATCHES; older ones never say so
+    /** Not part of the service. An advertisement under this name is seen by the watches alone, phones look for SERVICE. */
+    static final int WATCHES=9;
+    /** Whom an advertisement calls, beside its name: as a maker's data under the number nobody owns, "HG", the bits by wearer,
+     *  and 1 while their workout is open. After its end a watch that does not know of that is still called: 0. By the 1 the
+     *  phone, which only listens, opens Pelotonal on the watch. */
+    static final int MAKER=0xffff;
+    static byte[] call(int people,boolean open){return new byte[]{'H','G',(byte)people,(byte)(open?1:0)};}
     /** Answers to a command; the watch has a sentence for each. */
     static final int OK=0,NO_WORKOUT=0x80,NOT_NOW=0x81,FAILED=0x82,UNKNOWN=0x83,PARTNERS_SET=0x84;
     private static final int REST=1,FROZEN=2,MOVED_MS=500,WORDS=60;
@@ -31,13 +39,14 @@ final class WatchPackets {
         String move="",title="",artist="";
         int rest;                                  // which rest is running, 0 = none
         boolean frozen;
+        final long[] began=new long[2];             // by wearer: since when in this workout, wall clock ms, 0 = not in it
         long restEnds,restLeft;                    // clock of now() while it counts, ms left while frozen
         /** Nothing a watch would see differs. */
         boolean same(Live o) {
             return o!=null && generation==o.generation && eligible==o.eligible && open==o.open && paused==o.paused && lifting==o.lifting && on==o.on && mayChange==o.mayChange && known==o.known
                     && bar==o.bar && loaded==o.loaded && playing==o.playing && phone==o.phone && people==o.people && turn==o.turn && mode==o.mode
                     && weight==o.weight && low==o.low && high==o.high && move.equals(o.move) && title.equals(o.title) && artist.equals(o.artist)
-                    && rest==o.rest && frozen==o.frozen && (frozen || restEnds==o.restEnds);
+                    && java.util.Arrays.equals(began,o.began) && rest==o.rest && frozen==o.frozen && (frozen || restEnds==o.restEnds);
         }
     }
 
@@ -50,7 +59,7 @@ final class WatchPackets {
     /** Takes the new picture. Answers which of STATE_OUT and LIVE_OUT must be told, as 1<<digit. watches: bits of who is linked. */
     int put(Live v,int watches,long now) {
         int told=0;
-        byte[] s={2,(byte)(v.open?1:0),(byte)v.people};
+        byte[] s=state(v);
         if(!same(s,state)){state=s;told|=1<<STATE_OUT;}
         String m=words(v.open?v.move:""),t=words(v.title),a=words(v.artist);
         boolean moved=!m.equals(move),sung=!t.equals(title) || !a.equals(artist);
@@ -70,6 +79,15 @@ final class WatchPackets {
                 (byte)moves,(byte)songs,(byte)v.mode,(byte)(v.open?v.turn:0),(byte)watches,0,0,0,0},now);
         if(!sameButTime(l,live)){live=l;told|=1<<LIVE_OUT;}
         return told;
+    }
+    /** With the second in which each of the two came into the workout. A watch that finds the trainer late counts the whole workout then,
+     *  its time and its calories. Older watch apps read the first three bytes. */
+    private static byte[] state(Live v) {
+        boolean known=v.open && (v.began[0]|v.began[1])!=0;
+        java.nio.ByteBuffer b=java.nio.ByteBuffer.allocate(known?11:3).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        b.put((byte)2).put((byte)(v.open?1:0)).put((byte)v.people);
+        if(known)for(int i=0;i<2;i++)b.putInt((v.people>>i&1)==0?0:(int)(v.began[i]/1000));
+        return b.array();
     }
     /** The watch counts the seconds itself. It hears of a rest that begins, ends, stops, goes on or was made longer. */
     private void rest(Live v,long now) {

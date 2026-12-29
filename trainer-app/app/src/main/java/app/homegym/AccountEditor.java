@@ -59,7 +59,7 @@ final class AccountEditor {
         if(chosen!=0)now=chosen;
         for(int i=0;i<ProfileCreator.COLORS.length;i++) {
             int c=ProfileCreator.COLORS[i];
-            boolean mine=(c&0xffffff)==(now&0xffffff);
+            boolean mine=i==ProfileCreator.nearest(now);
             FrameLayout dot=GymScreen.place(page,new FrameLayout(a),Look.SIDE+131*i,y,83,83);
             android.graphics.drawable.GradientDrawable fill=Look.shape(c,42);
             if(mine)fill.setStroke(7,Look.LABEL);
@@ -80,7 +80,8 @@ final class AccountEditor {
     }
     private int chosen;                                // the new color, until the household is read again
     int color(){return chosen;}
-    String initials(AccountData d){return AccountForm.initials(d.first,d.last);}
+    /** They follow a new first name at once. */
+    String initials(){return called.isEmpty() || called.equals(who.name)?a.initials(who.name):PeopleList.initials(called);}
 
     /** "About You". Returns where the page can say that it waits. */
     int about(AccountData d,boolean ready) {

@@ -351,6 +351,10 @@ class RecordingTests(unittest.TestCase):
             summary = h.get(f'/v1/profiles/{key}/summary', phone)
             self.assertEqual(200, summary[0])
             self.assertEqual(int(complete), summary[1]['totals']['workouts'])
+        # The estimate under the name the app gives it. A server that doesn't know the name would lose it for good.
+        for name in ('HomeGym', 'HomeGym', 'Tonal'):
+            self.local(current + '/calories', **session, method='POST', body=dict(algorithm=name, caloriesBurned=214.5), expected=204)
+        self.local(current + '/calories', **session, method='POST', body=dict(algorithm='Other', caloriesBurned=1), expected=400)
         self.assertEqual(result['id'], self.local(entry, **session)['id'])
         self.assertEqual(403, h.get(activity, observer)[0])
         self.assertEqual(1, len(h.get(activity, phone)[1]['items']))

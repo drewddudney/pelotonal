@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -24,6 +25,32 @@ class StarterTests(unittest.TestCase):
 
     def catalog(self, person):
         return {row['id']: row for row in person.call('/v6/api/movements')}
+
+    def test_a_home_has_its_own_clips(self):
+        folder = self.h.data / 'demos'
+        folder.mkdir()
+        clip = b'\0\0\0\x20ftypisom' + bytes(300)
+        (folder / 'press.mp4').write_bytes(clip)
+        (folder / 'text.mp4').write_bytes(b'not a clip at all')
+        with self.h.running('--service', 'trainer'):
+            answer = urllib.request.urlopen('http://127.0.0.1:%d/local/demos/press' % self.h.trainer)
+            self.assertEqual(('video/mp4', clip), (answer.headers['Content-Type'], answer.read()))
+            for other in ('text', 'squat', '..%2Fpeople', 'press.mp4'):
+                self.assertEqual(404, self.h.get('/local/demos/' + other, trainer=True)[0], other)
+
+    def test_a_home_has_its_own_pictures(self):
+        folder = self.h.data / 'pictures'
+        folder.mkdir()
+        photo, drawing = b'\xff\xd8\xff' + bytes(300), b'\x89PNG\r\n\x1a\n' + bytes(300)
+        (folder / 'legs.jpg').write_bytes(photo)
+        (folder / 'press.png').write_bytes(drawing)
+        (folder / 'text.jpg').write_bytes(b'not a picture at all')
+        with self.h.running('--service', 'trainer'):
+            for ident, kind, wanted in ('legs', 'image/jpeg', photo), ('press', 'image/png', drawing):
+                answer = urllib.request.urlopen('http://127.0.0.1:%d/v6/api/assets/%s?width=400&height=300' % (self.h.trainer, ident))
+                self.assertEqual((kind, wanted), (answer.headers['Content-Type'], answer.read()))
+            for other in ('text', 'squat', '..%2Fpeople', 'press.png'):
+                self.assertEqual(404, self.h.get('/v6/api/assets/' + other, trainer=True)[0], other)
 
     def test_movements_and_picker(self):
         source = json.loads((starter.STARTER / 'movements.json').read_bytes())['movements']

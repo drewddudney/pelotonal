@@ -26,7 +26,7 @@ final class WatchLink {
         void energy(int lifter,double kcal);       // of the whole workout so far
         void say(String text);                     // on the trainer's screen
     }
-    private static final String TAG="HomeGymWatch",JOURNAL="homegym-link.log";
+    private static final String TAG="HomeGymWatch",JOURNAL="homegym-link.log",KEPT="watches";
     private static final int CHECK_MS=30000,JOURNAL_MAX=256*1024;
     private static WatchLink one;
     /** The test tablet has no Bluetooth: src/debug puts a stand-in here before the first get(). */
@@ -55,6 +55,7 @@ final class WatchLink {
         own=new Handler(t.getLooper());
         radio=standIn!=null?standIn:new WatchBluetooth(app,own,this::journal);
         hub=new WatchHub(new World(),radio);
+        hub.seeks(app.getSharedPreferences(KEPT,Context.MODE_PRIVATE).getInt("seeks",0));
         music=MusicControls.get(app);
         music.listen(now->publish());
     }
@@ -137,6 +138,7 @@ final class WatchLink {
         @Override public void heart(int wearer,int bpm){long wall=System.currentTimeMillis();main.post(()->desk.heart(wearer,bpm,wall,owner));}
         @Override public void journal(String line){WatchLink.this.journal(line);}
         @Override public void count(WatchCount now){count=now;}
+        @Override public void seeks(int bits){app.getSharedPreferences(KEPT,Context.MODE_PRIVATE).edit().putInt("seeks",bits).apply();}
     }
 
     /** What the link did, for looking into trouble: files/homegym-link.log, the newest 256 to 512 KB. */

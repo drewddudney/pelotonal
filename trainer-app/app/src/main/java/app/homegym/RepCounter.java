@@ -18,7 +18,7 @@ final class RepCounter {
     static final double STILL_IN=1;
     /** After 30 s without the smallest movement the board takes the place of the handles as its new zero: most of the pull is gone, it says "docked"
      *  and still "on", and the pull comes back with the next inches. In the readings both cables are at zero from one to the next, faster than any
-     *  cable runs (136 in/s in all recordings, 2000 here). Recorded on 23 December 2026, at 10 lb. */
+     *  cable runs (136 in/s in all recordings, 2000 here). Recorded at 10 lb. */
     private static final int ZERO_MS=20000,ZERO_IPS=300;
     private static final double ZERO_FROM=6,ZERO_AT=1;
     static final double WATTS=0.11298482902761668;

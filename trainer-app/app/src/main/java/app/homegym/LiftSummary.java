@@ -62,6 +62,7 @@ final class LiftSummary extends FrameLayout {
     private TextView status;
     private ScrollView scroll;
     private boolean shut;
+    private boolean silent;                                // the home server did not answer for the sets
 
     private LiftSummary(MainActivity a,boolean fresh,Runnable close) {
         super(a);
@@ -93,7 +94,7 @@ final class LiftSummary extends FrameLayout {
         one.uid=member.uid;one.name=member.name;one.activity=LiftHistory.activity(row);one.color=a.color(member.name);
         LiftHistory.Done d=LiftHistory.known(one.activity);
         if(d!=null)one.summary=d.summary;
-        else one.summary=outline(row);
+        else one.summary=outline(member.uid,row);
         one.done=d;
         s.all.add(one);
         s.render();
@@ -170,7 +171,11 @@ final class LiftSummary extends FrameLayout {
             main.post(()->arrived(Collections.singletonList(now)));
         } catch(Exception offline) {
             Log.w(TAG,"sets "+offline.getClass().getSimpleName());
-            main.post(()->{if(status!=null && !shut && !(!all.isEmpty() && detailed(all.get(0).summary)))status.setText("The sets are on your home server. It does not answer now");});
+            main.post(()->{
+                if(shut || all.isEmpty() || detailed(all.get(0).summary))return;
+                silent=true;
+                if(leave==null)render();
+            });
         }
     }
     private void arrived(List<Who> found) {
@@ -205,10 +210,10 @@ final class LiftSummary extends FrameLayout {
     }
     static boolean detailed(JSONObject s){return s!=null && s.optJSONArray("movementSets")!=null;}
     /** What a history row knows without its sets, until they are here. */
-    private static JSONObject outline(Record r) {
+    static JSONObject outline(String uid,Record r) {
         try {
-            JSONObject o=new JSONObject().put("id",LiftHistory.activity(r)).put("name",r.plan.name).put("workoutId",r.plan.id)
-                    .put("UTCTimestamp",LiftPayload.utc(r.startedMs)).put("duration",(r.finishedMs-r.startedMs)/1000).put("totalVolume",r.volume(0));
+            JSONObject o=new JSONObject().put("id",LiftHistory.activity(r)).put("userId",uid).put("name",r.plan.name).put("workoutId",r.plan.id)
+                    .put("UTCTimestamp",LiftPayload.utc(r.startedMs)).put("endTime",LiftPayload.utc(r.finishedMs)).put("duration",(r.finishedMs-r.startedMs)/1000).put("totalVolume",r.volume(0));
             if(r.work>=0)o.put("totalWork",r.work);
             if(r.tension>=0)o.put("timeUnderTension",r.tension);
             if(r.calories>=0)o.put("calories",new JSONArray().put(new JSONObject().put("algorithm",LiftPayload.CALORIES).put("caloriesBurned",r.calories)));
@@ -276,9 +281,9 @@ final class LiftSummary extends FrameLayout {
                 :s==LiftStore.Status.SAVED_HERE?"Saved on this trainer":"Saving";
         return simulated?"Simulated weight  •  "+t:t;
     }
-    private static long began(Who w) {
-        if(w.done!=null)return w.done.beganWallMs;
-        try {return PiHistory.row(w.uid,w.name,w.summary).startedMs;}
+    private static long began(Who w){return w.done!=null?w.done.beganWallMs:began(w.uid,w.name,w.summary);}
+    static long began(String uid,String name,JSONObject summary) {
+        try {return PiHistory.row(uid,name,summary).startedMs;}
         catch(Exception noTime){return 0;}
     }
 
@@ -314,7 +319,7 @@ final class LiftSummary extends FrameLayout {
         bookmark(fresh?p:this,one.summary.optString("workoutId"));
         a.clock(this);
     }
-    private static final int GAP=76;                           // between two parts of the page
+    private static final int GAP=76,FACE=44;                   // between two parts of the page; whose numbers they are
     private void done(){Look.button(a,this,"Done",290,1800,500,88,a.accent(),this::leave);}
     /** The page is built anew where it was, before anybody sees its beginning. */
     static void stay(ScrollView scroll,int top) {
@@ -329,29 +334,42 @@ final class LiftSummary extends FrameLayout {
     private int head(FrameLayout p,Who one) {
         JSONObject s=one.summary;
         int y=fresh?74:168;
-        Look.words(p,fresh?"Great job, "+one.name:day(began(one)),Look.SIDE,y,fresh?900:Look.WIDE,34,25,Look.semi(a),Look.SECOND);
+        HistoryProjection.Label[] lifters=new HistoryProjection.Label[all.size()];
+        for(int i=0;i<lifters.length;i++)lifters[i]=HistoryProjection.label(a.people,all.get(i).uid,all.get(i).name);
+        Look.words(p,fresh?"Great job, "+lifters[who].name:day(began(one)),Look.SIDE,y,fresh?900:Look.WIDE,34,25,Look.semi(a),Look.SECOND);
         y=title(a,p,s.optString("name","Workout"),y+38,fresh?900:Look.WIDE);
         status=Look.words(p,"",Look.SIDE,y+8,Look.WIDE,34,24,Look.medium(a),one.done!=null && one.done.simulated?Look.WARN:Look.SECOND);
         tell();
         y+=42;
         if(all.size()<2)return y+38;
-        String[] names=new String[all.size()];
         long total=0;
-        for(int i=0;i<names.length;i++){names[i]=all.get(i).name;total+=all.get(i).summary.optLong("totalVolume");}
-        people(a,p,names,who,y+28,total,i->{who=i;render();main.removeCallbacks(watch);watch.run();});
+        for(Who lifter:all)total+=lifter.summary.optLong("totalVolume");
+        people(a,p,lifters,who,y+28,total,i->{who=i;render();main.removeCallbacks(watch);watch.run();});
         return y+28+64+44;
     }
     /** The name of the workout, on two lines when it is long. Returns where it ends. */
     static int title(GymScreen a,FrameLayout p,String name,int y,int w) {
-        TextView t=Look.lines(p,name,Look.SIDE,y,w,2,60,Look.heavy(a),Look.LABEL);
+        TextView t=Look.lines(p,Programs.title(name),Look.SIDE,y,w,2,60,Look.heavy(a),Look.LABEL);
         t.setLineSpacing(2,1);
         if(Look.wide(t)>w)t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,Math.max(36,Math.min(50,50*w*1.8f/Look.wide(t))));
         return y+Look.tall(t);
     }
     /** Whose numbers these are, and what both lifted. */
-    static void people(GymScreen a,FrameLayout p,String[] names,int on,int y,long total,Look.Pick pick) {
+    static void people(MainActivity a,FrameLayout p,HistoryProjection.Label[] lifters,int on,int y,long total,Look.Pick pick) {
+        String[] names=new String[lifters.length];
+        for(int i=0;i<names.length;i++)names[i]=lifters[i].name;
         FrameLayout bar=Look.segments(a,p,names,on,Look.SIDE,y,230*names.length,64,i->{if(i!=on)pick.at(i);});
-        for(int i=0;i<names.length;i++)bar.getChildAt(i).setContentDescription(names[i]+" results");
+        for(int i=0;i<names.length;i++) {
+            TextView name=(TextView)bar.getChildAt(i);
+            name.setContentDescription(names[i]+" results");
+            FrameLayout.LayoutParams at=(FrameLayout.LayoutParams)name.getLayoutParams();
+            name.setPadding(FACE+18,0,8,0);                    // the face and the name stand in the middle together
+            String uid=lifters[i].uid;
+            int color=a.household()?a.colorOf(uid,names[i],i):a.color(names[i]);
+            if(uid.isEmpty() && Guest.NAME.equals(names[i]))color=Guest.COLOR;
+            Portrait.place(bar,uid,People.initials(uid,names[i]),color,
+                    at.leftMargin+Math.max(8,(at.width-FACE-10-Look.wide(name))/2),(64-FACE)/2,FACE);
+        }
         if(total>0)Look.right(p,number(total)+" lb together",540,y,500,64,24,Look.medium(a),Look.SECOND);
     }
     private void bookmark(FrameLayout on,String workout) {
@@ -569,7 +587,7 @@ final class LiftSummary extends FrameLayout {
         for(int i=0;groups!=null && i<groups.length();i++)sets+=groups.optJSONObject(i).optJSONArray("sets").length();
         Look.heading(a,p,"Movements",y,null);
         if(sets==0) {
-            Look.words(p,groups==null?"Loading the sets":"No sets were saved for this workout",Look.SIDE,y+66,Look.WIDE,40,24,Look.medium(a),Look.SECOND);
+            Look.words(p,groups==null?silent?"The sets are on your home server. It does not answer now":"Loading the sets":"No sets were saved for this workout",Look.SIDE,y+66,Look.WIDE,40,24,Look.medium(a),Look.SECOND);
             return y+120+GAP;
         }
         Look.right(p,sets+(sets==1?" set":" sets"),640,y,400,52,22,Look.medium(a),Look.SECOND);
@@ -635,7 +653,7 @@ final class LiftSummary extends FrameLayout {
                 :chip.substring(0,1)+chip.substring(1).toLowerCase(Locale.US);
         return s.replace(" -"," −");
     }
-    /** "17,811 lb" with its unit small and grey. */
+    /** "12,500 lb" with its unit small and grey. */
     static CharSequence unit(String words) {
         android.text.SpannableString s=new android.text.SpannableString(words);
         int at=words.lastIndexOf(' ');
@@ -654,9 +672,14 @@ final class LiftSummary extends FrameLayout {
         if(group.optBoolean("offMachine") && set.optInt("offMachineModifiedRepCount")>0)return pounds(set.optInt("offMachineModifiedWeight"));
         if(set.optInt("durationGoal")>0 && set.optInt("repCount")==0 || group.optBoolean("offMachine"))
             return set.optInt("duration")>0?span(set.optInt("duration")):"Skipped";
+        if(skipped(set))return "Skipped";
         if(Springs.level(set)>0)return "Level "+Springs.level(set);
         if(range(set)!=null)return range(set)+" lbs";
         return pounds(set.optInt("barWeight",set.optInt("weight")));     // a bar as the dial said it; the server knows whole pounds per arm
+    }
+    /** Nothing was lifted, and no weight was on. */
+    private static boolean skipped(JSONObject set) {
+        return set.optInt("repCount")==0 && set.optInt("weight")==0 && set.optInt("barWeight")==0 && set.optInt("duration")==0;
     }
     /** "30–45" when the weight was changed within the set, else null. */
     static String range(JSONObject set) {
@@ -667,6 +690,7 @@ final class LiftSummary extends FrameLayout {
         int n=set.optInt("repCount"),goal=set.optInt("repGoal");
         if(group.optBoolean("offMachine")){n=set.optInt("offMachineModifiedRepCount");return n==0?"":goal>0?n+"/"+goal:n+(n==1?" rep":" reps");}
         if(set.optInt("durationGoal")>0)return n==0?"":n+(n==1?" rep":" reps");
+        if(skipped(set))return "";
         return set.optBoolean("dropSet") || goal<=0?n+(n==1?" rep":" reps"):n+"/"+goal;
     }
     static List<String> chips(JSONObject set) {
@@ -726,14 +750,20 @@ final class LiftSummary extends FrameLayout {
         }
         return false;
     }
-    /** -1 = nobody measured or estimated any. */
+    /** -1 = nobody measured or estimated any. Of several numbers: what this app saved, then what a watch measured, then what a trainer estimated. */
     static long calories(JSONObject s) {
         JSONArray all=s.optJSONArray("calories");
+        double best=-1;
+        int rank=-1;
         for(int i=0;all!=null && i<all.length();i++) {
             JSONObject c=all.optJSONObject(i);
-            if(c!=null && (all.length()==1 || LiftPayload.ours(c.optString("algorithm"))) && c.optDouble("caloriesBurned",-1)>=0)return LiftHistory.round(c.optDouble("caloriesBurned"));
+            double kcal=c==null?-1:c.optDouble("caloriesBurned",-1);
+            if(!(kcal>=0))continue;
+            String by=c.optString("algorithm");
+            int now=LiftPayload.ours(by)?3:!(kcal>0)?0:LiftPayload.WATCH.equalsIgnoreCase(by)?2:1;      // 0 = a watch that was not worn
+            if(now>rank){rank=now;best=kcal;}
         }
-        return -1;
+        return best<0?-1:LiftHistory.round(best);
     }
     static String joules(long v){return v<1000?v+" J":String.format(Locale.US,v<99950?"%.1f kJ":"%.0f kJ",v/1000.);}
     /** 0:50, 5:50, 1:47:31. */

@@ -1,0 +1,6 @@
+# Your own settings stay on your Mac. Only the examples are kept in git.
+*
+!.gitignore
+!README.md
+!App.example.xcconfig
+!Household.example.json

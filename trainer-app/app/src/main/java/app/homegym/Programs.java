@@ -240,7 +240,16 @@ final class Programs {
         String length=c.minutes>0?"About "+c.minutes+" min":"";
         return length.isEmpty()?c.level:c.level.isEmpty()?length:length+" ▪ "+c.level;
     }
-    static String name(Day d){return d.title.isEmpty()?"Workout "+d.number:d.title;}
+    private static final java.util.regex.Pattern CODED=java.util.regex.Pattern.compile("\\bWO ?(\\d{1,3}) ?\\(W\\d+ ?D\\d+\\)\\s*$");
+    /** Imported programs may name their days by a code of number, week and day, "WO12 (W3D4)": it says "Workout 12". Every other title stays. */
+    static String title(String stored) {
+        java.util.regex.Matcher m=CODED.matcher(stored);
+        return m.find()?"Workout "+m.group(1):stored;
+    }
+    /** Where one program has days for several levels, the whole title is needed to tell them apart. */
+    static String name(Day d) {
+        return d.title.isEmpty()?"Workout "+d.number:d.title.matches("(?i)(beginner|intermediate|advanced)\\b.*")?d.title:title(d.title);
+    }
     static String place(Run r,Program p) {
         int all=p==null?0:p.days.size();
         return r.next<=0?"":"Workout "+r.next+(all>0?" of "+all:"");

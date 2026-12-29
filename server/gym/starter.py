@@ -115,24 +115,27 @@ def _workout(source, catalog, uid, ident, rounds=0, reps=0):
     return builder.expand(dict(title=source['title'], description=source['description'], blocks=blocks), catalog, uid, ident)
 
 
+def program(head, days, **more):
+    """A program as the app reads it. `head`: id, name, description, level, weeks, workoutsPerWeek; `days`: (id, week, day, workout)."""
+    bodies = [body for _, _, _, body in days]
+    areas = {body.get('targetArea') for body in bodies}      # together, the way builder.expand says it of one workout
+    return {**head, 'assetId': None, 'targetArea': areas.pop() if len(areas) == 1 else 'FULL BODY', 'coachId': None, 'goalIds': [], **more,
+            'accessories': list(dict.fromkeys(name for body in bodies for name in body.get('accessories') or ())),
+            'programWorkouts': [{'id': ident, 'programId': head['id'], 'workoutId': body['id'], 'workoutTitle': body['title'],
+                                 'workoutNumber': number, 'programWeek': week, 'programDay': day, 'duration': body['duration']}
+                                for number, (ident, week, day, body) in enumerate(days, 1)],
+            'workouts': [{'programWorkoutId': ident, 'title': body['title'], 'targetArea': body.get('targetArea')}
+                         for ident, _, _, body in days]}
+
+
 def programs(catalog):
     """(program, its workouts) for each program. They belong to nobody and have the same ids for everybody: that way two
     people in one program can lift its next workout together, and both move on."""
     sources = {row['key']: row for row in _read('workouts.json')['workouts']}
     for source in _read('programs.json')['programs']:
         ident = lambda *place: str(uuid.uuid5(_PROGRAMS, '/'.join(map(str, (source['key'], *place)))))
-        days, bodies = [], []
-        for week, more in enumerate(source['weeks'], 1):
-            for day, key in enumerate(source['days'], 1):
-                body = dict(_workout(sources[key], catalog, None, ident(week, day, 'workout'), **more), type='Linear', chips=[])
-                bodies.append(body)
-                days.append({'id': ident(week, day), 'programId': ident(), 'workoutId': body['id'], 'workoutTitle': body['title'],
-                             'workoutNumber': len(bodies), 'programWeek': week, 'programDay': day, 'duration': body['duration']})
-        areas = {body['targetArea'] for body in bodies}      # together, the way builder.expand says it of one workout
-        yield {'id': ident(), 'name': source['title'], 'description': source['description'], 'level': source['level'],
-               'assetId': None, 'targetArea': areas.pop() if len(areas) == 1 else 'FULL BODY',
-               'coachId': None, 'weeks': len(source['weeks']), 'workoutsPerWeek': len(source['days']),
-               'goalIds': [], 'accessories': list(dict.fromkeys(name for body in bodies for name in body['accessories'])),
-               'programWorkouts': days,
-               'workouts': [{'programWorkoutId': day['id'], 'title': body['title'], 'targetArea': body['targetArea']}
-                            for day, body in zip(days, bodies)]}, bodies
+        days = [(ident(week, day), week, day, dict(_workout(sources[key], catalog, None, ident(week, day, 'workout'), **more),
+                                                  type='Linear', chips=[]))
+                for week, more in enumerate(source['weeks'], 1) for day, key in enumerate(source['days'], 1)]
+        yield program({'id': ident(), 'name': source['title'], 'description': source['description'], 'level': source['level'],
+                       'weeks': len(source['weeks']), 'workoutsPerWeek': len(source['days'])}, days), [day[-1] for day in days]

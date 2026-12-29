@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Template: starts the Daily Lift runner (python3 -m workout_mcp.daily) twice every morning on macOS.
+
+  Replace every placeholder, save the result as ~/Library/LaunchAgents/<your label>.plist, run the runner once by hand
+  with dry-run first, then load it yourself (README, section "Daily Lift runner"). Nothing loads this file for you.
+
+    @LABEL@        a reverse-DNS label you choose, for example org.example.workout-mcp-daily
+    @PYTHON@       absolute path of a Python 3.9 or newer interpreter
+    @PACKAGE_DIR@  absolute path of the folder that holds the workout_mcp package
+    @CONFIG@       absolute path of the runner settings file
+    @LOG_DIR@      absolute path of an existing folder for the two log files
+
+  The second run finishes the job when the first ended with a temporary problem (exit code 75) and does nothing when
+  the first one succeeded. If the computer is asleep at a start time, launchd starts the run after it wakes.
+  The runner keeps its own state (lock, ledger, run log) in its state folder; these two files only collect its
+  stdout (one summary line per profile) and stderr (masked log lines).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>@LABEL@</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@PYTHON@</string>
+    <string>-B</string>
+    <string>-m</string>
+    <string>workout_mcp.daily</string>
+    <string>--config</string>
+    <string>@CONFIG@</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>@PACKAGE_DIR@</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PYTHONPATH</key>
+    <string>@PACKAGE_DIR@</string>
+    <key>PYTHONDONTWRITEBYTECODE</key>
+    <string>1</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict>
+      <key>Hour</key>
+      <integer>5</integer>
+      <key>Minute</key>
+      <integer>0</integer>
+    </dict>
+    <dict>
+      <key>Hour</key>
+      <integer>6</integer>
+      <key>Minute</key>
+      <integer>0</integer>
+    </dict>
+  </array>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>@LOG_DIR@/workout-mcp-daily.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>@LOG_DIR@/workout-mcp-daily.err.log</string>
+</dict>
+</plist>

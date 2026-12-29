@@ -23,6 +23,7 @@ public final class HeadsetBench extends ContentProvider {
         air.air.add(new FakeHeadset.Set("00:00:00:00:00:03","Kitchen speaker with a rather long name",HeadsetList.Kind.SPEAKER));
         air.air.add(new FakeHeadset.Set("00:00:00:00:00:04","",HeadsetList.Kind.SPEAKER));
         air.air.get(3).foundAfter=4000;
+        air.switchMs=1500;
         air.pairedBefore("Studio headphones");
         air.set("Studio headphones").on=false;
         HeadsetDesk.standIn=air;

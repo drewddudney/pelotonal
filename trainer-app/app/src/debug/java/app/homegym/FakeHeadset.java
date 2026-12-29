@@ -57,8 +57,16 @@ final class FakeHeadset implements HeadsetPort {
     }
     synchronized void pairedBefore(String name){Set s=set(name);s.bond=Bond.PAIRED;s.mode=false;}
     void keepSoundHere(boolean yes){stay=yes;}
-    @Override public Radio radio(){return radio;}
-    @Override public void turnOn(){call("on");radio=Radio.ON;}
+    @Override public Radio radio(){switched();return radio;}
+    /** Android takes its time. 0 = at once. */
+    int switchMs;
+    boolean stuck;
+    private long switchAt=-1;
+    private Radio to;
+    private void turn(Radio r){to=r;switchAt=clock.now();radio=Radio.CHANGING;if(switchMs==0)switched();}
+    private void switched(){if(switchAt>=0 && !stuck && clock.now()-switchAt>=switchMs){radio=to;switchAt=-1;}}
+    @Override public void turnOn(){call("on");turn(Radio.ON);}
+    @Override public void turnOff(){call("off");turn(Radio.OFF);for(Set s:air)s.link=Link.AWAY;}
     @Override public boolean ready(){return ready;}
     @Override public synchronized List<Device> devices() {
         pass();

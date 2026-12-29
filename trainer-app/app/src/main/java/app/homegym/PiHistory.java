@@ -25,7 +25,8 @@ import app.homegym.Model.Record;
 
 /** Read-only projections for the selected profile. Never feed these rows into Session.restore or Store.save. */
 final class PiHistory {
-    private static final int PAGE = 100;
+    /** A long workout with all its cues is most of a megabyte, and an answer is in memory twice while it is read. */
+    static final int PAGE = 20;
     private static final int ENRICH = 2;
     private static final Pattern STAMP = Pattern.compile(
             "(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d{1,9}))?(Z|[+-]\\d{2}:?\\d{2})");
@@ -35,7 +36,7 @@ final class PiHistory {
     private final SimpleDateFormat clock = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ",Locale.US);
 
     private PiHistory(PiClient client) throws IOException {this(client,client.uid,client.name);}
-    private PiHistory(PiClient client,String owner,String name) throws IOException {
+    PiHistory(PiClient client,String owner,String name) throws IOException {
         this.client = client;
         this.name = name;
         uid = safeId(owner);
@@ -46,7 +47,8 @@ final class PiHistory {
     }
 
     static List<Record> read(PiClient client) throws Exception {
-        return new PiHistory(client).readPages();
+        PiHistory history = new PiHistory(client);
+        return history.readPages((limit,offset)->client.get(history.route,limit,offset),()->client.total);
     }
 
     /** One workout in the server's form, from this trainer or from the cache, as a row like those that are read here. */
@@ -75,14 +77,16 @@ final class PiHistory {
         return history.loadDetail(id);
     }
 
-    private List<Record> readPages() throws Exception {
+    interface Pages {Object get(int limit,int offset) throws IOException;}
+
+    List<Record> readPages(Pages from,java.util.concurrent.Callable<Integer> all) throws Exception {
         List<Record> results = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         int total = -1;
         for (int offset = 0; ; offset += PAGE) {
             if (offset > 1000000) throw new IOException("History exceeds paging limit");
-            Object body = client.get(route,PAGE,offset);
-            int count = client.total;
+            Object body = from.get(PAGE,offset);
+            int count = all.call();
             if (!(body instanceof JSONArray)) throw new IOException("Expected history list");
             JSONArray page = (JSONArray)body;
             if (total < 0) total = count;
@@ -217,18 +221,9 @@ final class PiHistory {
         for (int i=0; i<loads.length; i++) loads[i] = moves.get(i).suggested;
         Plan plan = new Plan(title,field(row,"workoutId"),field(row,"assetID"),seconds,
                 field(row,"targetArea"),"history",moves.toArray(new Move[0]));
-        JSONArray estimates=row.optJSONArray("calories");
-        int calories=-1;
-        if(estimates!=null)for(int i=0;i<estimates.length();i++) {
-            JSONObject item=estimates.optJSONObject(i);
-            if(item!=null && (estimates.length()==1 || LiftPayload.ours(item.optString("algorithm")))) {
-                calories=number(item,"caloriesBurned",-1);
-                break;
-            }
-        }
         return new Record(prefix + id,plan,
                 new String[]{name},new int[][]{loads},start,finish,entries,0,false,
-                number(row,"totalVolume",0),number(row,"totalWork",-1),number(row,"timeUnderTension",-1),calories);
+                number(row,"totalVolume",0),number(row,"totalWork",-1),number(row,"timeUnderTension",-1),(int)Math.min(LiftSummary.calories(row),Integer.MAX_VALUE));
     }
 
     private Map<String,JSONObject> activitySets(String id) throws IOException, JSONException {

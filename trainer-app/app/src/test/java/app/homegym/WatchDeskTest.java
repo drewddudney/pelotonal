@@ -366,6 +366,23 @@ public class WatchDeskTest {
         assertEquals(0,t.live().rest);
     }
 
+    /** The watch counts a workout from there. Whoever joins later has not lifted since the start. */
+    @Test public void everybodyCountsFromTheTimeTheyCame() throws Exception {
+        WatchDesk desk=new WatchDesk();
+        desk.assignments(Table.assignments(0,1));
+        LiftView alone=solo().r.v,both=pair().r.v;                 // the same workout before and after
+        long before=System.currentTimeMillis();
+        desk.show(alone,0);
+        assertEquals("[1000, 0]",Arrays.toString(desk.picture(1000,MusicNow.NOTHING,0).began));
+        desk.show(both,5000);
+        Live l=desk.picture(1000,MusicNow.NOTHING,5000);
+        assertEquals(3,l.people);assertEquals(1000,l.began[0]);assertTrue(l.began[1]>=before);
+        desk.show(alone,9000);
+        assertEquals("[1000, 0]",Arrays.toString(desk.picture(1000,MusicNow.NOTHING,9000).began));
+        WatchDesk later=new WatchDesk();later.assignments(Table.assignments(0,1));later.show(both,0);
+        assertEquals("both from the start","[1000, 1000]",Arrays.toString(later.picture(1000,MusicNow.NOTHING,0).began));
+    }
+
     /** Two watches press everything in every order for a while. Weight comes on by the handles, or by the watch of the one whose set it is,
      *  while the screen offers it and nothing has changed for two seconds. */
     @Test public void noOrderOfWishesTurnsWeightOnUnasked() throws Exception {
@@ -406,7 +423,7 @@ public class WatchDeskTest {
         hub.ready();hub.show(t.live());
         new WatchModel(air,"A",0);new WatchModel(air,"B",1);
         w.run(4000);
-        assertEquals("0 020103",air.read("A",WatchPackets.STATE_OUT,0));
+        assertEquals("0 0201030100000001000000",air.read("A",WatchPackets.STATE_OUT,0));
         assertTrue(t.r.log().contains("heart 0 101"));
         String[] asked={"040101a000","0402010000","0402010100","0402000100","0403000000","0404000000","0406010000","0405010000","0407000000","040b015500"};
         String[] answer={"0 ","0 ",NOT_NOW+" ",NOT_NOW+" ","0 ","0 ","0 ","0 ",FAILED+" ","0 "};

@@ -1,0 +1,18 @@
+{
+  "servers": ["https://gym.example.org"],
+  "timeZone": "America/Winnipeg",
+  "coach": { "name": "Robin", "address": "https://coach.example.org" },
+  "people": [
+    { "id": "Alex", "keys": ["alex"], "name": "Alex", "color": "#4AA3FF", "bikeSlot": 0, "tonalSlot": 0 },
+    { "id": "Sam", "keys": ["sam"], "name": "Sam", "color": "#FF9A3D", "bikeSlot": 1, "tonalSlot": 1 }
+  ],
+  "race": {
+    "challengesFrom": "2026-03-02",
+    "months": [
+      { "from": "2026-03", "counts": "distance", "challenges": true, "dollars": 50 },
+      { "from": "2026-06", "counts": "move", "challenges": true, "dollars": 50, "percent": { "alex": 95 } }
+    ]
+  },
+  "club": { "name": "Example Cycle Club", "url": "https://club.example.org" },
+  "picturedGame": "tower"
+}

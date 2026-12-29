@@ -64,7 +64,7 @@ def main():
     parser.add_argument('--trainer-only', action='store_true', help='leave out the access for phones and bikes')
     parser.add_argument('--upgrade', action='store_true', help='add it to a folder made with --trainer-only')
     parser.add_argument('--start', action='store_true', help='start the server as soon as the folder is ready')
-    parser.add_argument('--dashboard', action='store_true', help='start it and print a private link to the settings')
+    parser.add_argument('--dashboard', action='store_true', help='start it and print a private link to the page of your home')
     installation.options(parser)
     args = parser.parse_args()
     data = args.data.expanduser().resolve()

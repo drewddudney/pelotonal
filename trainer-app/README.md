@@ -5,6 +5,7 @@ Android 6, 1080 x 1920, plain Java, no libraries. JDK 17, Android SDK 35 and the
     ./gradlew :app:assembleDebug :simulator:assembleDebug          # for an emulator, see docs/TRY_IT.md
     ./gradlew :app:testDebugUnitTest :simulator:testDebugUnitTest
     python3 tools/test_commission.py
+    python3 tools/test_helper.py
 
 | Where | What |
 | --- | --- |

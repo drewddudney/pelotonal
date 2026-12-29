@@ -89,6 +89,7 @@ final class HeadsetAndroid implements HeadsetPort {
         return s==BluetoothAdapter.STATE_ON?Radio.ON:s==BluetoothAdapter.STATE_OFF?Radio.OFF:Radio.CHANGING;
     }
     @Override public void turnOn(){if(adapter!=null)adapter.enable();}
+    @Override public void turnOff(){if(adapter!=null)adapter.disable();}
     @Override public boolean ready() {
         if(sound==null && !asked && radio()==Radio.ON)asked=adapter.getProfileProxy(app,new BluetoothProfile.ServiceListener() {
             @Override public void onServiceConnected(int profile,BluetoothProfile p){own.post(()->sound=(BluetoothA2dp)p);}

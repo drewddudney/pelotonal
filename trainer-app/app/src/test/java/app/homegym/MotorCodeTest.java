@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 /** Nobody changes the way weight is controlled without noticing it. */
 public class MotorCodeTest {
     private static final int REVISION=3;
-    private static final String HASH="e16bcdfe2a66c34dbb20f67fe557731cc786e231d1f0dab0e4e938c93c9ee716";
+    private static final String HASH="6446c1dff9049af05324373e6bd464233c9517cf51df5adf7ff676f5c7f87401";
 
     /** Everything between the wish for a weight and the message to the motor, and everything that takes it off again. */
     private static final String[] DECIDES={

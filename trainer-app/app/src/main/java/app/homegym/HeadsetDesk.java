@@ -29,18 +29,19 @@ final class HeadsetDesk {
     private static HeadsetDesk one;
     static synchronized HeadsetDesk get(Context c){if(one==null)one=new HeadsetDesk(c.getApplicationContext());return one;}
 
-    private static final int FAST_MS=500,SLOW_MS=1000,ON_MS=15000;
+    private static final int FAST_MS=500,SLOW_MS=1000;
     private final Handler main=new Handler(Looper.getMainLooper()),own;
     private final WatchLink watch;
     private final File workout;                            // there while one is open
     private final HeadsetPort port;
     private final HeadsetJoin join;
+    private final RadioSwitch power;
     private final List<Listener> listeners=new CopyOnWriteArrayList<>();
+    private volatile HeadsetPort.Radio radio;              // null: not known yet
     private volatile boolean heard,made;                   // made: the constructor is through, Android's news may come
     private Runnable moved;                                // main thread
     // Only on our own thread:
     private String logged="";
-    private long onAt=-1;
     private int watches;                                   // linked when the last line was written
     private final Runnable tick=this::tick;
 
@@ -52,6 +53,7 @@ final class HeadsetDesk {
         own=new Handler(t.getLooper());
         SharedPreferences prefs=app.getSharedPreferences("headphones",Context.MODE_PRIVATE);
         port=standIn!=null?standIn:new HeadsetAndroid(app,own,()->{if(made)tick();});
+        power=new RadioSwitch(port);
         join=new HeadsetJoin(port,new HeadsetJoin.Mark() {
             @Override public String read(){return prefs.getString("last","");}
             @Override public void write(String s){if(!read().equals(s))prefs.edit().putString("last",s).apply();}
@@ -59,6 +61,8 @@ final class HeadsetDesk {
         made=true;
         own.post(tick);
     }
+    /** Is Bluetooth on? CHANGING also while we are at it. */
+    HeadsetPort.Radio radio(){return radio;}
     /** The sound goes to headphones now, not to the trainer's speaker. */
     boolean heard(){return heard;}
     /** Told when it moves from one to the other, and once at the start. null = nobody. */
@@ -79,7 +83,10 @@ final class HeadsetDesk {
     void disconnect(String address){run(()->join.disconnect(address,now()));}
     void forget(String address){run(()->join.forget(address));}
     void stop(){run(join::stop);}
-    void turnOn(){run(()->{port.turnOn();onAt=now();join.news="";});}
+    void turnOn(){turn(true);}
+    void turn(boolean on){run(()->{if(!power.busy()){watch.journal("BLUETOOTH turn "+(on?"on":"off"));join.news="";power.turn(on,now());}});}
+    /** Off and on again: what helps when a watch or headphones do not come in. */
+    void restart(){run(()->{if(!power.busy()){watch.journal("BLUETOOTH restart");join.news="";power.restart(now());}});}
     /** The screen has come on, without weight. */
     void woke(){run(()->join.woke(around(),now()));}
 
@@ -101,13 +108,15 @@ final class HeadsetDesk {
     private void tick() {
         own.removeCallbacks(tick);
         try{once();}catch(RuntimeException refused){Log.w("HomeGymHeadset","REFUSED",refused);}
-        boolean busy=join.step!=HeadsetJoin.Step.IDLE || onAt>=0;
+        boolean busy=join.step!=HeadsetJoin.Step.IDLE || power.busy();
         if(busy || !listeners.isEmpty())own.postDelayed(tick,busy?FAST_MS:SLOW_MS);
     }
     private void once() {
-        HeadsetPort.Radio radio=port.radio();
-        if(radio==HeadsetPort.Radio.ON){onAt=-1;port.ready();}
-        else if(onAt>=0 && now()-onAt>ON_MS){onAt=-1;join.news="Android could not turn Bluetooth on. Try again, or restart the trainer.";join.good=false;}
+        String problem=power.tick(now());
+        HeadsetPort.Radio is=port.radio();
+        radio=power.busy()?HeadsetPort.Radio.CHANGING:is;
+        if(is==HeadsetPort.Radio.ON)port.ready();
+        if(!problem.isEmpty()){watch.journal("BLUETOOTH "+problem);join.news=problem;join.good=false;}
         HeadsetJoin.Around a=around();
         join.tick(a,now());
         List<HeadsetPort.Device> all=port.devices();
@@ -116,7 +125,7 @@ final class HeadsetDesk {
                 +" linked="+(on?1:0)+" sound="+(ears?"headphones":"trainer"),a.linked);
         if(ears!=heard){heard=ears;main.post(()->{if(moved!=null)moved.run();});}
         if(listeners.isEmpty())return;
-        Look l=new Look(onAt>=0?HeadsetPort.Radio.CHANGING:radio,HeadsetList.rows(all),join,ears,a.workout);
+        Look l=new Look(radio,HeadsetList.rows(all),join,ears,a.workout);
         main.post(()->{for(Listener x:listeners)x.headset(l);});
     }
     /** Into the journal of the watch link, beside its own lines: only there one can see whether a search or a call cost a watch its

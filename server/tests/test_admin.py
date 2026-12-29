@@ -45,19 +45,18 @@ class ManagementTests(unittest.TestCase):
         h.setup()
         phone = h.admin('phone', 'Kai', '--read', 'River')
         with h.running():
-            code = h.admin('bike', 'Studio', '--person', 'Kai')
+            code = h.admin('bike', 'Attic', '--person', 'Kai')
             h.admin('cancel-pairing')
             body = {'code': code, 'deviceId': 'b' * 32}
             self.assertEqual(401, h.get('/v1/bike/pair', method='POST', body=body)[0])
             body['code'] = h.admin('bike', 'Studio', '--person', 'Kai')
             bike = h.get('/v1/bike/pair', method='POST', body=body)[1]['token']
             state = json.loads(h.admin('status', '--json'))
-            first, second = (g['id'] for g in state['access'])
+            first, = (g['id'] for g in state['access'])
             river, kai, toni = (row['key'] for row in state['people'])
             h.admin('permissions', first, '--read', 'River', ok=False)
             h.admin('permissions', first, '--read', 'Kai', '--read', 'Toni')
-            h.admin('permissions', second, '--write', 'Kai', ok=False)
-            h.admin('permissions', second, '--read', 'River', '--read', 'Toni')
+            h.admin('machine', 'people', 'Studio', '--person', 'River', '--person', 'Toni')
             self.assertEqual([river, toni], [p['key'] for p in h.get('/v1/bike', bike)[1]['profiles']])
             self.assertEqual([(kai, False), (toni, False)],
                              [(p['key'], p['canWrite']) for p in h.get('/v1/me', phone)[1]['profiles']])

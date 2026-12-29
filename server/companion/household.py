@@ -16,6 +16,9 @@ import time
 import uuid
 
 from gym import people
+from my_gym import door
+from my_gym.gym import MyGym
+from my_gym.workouts import rode_since
 
 from . import installation, tokens
 
@@ -88,21 +91,26 @@ class TrainerDirectory:
         finally:
             db.close()
 
+    @contextmanager
+    def looking(self):
+        """The database of the phone service, only to read. None when this home never had one."""
+        if not self.path.is_file():
+            yield None
+            return
+        private_path(self.path)
+        db = sqlite3.connect(self.path.as_uri() + '?mode=ro', uri=True, timeout=2)
+        db.row_factory = sqlite3.Row
+        try:
+            db.execute('BEGIN')
+            yield db
+        finally:
+            db.close()
+
     def rides(self, profile_id, since):
         """For the posts to friends: the rides this person finished after `since` (milliseconds, None for none), and the ids
         of the deleted ones."""
-        if not self.path.is_file():
-            return [], []
-        private_path(self.path)
-        db = sqlite3.connect(self.path.as_uri() + '?mode=ro', uri=True, timeout=2)
-        try:
-            rider = self.key_for(profile_id)
-            deleted = [row[0] for row in db.execute('SELECT id FROM rides WHERE rider=? AND summary IS NULL', (rider,))]
-            rows = [] if since is None else db.execute(
-                'SELECT summary FROM rides WHERE rider=? AND summary IS NOT NULL AND completed>=? ORDER BY completed', (rider, since))
-            return [json.loads(row[0]) for row in rows], deleted
-        finally:
-            db.close()
+        with self.looking() as db:
+            return rode_since(db, self.key_for(profile_id), since) if db else ([], [])
 
     def assigned(self, machine=None):
         people = self.people()
@@ -133,8 +141,11 @@ class Household(TrainerDirectory):
             db.execute('INSERT OR IGNORE INTO home VALUES(1, ?)', (str(self.namespace),))
             if db.execute('SELECT id FROM home').fetchone()[0] != str(self.namespace):
                 raise ValueError('The access database belongs to another household')
-        from .rides import Bikes
-        self.bikes = Bikes(self)
+        from .coach import Coach
+        self.gym = MyGym(self)
+        self.gym.paint = identities.paint if isinstance(identities, people.People) else None
+        self.gym.address = self.door_address
+        self.coach = Coach(self)
 
     @contextmanager
     def connect(self, *, write=False):
@@ -181,6 +192,12 @@ class Household(TrainerDirectory):
             raise ValueError('Choose a current person by unique name or profile key')
         return matches[0]
 
+    def door_address(self):
+        """What a machine is told beside its code: where this home answers, and how to know its certificate again."""
+        if self.network.get('door'):
+            return door.says(self.network['door'], self.folder / 'door')
+        return {'address': self.network['url']} if self.network['url'] else {}
+
     def add(self, name, color=None):
         return self.key_for(self.identities.create(text(name), color)['id'])
 
@@ -192,13 +209,16 @@ class Household(TrainerDirectory):
         if self.network['mode'] == 'none':
             raise ValueError(installation.NO_PHONES)
 
-    def grant(self, owner, *, read=(), write=(), label=None, read_only=False, login=None):
+    def grant(self, owner, *, read=(), write=(), label=None, read_only=False, login=None, whole_home=False):
+        """whole_home: this one may also change the home itself: its machines, its race and who has access."""
         self.needs_phone_access()
         person = self.resolve(owner)
         people = self.people()
         name = text(label or people[person]['displayName'])
         if read_only and write:
             raise ValueError('Read-only access does not take write grants')
+        if read_only and whole_home:
+            raise ValueError('Whoever may change this home needs more than read-only access')
         writes = [] if read_only else list(dict.fromkeys([person, *map(self.resolve, write)]))
         reads = list(dict.fromkeys([person, *map(self.resolve, read), *writes]))
         if login is not None:
@@ -209,16 +229,16 @@ class Household(TrainerDirectory):
         with self.connect(write=True) as db:
             if login and db.execute('SELECT 1 FROM access WHERE login=? AND revoked IS NULL', (login,)).fetchone():
                 raise ValueError('Revoke the old login before assigning it again')
-            self.issue(db, 'tailscale' if login else 'phone', name, person, reads, writes, token, login)
+            self.issue(db, 'tailscale' if login else 'phone', name, person, reads, writes, token, login, whole_home)
         return token
 
     @staticmethod
-    def issue(db, kind, name, person, reads, writes, token, login=None):
+    def issue(db, kind, name, person, reads, writes, token, login=None, whole_home=False):
         ident = secrets.token_hex(6)
-        db.execute('''INSERT INTO access(id,kind,name,preferred,reads,writes,digest,login,created)
-                      VALUES(?,?,?,?,?,?,?,?,?)''',
+        db.execute('''INSERT INTO access(id,kind,name,preferred,reads,writes,digest,login,created,owner)
+                      VALUES(?,?,?,?,?,?,?,?,?,?)''',
                    (ident, kind, name, person, json.dumps(reads), json.dumps(writes),
-                    tokens.digest(token) if token else None, login, int(time.time())))
+                    tokens.digest(token) if token else None, login, int(time.time()), whole_home))
         return ident
 
     def revoke(self, ident):
@@ -228,42 +248,39 @@ class Household(TrainerDirectory):
             if not changed:
                 raise ValueError('No active access with this ID')
 
-    def permissions(self, ident, *, read, write=()):
+    def permissions(self, ident, *, read, write=(), whole_home=None):
         """Replace one grant in place. A credential never changes hands."""
         writes = list(dict.fromkeys(map(self.resolve, write)))
         reads = list(dict.fromkeys([*map(self.resolve, read), *writes]))
         if not reads:
             raise ValueError('Select at least one person or revoke access')
         with self.connect(write=True) as db:
-            grant = db.execute('SELECT kind,preferred FROM access WHERE id=? AND revoked IS NULL', (ident,)).fetchone()
+            grant = db.execute('SELECT preferred,owner FROM access WHERE id=? AND revoked IS NULL', (ident,)).fetchone()
             if not grant:
                 raise ValueError('No active access with this ID')
-            if grant['kind'] == 'bike':
-                if writes:
-                    raise ValueError('Bikes can only sync rides for their assigned riders')
-            elif grant['preferred'] is not None and grant['preferred'] not in reads:
+            if grant['preferred'] is not None and grant['preferred'] not in reads:
                 raise ValueError('Keep the owner selected or revoke the credential')
-            db.execute('UPDATE access SET reads=?, writes=? WHERE id=?',
-                       (json.dumps(reads), json.dumps(writes), ident))
+            whole_home = bool(grant['owner']) if whole_home is None else whole_home
+            db.execute('UPDATE access SET reads=?, writes=?, owner=? WHERE id=?',
+                       (json.dumps(reads), json.dumps(writes), whole_home and bool(writes), ident))
 
     def access(self):
         with self.connect() as db:
-            rows = db.execute('''SELECT id,kind,name,preferred,reads,writes,login,created FROM access
+            rows = db.execute('''SELECT id,kind,name,preferred,reads,writes,login,created,owner FROM access
                                  WHERE revoked IS NULL ORDER BY rowid''').fetchall()
-        return [dict(row, reads=json.loads(row['reads']), writes=json.loads(row['writes'])) for row in rows]
+        return [dict(row, reads=json.loads(row['reads']), writes=json.loads(row['writes']), owner=bool(row['owner'])) for row in rows]
 
     def status(self):
         """No contact with equipment and no raw credentials, even when a code is pending."""
         with self.connect() as db:
-            competition = self.bikes.prize(db)
-            competition['participants'] = sorted(self.bikes.competitors(db))
+            gym, coach = self.gym.owner_view(db), self.coach.current(db)
         return {
             'url': self.network['url'], 'mode': self.network['mode'], 'timeZone': self.home['timeZone'],
             'trainer': self.home['trainerSerial'] is not None,
             'people': [{'key': key, 'name': p['displayName'], 'color': p['color'],
                         'bikeSlot': p.get('bikeSlot'), 'tonalSlot': p.get('tonalSlot')}
                        for key, p in self.assigned().items()],
-            'access': self.access(), 'competition': competition, 'pairing': self.bikes.pending(),
+            'access': self.access(), 'coach': coach, **gym,
         }
 
     def identify(self, *, token=None, login=None):
@@ -277,11 +294,13 @@ class Household(TrainerDirectory):
                         found = row
             elif login and self.network['mode'] == 'tailscale':
                 found = db.execute('SELECT * FROM access WHERE login=? AND revoked IS NULL', (login,)).fetchone()
+        if found is None and token and tokens.TOKEN_RE.fullmatch(token):
+            return self.coach.signs_in(token, self.people())
         if found is None or (found['preferred'] and found['preferred'] not in self.people()):
             return None
         return {'name': found['name'], 'profile': found['preferred'], 'login': found['id'],
                 'via': 'tailscale-serve' if login else 'token', 'kind': found['kind'],
-                'read': json.loads(found['reads']), 'write': json.loads(found['writes'])}
+                'read': json.loads(found['reads']), 'write': json.loads(found['writes']), 'owner': bool(found['owner'])}
 
 
 def local_household(data, *, read_only_profiles=False):

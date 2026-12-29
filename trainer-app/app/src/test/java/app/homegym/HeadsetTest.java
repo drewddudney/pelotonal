@@ -254,6 +254,46 @@ public class HeadsetTest {
         assertEquals("what is said while it is off stays","Android could not turn Bluetooth on.",join.news);
         assertEquals("nothing here switches Bluetooth",0,count("on"));
     }
+    private String switched(RadioSwitch s,double seconds) {
+        String said="";
+        for(long end=clock+(long)(seconds*1000);clock<end;clock+=500)said+=s.tick(clock);
+        return said;
+    }
+    @Test public void bluetoothGoesOffAndOnAgain() {
+        RadioSwitch s=new RadioSwitch(air);
+        air.switchMs=1500;
+        s.restart(clock);
+        assertTrue(s.busy());
+        assertEquals("",switched(s,5));
+        assertFalse(s.busy());assertEquals(HeadsetPort.Radio.ON,air.radio());
+        assertEquals(1,count("off"));assertEquals(1,count("on"));
+        s.turn(false,clock);assertEquals("",switched(s,3));
+        assertEquals("off means off",HeadsetPort.Radio.OFF,air.radio());assertFalse(s.busy());
+        s.restart(clock);assertEquals("",switched(s,3));
+        assertEquals("a restart of what is off turns it on",HeadsetPort.Radio.ON,air.radio());
+        assertEquals(2,count("off"));assertEquals(2,count("on"));
+    }
+    @Test public void androidDoesNotAnswerTheSwitch() {
+        RadioSwitch s=new RadioSwitch(air);
+        air.switchMs=1500;air.stuck=true;
+        s.restart(clock);
+        assertEquals(RadioSwitch.NOT_OFF,switched(s,20));
+        assertFalse(s.busy());assertEquals("it never went off, so nothing turns it on",0,count("on"));
+        air.stuck=false;assertEquals(HeadsetPort.Radio.OFF,air.radio());
+        air.stuck=true;s.turn(true,clock);
+        assertEquals(RadioSwitch.NOT_ON,switched(s,20));
+        air.stuck=false;s.turn(true,clock);
+        assertEquals("",switched(s,3));assertEquals(HeadsetPort.Radio.ON,air.radio());
+    }
+    @Test public void aRefusedTurnOnIsAskedAgain() {
+        RadioSwitch s=new RadioSwitch(air);
+        air.switchMs=1500;s.turn(false,clock);switched(s,3);
+        s.turn(true,clock);
+        air.radio=HeadsetPort.Radio.OFF;air.stuck=true;         // Android forgot the call
+        clock+=RadioSwitch.AGAIN_MS;s.tick(clock);
+        assertEquals(2,count("on"));
+        air.stuck=false;assertEquals("",switched(s,3));assertEquals(HeadsetPort.Radio.ON,air.radio());
+    }
     /** A class that has the calls, one that lacks them, and one that throws. */
     public static class Calls {
         public boolean yes(){return true;}

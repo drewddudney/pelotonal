@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pelotonal">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Pelotonal</title>
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="gym.css">
+  <script src="gym.js" defer></script>
+  <script src="owner.js" defer></script>
+</head>
+<body>
+  <header>
+    <p id="date"></p>
+    <h1><img src="oto.svg" alt=""><span id="home">Pelotonal</span></h1>
+    <p id="trouble" role="status"></p>
+    <button id="lock" class="pill" type="button" hidden>Lock</button>
+  </header>
+  <main id="page">
+    <p id="wait" class="wait" hidden>Loading…</p>
+    <noscript><p class="wait">This page needs JavaScript.</p></noscript>
+  </main>
+  <dialog id="sheet" aria-labelledby="title"></dialog>
+  <p id="notice" role="status"></p>
+</body>
+</html>

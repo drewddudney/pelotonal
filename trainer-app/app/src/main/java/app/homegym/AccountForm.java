@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
-import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -114,9 +113,6 @@ final class AccountForm {
         }
         return true;
     }
-    /** Two letters for the round badge. */
-    static String initials(String first,String last){return initial(first)+initial(last);}
-    private static String initial(String s){return s.isEmpty()?"":s.substring(0,s.offsetByCodePoints(0,1)).toUpperCase(Locale.US);}
 
     // ---------------------------------------------------------------- goals
 

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Pelotonal</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.5.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(APP_ID).ridearcade</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ridearcade</string>
+				<string>homegym</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>92</string>
+	<key>GymAppGroup</key>
+	<string>$(APP_GROUP)</string>
+	<key>GymAppID</key>
+	<string>$(APP_ID)</string>
+	<key>GymCloudContainer</key>
+	<string>$(CLOUD_CONTAINER)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Pelotonal reads your bike and Tonal workout state to start the paired Apple Watch for its assigned profile.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_ridearcade._tcp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan the pairing code on the bike’s screen, or a friend’s code. Nothing is recorded or saved.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Check for workouts your watch already recorded, so Tonal lifts and bike rides aren't saved twice, count your active calories for the household's monthly race (only the month's total is shared, with the other phone and the bike), read your step count so walking earns app time, and read the rides and lifts you track so they earn app time too.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Save your Tonal lifts as strength workouts and your bike rides as indoor cycling workouts, with active calories.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Pelotonal connects to your household server and looks for the bike on Wi-Fi when you open the bike controller.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>HankenGrotesk-SemiBold.ttf</string>
+		<string>LeagueGothic-Regular.otf</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>bluetooth-central</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

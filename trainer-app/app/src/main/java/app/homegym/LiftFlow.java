@@ -661,6 +661,7 @@ final class LiftFlow implements LiftHost,LiftControl.Listener,LiftHud.Owner,Lift
         return a.colorOf(workout.uids[lifter],workout.names[lifter],lifter);
     }
     @Override public String initials(int lifter){return a.initials(workout.names[lifter]);}
+    @Override public android.graphics.Bitmap picture(int lifter){return People.picture(workout.uids[lifter],64);}
     @Override public JSONObject movement(String id){return id==null?null:movements.get(id);}
     @Override public LiftGhost ghosts(){return ghosts;}
     @Override public boolean option(String what,int lifter){return workout!=null && lifter<workout.uids.length && a.prefs.getBoolean(what+"."+workout.uids[lifter],false);}

@@ -229,9 +229,7 @@ final class Library extends FrameLayout {
     /** The row every page of this kind begins with: its name, and on the right the round buttons and the person. */
     private int top(String name) {
         Look.words(body,name,Look.SIDE,66,480,80,60,Look.heavy(a),WHITE);
-        TextView who=Look.middle(body,a.initials(a.names[0]),976,74,64,64,23,Look.semi(a),GymScreen.ink(color));
-        who.setBackground(Look.shape(color,32));
-        Look.tap(a,who,"Profile",32,a::profile);
+        Look.tap(a,a.face(body,a.names[0],976,74,64),"Profile",32,a::profile);
         return 896;                                        // the place of the next round button
     }
     private void filter(int x) {
@@ -239,7 +237,11 @@ final class Library extends FrameLayout {
             if(programs && !custom && a.household()) {a.libraryState=new State(this);ProgramList.open(a,true);return;}
             focusMenu();
         });
-        if(!area.isEmpty() && !programs)f.setBackground(Look.shape(color,32));
+        if(!area.isEmpty() && !programs) {
+            f.removeAllViews();
+            f.setBackground(Look.shape(color,32));
+            place(f,new Look.Art(a,Look.Mark.FILTER,GymScreen.ink(color)),0,0,64,64);
+        }
     }
     /** What part of the body: a small menu under its button. A tap beside it closes it. */
     private void focusMenu() {

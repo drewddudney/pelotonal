@@ -107,7 +107,7 @@ final class WatchBluetooth implements WatchRadio {
         if(!s.addService(service))off("Bluetooth does not answer");
     }
 
-    @Override public void advertise(boolean quick){if(advert!=null)advert.start(quick);}
+    @Override public void advertise(boolean quick,boolean watches,int people,boolean open){if(advert!=null)advert.start(quick,watches,people,open);}
     @Override public void silence(){if(advert!=null)advert.stop();}
     @Override public boolean quiet(){return advert!=null && advert.quiet();}
     @Override public int taken(){return HeartStraps.links();}

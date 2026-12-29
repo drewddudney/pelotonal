@@ -15,6 +15,7 @@ import time
 import unicodedata
 import uuid
 
+from . import colors
 from .checks import BadRequest, Conflict, Missing, WrongPerson, line, need, now
 from .store import PEOPLE, Store
 
@@ -87,19 +88,20 @@ class People(Directory):
         """A new, empty person. With an id of the app's own the same request may come twice."""
         name = line(name, 64).strip()
         color = None if color is None else _color(color)
-        chosen, profile_id = profile_id, profile_id or 'profile-' + uuid.uuid4().hex
+        given, chosen, profile_id = color, profile_id, profile_id or 'profile-' + uuid.uuid4().hex
         need(PROFILE.fullmatch(profile_id), 'Invalid profile id')
-        receipt, wanted = 'made:' + profile_id, json.dumps([name, color]).encode()
+        receipt, wanted = 'made:' + profile_id, json.dumps([name, given]).encode()
         with self.store.write() as db:
             before = db.execute('SELECT value FROM config WHERE name=?', (receipt,)).fetchone()
             here = db.execute('SELECT name,color FROM people WHERE profile_id=?', (profile_id,)).fetchone()
             if before or here:
                 # The receipt outlives the person: an id never comes back with somebody else's history.
-                if chosen and here and before and bytes(before[0]) == wanted and tuple(here) == (name, color):
+                if chosen and here and before and bytes(before[0]) == wanted and (here['name'], given or here['color']) == (name, here['color']):
                     return self._entry(profile_id, name)
                 raise Conflict('This profile id is used already')
             if self._unused(db, name) >= MOST:
                 raise Conflict('This household is full')
+            color = color or colors.free([row[0] for row in db.execute('SELECT color FROM people WHERE color IS NOT NULL')])
             db.execute('INSERT INTO config VALUES(?,?)', (receipt, wanted))
             db.execute('INSERT INTO people VALUES(?,?,?,?,?)',
                        (profile_id, person_id(profile_id), name, color, now().isoformat()))

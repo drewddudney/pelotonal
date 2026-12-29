@@ -8,7 +8,7 @@ import android.view.View;
 /** Small vector marks drawn in the same 1080-wide space as the details page. */
 final class DetailsArt extends View {
     enum Symbol { BACK, DELETE, SAVED, UNSAVED, EQUIPMENT, MUSCLES, CHEVRON, PLAY, PARTNERS, PEOPLE,
-        MUSIC, RADIO, PLUS, TICK, INFO, NEXT, BUILT, HANDLES, BAR, ROPE, MAT, BENCH, ROLLER }
+        MUSIC, RADIO, PLUS, INFO, NEXT, BUILT, HANDLES, BAR, ROPE, MAT, BENCH, ROLLER }
     private final Symbol symbol;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final boolean lower;
@@ -155,9 +155,6 @@ final class DetailsArt extends View {
                 circle(c,0,0,20,0xffd8dce0,2);
                 trace(c,white,2.5f,-8,0,8,0);
                 trace(c,white,2.5f,0,-8,0,8);
-                break;
-            case TICK:
-                trace(c,white,3,-7,0,-2,5,7,-5);
                 break;
             case INFO:
                 circle(c,0,0,8,0xff999999,2.5f);

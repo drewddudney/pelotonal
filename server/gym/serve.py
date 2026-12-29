@@ -1,4 +1,6 @@
 """Puts the parts of one household together and serves them."""
+import contextlib
+from contextlib import contextmanager
 import hashlib
 from pathlib import Path
 import secrets
@@ -45,6 +47,22 @@ class Gym:
         self.updates = Updates(self.data)
         self.friends = Friends(self.data, self.people, self.library, self.recordings, self.history, watches and watches.rides)
         self.watches, self.phones, self._start = watches, watches is not None, secrets.token_hex(16)
+
+    @contextmanager
+    def my_gym(self):
+        """The database of all machines, only to read; None in a home without one, and while it cannot be read."""
+        with contextlib.ExitStack() as open_ones:
+            db = None
+            try:
+                db = open_ones.enter_context(self.watches.looking()) if self.watches else None
+                if db and not db.execute('PRAGMA user_version').fetchone()[0]:
+                    db = None                       # the phone service has not made its tables yet
+            except (OSError, sqlite3.Error):
+                print('The other machines of this home are not available', file=sys.stderr)
+            yield db
+
+    def key_for(self, profile_id):
+        return self.watches.key_for(profile_id) if self.watches else profile_id
 
     def directory(self):
         rows = self.people.directory()

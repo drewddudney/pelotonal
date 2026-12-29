@@ -21,6 +21,11 @@ public class WatchPacketsTest {
         return v;
     }
 
+    /** Pelotonal on the watch reads the first three bytes, on the phone the fourth as well. */
+    @Test public void whomTheSignalCalls() {
+        assertEquals("48470201",hex(WatchPackets.call(2,true)));
+        assertEquals("48470300",hex(WatchPackets.call(3,false)));
+    }
     @Test public void everyStateHasItsBytes() throws Exception {
         JSONArray steps=TestData.read("watch.json").getJSONArray("steps");
         WatchPackets p=new WatchPackets();
@@ -81,6 +86,23 @@ public class WatchPacketsTest {
         assertEquals(WatchPackets.NO_WORKOUT,no.getInt("notInWorkout"));assertEquals(WatchPackets.NOT_NOW,no.getInt("notNow"));
         assertEquals(WatchPackets.FAILED,no.getInt("failed"));assertEquals(WatchPackets.UNKNOWN,no.getInt("unknown"));
         assertEquals(WatchPackets.PARTNERS_SET,no.getInt("partnersSet"));
+    }
+    /** Otherwise only the minutes since it came would be counted. */
+    @Test public void aWatchThatComesLateLearnsSinceWhen() {
+        WatchPackets p=new WatchPackets();
+        WatchPackets.Live v=new WatchPackets.Live();
+        v.open=true;v.people=1;v.began[0]=1451500000000L;
+        assertEquals(1<<WatchPackets.STATE_OUT,p.put(v,0,1000)&1<<WatchPackets.STATE_OUT);
+        assertEquals("020101e021845600000000",hex(p.read(WatchPackets.STATE_OUT,1000)));
+        assertEquals("told once",0,p.put(v,0,2000)&1<<WatchPackets.STATE_OUT);
+        v.people=3;v.began[1]=v.began[0]+1800000;
+        p.put(v,0,3000);
+        assertEquals("020103e0218456e8288456",hex(p.read(WatchPackets.STATE_OUT,3000)));
+        v.people=2;                                              // the first one left
+        p.put(v,0,4000);
+        assertEquals("02010200000000e8288456",hex(p.read(WatchPackets.STATE_OUT,4000)));
+        p.put(new WatchPackets.Live(),0,5000);
+        assertEquals("020000",hex(p.read(WatchPackets.STATE_OUT,5000)));
     }
     @Test public void theServiceIsTheOneTheWatchLooksFor() throws Exception {
         JSONObject g=TestData.read("watch.json");

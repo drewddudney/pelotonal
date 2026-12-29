@@ -38,19 +38,19 @@ def _check_set(row, ident, known):
         raise NotHere('A movement of this workout is not in the list')
 
 
-def check_workout(body, *, ident, uid, known):
-    """An own workout. `known(id)` says whether the household has a movement."""
+def check_workout(body, *, ident, uid, known, kind='Custom'):
+    """An own workout, or with kind='Linear' one that belongs to nobody. `known(id)` says whether the household has a movement."""
     need(isinstance(body, dict) and not set(body) - _FIELDS, 'The workout has unknown fields')
     need(valid_id(body.get('id')) == ident and ident not in FREE_LIFTS, 'The id of the workout differs')
     if body.get('userId') != uid:
         raise WrongPerson()
-    need(body.get('type') == 'Custom', 'Only own workouts can be changed')
+    need(body.get('type') == kind, 'Only own workouts can be changed' if kind == 'Custom' else 'The type is ' + kind)
     _optional(body, _TEXTS, str, 'workout')
     _optional(body, _LISTS, list, 'workout')
     title = body.get('title')
     need(title and title.strip() and len(title) <= 200 and title.isprintable(), 'A workout needs a title of one line')
     need(type(body.get('duration')) is int and 0 <= body['duration'] <= 604800, 'Duration of the workout')
-    need(all(body.get(key) is None for key in _PROGRAM) and not body.get('live'), 'An own workout is not part of a program')
+    need(all(body.get(key) is None for key in _PROGRAM) and not body.get('live'), 'This workout is not part of a program')
     sets = body.get('sets')
     need(isinstance(sets, list) and 1 <= len(sets) <= MOST_SETS, 'A workout has 1 to %d sets' % MOST_SETS)
     for row in sets:
@@ -65,7 +65,7 @@ def tile(body, done=None):
             'title': body['title'], 'description': body.get('description') or '', 'assetId': body.get('assetId'),
             'chips': body.get('chips') or [{'label': 'Custom'}], 'completed': done is not None, 'coachId': None,
             'duration': body.get('duration') or 0, 'targetArea': body.get('targetArea'), 'level': body.get('level') or '',
-            'isActiveRecovery': False, 'lastCompletedAt': done, 'filterItemIds': []}
+            'isActiveRecovery': False, 'lastCompletedAt': done, 'filterItemIds': [], 'trainingTypeIds': body.get('trainingTypeIds') or []}
 
 
 def free_lift(ident):

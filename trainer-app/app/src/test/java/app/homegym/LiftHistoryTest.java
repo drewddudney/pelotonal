@@ -129,6 +129,23 @@ public class LiftHistoryTest {
         try {PiHistory.row("somebody-else","one",s);fail();}catch(java.io.IOException other){/* never another person's */}
     }
 
+    /** A long history is read in answers that are small enough for this trainer, each row once and in order. */
+    @Test public void aLongHistoryComesInSmallPages() throws Exception {
+        List<JSONObject> all=new ArrayList<>();
+        for(int i=0;i<1003;i++)all.add(new JSONObject().put("id","w"+i).put("userId","u").put("UTCTimestamp","2020-01-01T10:00:00Z").put("movementSets",new JSONArray()));
+        for(int total:new int[]{0,1,PiHistory.PAGE,PiHistory.PAGE+1,1003}) {
+            int[] largest={0};
+            List<Model.Record> rows=new PiHistory(null,"u","A").readPages((limit,offset)->{
+                largest[0]=Math.max(largest[0],limit);
+                return new JSONArray(all.subList(offset,Math.min(total,offset+limit)));
+            },()->total);
+            assertEquals(total,rows.size());
+            for(int i=0;i<total;i++)assertEquals("pi:u:w"+i,rows.get(i).id);
+            assertTrue("700 kB a workout, twice, and the heap is 48 MB",largest[0]<=20);
+        }
+        try {new PiHistory(null,"u","A").readPages((limit,offset)->new JSONArray(all.subList(0,5)),()->1003);fail();}
+        catch(java.io.IOException gaps){/* never half a history */}
+    }
     @Test public void heartCurveStaysSmall() throws Exception {
         List<long[]> beats=new ArrayList<>();
         for(int i=0;i<4000;i++)beats.add(new long[]{BEGAN+i*1000L,100+i%40});

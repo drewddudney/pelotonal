@@ -104,8 +104,8 @@ final class AccountScreen extends FrameLayout {
         } else {
             Look.round(a,this,Look.Mark.BACK,Look.SIDE,74,64,"Close profile",this::close);
             Look.button(a,this,"Edit Account",840,74,200,64,Look.FILL,()->{edit=true;render();});
-            String name=(data.first+" "+data.last).trim(),two=editor.initials(data);
-            Look.middle(this,two.isEmpty()?a.initials(member.name):two,470,92,140,140,54,Look.title(a),GymScreen.ink(accent)).setBackground(Look.shape(accent,70));
+            String name=(data.first+" "+data.last).trim();
+            Portrait.place(this,member.uid,editor.initials(),accent,470,92,140);
             Look.fit(Look.middle(this,name.isEmpty()?member.name:name,Look.SIDE,250,Look.WIDE,68,52,Look.heavy(a),Look.LABEL),Look.WIDE,52,.6f);
             Look.segments(a,this,new String[]{"Your Stats","About You"},about?1:0,300,346,480,64,i->{if(about!=(i==1)){about=i==1;render();}});
             y=about?editor.about(data,ready):stats();

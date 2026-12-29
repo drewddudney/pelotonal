@@ -19,6 +19,8 @@ final class Drawer {
         LiftControl motor();                   // null = no trainer on this screen
         ArmState arms();                       // null = none
         int color(String name);                // of this member of the household
+        String uid(String name);               // "" = nobody of the household
+        String initials(String name);
         void dim();                            // black screen until a touch; must end in onResume
         void hold();                           // an open workout goes to its pause page
         /** A workout that is logged by hand; the powered one keeps the screen on itself. */
@@ -223,7 +225,8 @@ final class Drawer {
             tile[3].show(online?"Connected":"No connection",online,!online);
             int w=WatchLink.get(a).linked(),s2=HeartStraps.get(a).connected();
             boolean ears=HeadsetDesk.get(a).heard();
-            tile[4].show(bluetoothLine(ears,w,s2),ears || w>0 || s2>0,false);
+            boolean radioOff=HeadsetDesk.get(a).radio()==HeadsetPort.Radio.OFF;
+            tile[4].show(radioOff?"Off":bluetoothLine(ears,w,s2),!radioOff && (ears || w>0 || s2>0),radioOff);
             tile[5].show("Brightness "+screen.brightness()+"%",false,false);
             if(update==null)return;
             update.show(updates.news().line(BuildConfig.VERSION_NAME),false,updates.news().step==UpdateNews.Step.NOT_INSTALLED);
@@ -341,11 +344,24 @@ final class Drawer {
     }
     private void cover(View page){uncover();whole=GymScreen.place(layer.stage,page,0,0,1080,1920);}
     private void uncover(){if(whole!=null)layer.stage.removeView(whole);whole=null;}
-    /** The Pelotonal watches link by themselves. Headphones and heart rate straps have pages of their own. */
+    /** Bluetooth on and off, and the Pelotonal watches, which link by themselves. Headphones and heart rate straps have pages of their own. */
     private void watches() {
         below(null);
-        FrameLayout p=page("Pelotonal watches");
-        Look.button(a,p,"Headphones",780,0,220,64,Look.FILL,this::headphones);
+        FrameLayout p=page("Bluetooth");
+        HeadsetDesk desk=HeadsetDesk.get(a);
+        TextView again=Look.button(a,p,"Restart",424,0,190,64,Look.FILL,()->bluetooth(desk::restart));
+        Look.button(a,p,"Headphones",630,0,224,64,Look.FILL,this::headphones);
+        Rows.OnOff power=GymScreen.place(p,new Rows.OnOff(a,"Bluetooth"),884,0,116,64);
+        Look.tap(a,power,"Bluetooth",32,()->{
+            if(desk.radio()==HeadsetPort.Radio.OFF)desk.turn(true);
+            else if(desk.radio()==HeadsetPort.Radio.ON)bluetooth(()->{
+                host.hold();                                   // the question covers the dial
+                FrameLayout ask=new FrameLayout(a);            // as a cover, so that it goes when weight comes on
+                cover(ask);
+                Look.ask(a,ask,"Turn Bluetooth off?","Watches, straps and headphones cannot connect until somebody turns it on here. The handles and the bar work without it.",
+                        new String[]{"Turn off"},i->bluetooth(()->desk.turn(false)),this::uncover);
+            });
+        });
         WatchRow[] rows=new WatchRow[WatchAssignments.SIZE];
         for(int i=0;i<rows.length;i++)rows[i]=new WatchRow(p,i,84+i*90);
         StrapRow strap=new StrapRow(p,84+rows.length*90);
@@ -354,10 +370,21 @@ final class Drawer {
             WatchCount c=WatchLink.get(a).count();
             int turn=WatchLink.get(a).turn();
             for(int i=0;i<rows.length;i++)rows[i].show(c.by[i],turn==1<<i);
+            HeadsetPort.Radio radio=desk.radio();
+            boolean on=radio==HeadsetPort.Radio.ON;
+            power.set(on);
             strap.show(HeartStraps.get(a).status(host.personId()),host.personName());
-            put(hint,hint(c));
+            again.setAlpha(on?1:.35f);
+            put(hint,radio==HeadsetPort.Radio.CHANGING?"One moment, Bluetooth is switching. This takes a few seconds."
+                    :radio==HeadsetPort.Radio.OFF?"Bluetooth is off. Watches, straps and headphones cannot connect. The handles and the bar work without it."
+                    :hint(c)+(c.why.isEmpty() && c.watches()==0?" If it does not come in, tap Restart.":""));
         };
         refresh.run();
+    }
+    /** Never with weight on: a watch may be what turns it off. */
+    private void bluetooth(Runnable r) {
+        if(weightOn()){tiles();say("Turn the weight off first.");return;}
+        r.run();
     }
     static String bluetoothLine(boolean ears,int watches,int straps) {
         java.util.ArrayList<String> parts=new java.util.ArrayList<>(3);
@@ -370,20 +397,21 @@ final class Drawer {
         if(c.by.length==0)return "No watches configured.";
         if(!c.why.isEmpty())return c.why+". Watches cannot link now.";
         int n=c.watches();
-        if(n==0)return "To link a watch, open Pelotonal on it near the trainer and choose which of these watches it is. It links by itself, without pairing.";
+        if(n==0)return "Watches link by themselves, only during a workout: start yours here and open Pelotonal on the watch.";
         if(c.by.length!=2)return n+" linked";
-        return n==1?"To link the other watch, open Pelotonal on it near the trainer."
+        return n==1?"To link a partner’s watch, add the partner to the workout and open Pelotonal on that watch."
                 :"Both watches are linked. In a partner workout each heart rate goes to its own profile, and the weight buttons work for whoever’s set it is.";
     }
-    /** One person: a letter on their color while their watch is here, on grey while it is not. */
+    /** One person: their picture, or a letter on their color. Dim, or on grey, while their watch is not here. */
     private final class WatchRow {
         private final int slot;
-        private final TextView face,title,line,state;
+        private final Portrait face;
+        private final TextView title,line,state;
         private String shown="";
         WatchRow(FrameLayout p,int wearer,int y) {
             slot=wearer;
             if(wearer>0)Look.line(p,84,y,Look.WIDE-84);
-            face=Look.middle(p,"",0,y+13,64,64,26,Look.title(a),Look.LABEL);
+            face=Portrait.place(p,"","",0,0,y+13,64);
             title=Look.words(p,"",84,y+11,680,36,27,Look.semi(a),Look.LABEL);
             line=Look.words(p,"",84,y+48,700,30,22,Look.medium(a),Look.SECOND);
             state=Look.right(p,"",800,y,200,90,24,Look.medium(a),Look.SECOND);
@@ -398,9 +426,7 @@ final class Drawer {
             String now=name+text+turn+color+(w!=null);
             if(now.equals(shown))return;
             shown=now;
-            put(face,assigned?name.substring(0,name.offsetByCodePoints(0,1)):"–");
-            face.setBackground(Look.shape(w!=null?color:Look.RAISED,32));
-            face.setTextColor(w!=null?GymScreen.ink(color):Look.SECOND);
+            face.show(assigned?host.uid(name):"",assigned?host.initials(name):"–",color,w==null);
             put(title,name+(turn?" · lifting now":""));
             put(line,text);
             put(state,!assigned?"Unassigned":w!=null?"Linked":"Not linked");

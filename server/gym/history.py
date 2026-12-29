@@ -11,11 +11,32 @@ from .checks import FREE_LIFTS, Damaged, Missing, number, pages, stamp, when
 from .summary import RECORD_MODES
 
 WEEK = dt.timedelta(days=7)
+# The list leaves out what only the page of one workout shows: a long history then comes in a third of the size.
+NOT_LISTED = {'workoutHeartRate', 'movementAdvancedMetrics', 'lastWorkoutSummary'}
+NOT_IN_GROUPS = {'bilateralMovementMetrics', 'movementMetricsDiff', 'movementMetricsSide1', 'movementMetricsSide2', 'timeTensionIndex'}
+NOT_IN_LINES = {'leftSideMovementSet', 'rightSideMovementSet', 'setMetrics', 'setMetricsSide1', 'setMetricsSide2', 'timeTensionIndex',
+                'totalConDuration', 'totalWorkImperial'}
+IN_A_CUE = ('id', 'userId', 'setActivityId', 'movementId', 'repNumber', 'feedback', 'triggeredAt', 'shownInSetSummary')
 
 
 def amount(row, key):
     value = row.get(key)
     return value if number(value) and value > 0 else 0
+
+
+def _without(row, keys):
+    return {key: value for key, value in row.items() if key not in keys}
+
+
+def _line(row):
+    cues = [{key: cue[key] for key in IN_A_CUE if key in cue} for cue in row.get('triggeredFeedback') or ()]
+    return dict(_without(row, NOT_IN_LINES), **({'triggeredFeedback': cues} if cues else {}))
+
+
+def _listed(whole):
+    groups = [dict(_without(group, NOT_IN_GROUPS), sets=[_line(line) for line in group['sets']])
+              for group in whole['movementSets']]
+    return dict(_without(whole, NOT_LISTED), movementSets=groups)
 
 
 def _better(held, value, at, **more):
@@ -36,7 +57,9 @@ class Entry:
             self._add(group)
 
     def _add(self, group):
-        lines = group['sets']
+        lines = [line for line in group['sets'] if line.get('beginTime')]        # an earlier workout also has the skipped ones
+        if not lines:
+            return
         move = self.moves.setdefault(group['movementId'], {
             'name': group['movementName'], 'sets': 0, 'reps': 0, 'seconds': 0, 'top': None, 'last': '', 'max': None,
             'newest': None, 'power': None, 'blocks': {}, 'machine': not group.get('offMachine')})
@@ -45,7 +68,7 @@ class Entry:
         block[0] += amount(group, 'totalVolume')
         for line in lines:
             at = line['endTime']
-            move['sets'] += len(line['associatedSetActivityIds'])
+            move['sets'] += len(line.get('associatedSetActivityIds') or [1])
             move['seconds'] += amount(line, 'duration')
             move['last'], block[1] = max(move['last'], at), max(block[1], at)
             if move['machine'] and not line.get('warmUp') and amount(line, 'weight'):
@@ -162,29 +185,31 @@ class History:
             held = self._kept.get(uid)
             if held and held[0] == key:
                 return held[1]
-            past = Past([Entry(row, lifts) for row, lifts in self.recordings.summaries(uid)])
-            self._kept[uid] = key, past
+            known = held[2] if held else {}
+            entries = {version: known[version] if found is None else Entry(*found)
+                       for version, found in self.recordings.summaries(uid, known).items()}
+            past = Past(entries.values())
+            self._kept[uid] = key, past, entries
         return past
 
-    def _whole(self, uid, entry):
-        found = self.recordings.summary(uid, entry.id)
+    def _whole(self, uid, entry, heart=False):
+        found = self.recordings.summary(uid, entry.id, heart)
         if found is None:
             raise Damaged('A finished workout is missing')
         return found
 
     def page(self, uid, headers):
-        """A page of the history list, without the single heart rates."""
+        """A page of the history list."""
         entries = self.past(uid).entries
         limit, offset = pages(headers)
-        rows = [{key: value for key, value in self._whole(uid, entry).items() if key != 'workoutHeartRate'}
-                for entry in entries[offset:offset + limit]]
+        rows = [_listed(self._whole(uid, entry)) for entry in entries[offset:offset + limit]]
         return rows, {'pg-total': str(len(entries)), 'pg-limit': str(limit), 'pg-offset': str(offset)}
 
     def one(self, uid, ident):
         entry = self.past(uid).by_id.get(ident)
         if entry is None:
             raise Missing('No such workout')
-        return self._whole(uid, entry)
+        return self._whole(uid, entry, heart=True)
 
     def heart(self, uid, ident):
         found = self.one(uid, ident).get('workoutHeartRate')
@@ -196,7 +221,10 @@ class History:
         """A page of the workouts with one movement: only what was done with it."""
         entries = self.past(uid).by_movement.get(ident, [])
         limit, offset = pages(headers)
-        rows = [{'movementSets': [group for group in self._whole(uid, entry)['movementSets'] if group['movementId'] == ident]}
-                for entry in entries[offset:offset + limit]]
+        rows = []
+        for entry in entries[offset:offset + limit]:
+            whole = self._whole(uid, entry)
+            rows.append({'movementSets': [group for group in whole['movementSets'] if group['movementId'] == ident],
+                         **({'source': whole['source']} if 'source' in whole else {})})
         return rows, {'pg-total': str(len(entries)), 'pg-limit': str(limit), 'pg-offset': str(offset)}
 

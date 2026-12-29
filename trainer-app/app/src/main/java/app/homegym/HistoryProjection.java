@@ -51,6 +51,22 @@ final class HistoryProjection {
         return index>=0 && member.profileId.equals(saved.profileIds[index])?index:-1;
     }
 
+    /** Names can change hands. Only the saved lifter may supply a current label and portrait. */
+    static final class Label {
+        final String uid,name;
+        private Label(String uid,String name){this.uid=uid;this.name=name;}
+    }
+
+    static Label label(Household home,String uid,String savedName) {
+        if(home!=null)for(Household.Member m:home.members)if(m.uid.equals(uid))return new Label(m.uid,m.name);
+        return new Label("",savedName);
+    }
+
+    static Label label(Household home,Record saved,int index) {
+        if(home!=null)for(Household.Member m:home.members)if(owner(m,saved)==index)return new Label(m.uid,m.name);
+        return new Label("",saved.owners[index]);
+    }
+
     static Record forMember(Household.Member member,Record saved) {
         if(!saved.recording || !saved.complete())return null;
         int owner=owner(member,saved);

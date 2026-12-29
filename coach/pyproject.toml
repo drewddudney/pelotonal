@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "workout-mcp"
+version = "0.2.0"
+description = "MCP server for a self-hosted strength-trainer companion API: training history and Daily Lift plans that never set weights."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+
+[project.scripts]
+workout-mcp = "workout_mcp.__main__:main"
+workout-mcp-daily = "workout_mcp.daily:main"
+
+[tool.setuptools]
+packages = ["workout_mcp"]

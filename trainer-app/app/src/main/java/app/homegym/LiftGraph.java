@@ -13,15 +13,19 @@ final class LiftGraph {
     // ---------------------------------------------------------------- heart rate
 
     static final String[] ZONES={"","Easy","Steady","Moderate","Hard","Max"};
-    private static final int HIGHEST=185;              // estimated highest heart rate; the zones are 50, 60, 70, 80, 90 % of it
+    private static final int HIGHEST=185;              // estimated highest heart rate
+    /** Where zones 1 to 5 begin, as shares of it: the bike's, the iPhone's and the Watch's rule, so "Zone 3" means the same everywhere. */
+    private static final float[] FLOORS={.5f,.65f,.75f,.85f,.95f,1.05f};
     /** 1.0 to 5.99: the zone and how far into it. 0 = no heart rate. */
     static float zone(int bpm) {
         if(bpm<=0)return 0;
         float share=bpm/(float)HIGHEST;
-        return share<.5f?1:Math.min(5.99f,1+(share-.5f)*10);
+        for(int z=5;z>0;z--)if(share>=FLOORS[z-1])return Math.min(z+.99f,z+(share-FLOORS[z-1])/(FLOORS[z]-FLOORS[z-1]));
+        return 1;
     }
+    /** Their colours, too, are the family's. */
     static int zoneColor(int zone) {
-        return zone>=5?LiftHud.HOT:zone==4?0xffff9f3a:zone==3?0xff7ce38b:zone==2?LiftHud.ICE:zone==1?LiftHud.SOFT:0xffff6b7a;
+        return zone>=5?0xffff4d49:zone==4?0xffffa416:zone==3?0xffffd449:zone==2?0xff38ef97:zone==1?0xff50a5ff:0xffff6b7a;
     }
     // One per size: the tablet draws a path at its own size first, so a small one scaled up is only a blur.
     private static final java.util.Map<Integer,Path> HEARTS=new java.util.HashMap<>();

@@ -1,0 +1,5210 @@
+{
+ "about": "Weekly challenges, shared by the bike (ChallengeRulesTest.java) and RideCore (ChallengesTests.swift). Inputs are hand-written; every \"expect\" and \"seeds\" entry is what ChallengeRules.java computes. Times are UTC; weeks are America/New_York.",
+ "riders": [
+  "Alex",
+  "Sam"
+ ],
+ "seeds": [
+  {
+   "week": "2026-W42",
+   "seed": "4e11701d5c713820",
+   "next": [
+    "fc9517efc53f885a",
+    "e928d752ea622cfd",
+    "f600179ffc3bdae5"
+   ],
+   "pick3": 0,
+   "pick4": 1,
+   "pick2": 1
+  },
+  {
+   "week": "2026-W43",
+   "seed": "4e11711d5c7139d3",
+   "next": [
+    "9720a47348b9092d",
+    "47f825deadd66e1c",
+    "4a0c2e33591e8610"
+   ],
+   "pick3": 2,
+   "pick4": 0,
+   "pick2": 0
+  },
+  {
+   "week": "2026-W44",
+   "seed": "4e11761d5c714252",
+   "next": [
+    "f545e0380a5bead0",
+    "ab9cf31981ac56c5",
+    "7c6f5e60f5ebc7e4"
+   ],
+   "pick3": 0,
+   "pick4": 1,
+   "pick2": 0
+  },
+  {
+   "week": "2026-W45",
+   "seed": "4e11771d5c714405",
+   "next": [
+    "feef053b3744a086",
+    "8fd253df770f7b27",
+    "60b72dbfa54d8e0e"
+   ],
+   "pick3": 2,
+   "pick4": 3,
+   "pick2": 0
+  },
+  {
+   "week": "2026-W53",
+   "seed": "4e14f91d5c7456c2",
+   "next": [
+    "94e4e62011663e38",
+    "59650a0b3a422004",
+    "bcb5e11ee9d4ca7b"
+   ],
+   "pick3": 2,
+   "pick4": 0,
+   "pick2": 1
+  },
+  {
+   "week": "2027-W01",
+   "seed": "e4c06409eae1af26",
+   "next": [
+    "a8e6d742aafac9b5",
+    "aaf252615b467970",
+    "2b66cde53c7298e6"
+   ],
+   "pick3": 2,
+   "pick4": 0,
+   "pick2": 0
+  },
+  {
+   "week": "2027-W10",
+   "seed": "e4bd5f09eadf70d0",
+   "next": [
+    "d3b65ceb79100ed8",
+    "5790e183cd7b8047",
+    "c81f7b2ef3cfa735"
+   ],
+   "pick3": 1,
+   "pick4": 3,
+   "pick2": 1
+  }
+ ],
+ "cases": [
+  {
+   "name": "before the first challenge week there are none",
+   "monday": "2026-10-05",
+   "now": "2026-10-08T16:00:00Z",
+   "rides": [
+    {
+     "id": "h01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-09-22T22:00:00Z"
+    },
+    {
+     "id": "h02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11907.536,
+     "completedAt": "2026-09-23T11:00:00Z",
+     "zoneMs": [
+      300000,
+      480000,
+      720000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 15456.14,
+     "completedAt": "2026-09-25T23:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      480000,
+      120000,
+      0
+     ]
+    },
+    {
+     "id": "h04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10120.092,
+     "completedAt": "2026-09-27T13:00:00Z"
+    },
+    {
+     "id": "h05",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23000.208,
+     "completedAt": "2026-09-29T22:00:00Z"
+    },
+    {
+     "id": "h06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 13800.125,
+     "completedAt": "2026-09-30T11:00:00Z",
+     "zoneMs": [
+      360000,
+      600000,
+      840000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h07",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 8411.505,
+     "completedAt": "2026-10-01T22:00:00Z"
+    },
+    {
+     "id": "h08",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7780.642,
+     "completedAt": "2026-10-02T23:00:00Z"
+    },
+    {
+     "id": "h09",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 26811.671,
+     "completedAt": "2026-10-03T14:00:00Z",
+     "zoneMs": [
+      720000,
+      1200000,
+      1320000,
+      300000,
+      60000
+     ]
+    },
+    {
+     "id": "h10",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16402.434,
+     "completedAt": "2026-10-04T12:00:00Z"
+    },
+    {
+     "id": "h11",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17979.591,
+     "completedAt": "2026-10-06T22:00:00Z"
+    },
+    {
+     "id": "h12",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11986.394,
+     "completedAt": "2026-10-07T11:00:00Z",
+     "zoneMs": [
+      240000,
+      540000,
+      780000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "h13",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10777.24,
+     "completedAt": "2026-10-08T22:00:00Z"
+    },
+    {
+     "id": "h14",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18334.452,
+     "completedAt": "2026-10-10T13:00:00Z"
+    },
+    {
+     "id": "h15",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13326.978,
+     "completedAt": "2026-10-11T21:00:00Z"
+    },
+    {
+     "id": "hqa",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 5400000,
+     "measuredMs": 5292000,
+     "distanceMeters": 52046.185,
+     "completedAt": "2026-10-09T16:00:00Z",
+     "qa": true
+    }
+   ],
+   "expect": {
+    "week": "2026-W41",
+    "startMs": 1791172800000,
+    "endMs": 1791777600000,
+    "challenges": [],
+    "progress": [],
+    "rewards": [],
+    "notes": [],
+    "bonus": {},
+    "past": [],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 0
+     },
+     "ties": 0,
+     "coopDone": 0,
+     "coopTotal": 0
+    }
+   }
+  },
+  {
+   "name": "first week, Wednesday: seeded set from late-September history",
+   "monday": "2026-10-12",
+   "now": "2026-10-15T00:00:00Z",
+   "rides": [
+    {
+     "id": "h01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-09-22T22:00:00Z"
+    },
+    {
+     "id": "h02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11907.536,
+     "completedAt": "2026-09-23T11:00:00Z",
+     "zoneMs": [
+      300000,
+      480000,
+      720000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 15456.14,
+     "completedAt": "2026-09-25T23:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      480000,
+      120000,
+      0
+     ]
+    },
+    {
+     "id": "h04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10120.092,
+     "completedAt": "2026-09-27T13:00:00Z"
+    },
+    {
+     "id": "h05",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23000.208,
+     "completedAt": "2026-09-29T22:00:00Z"
+    },
+    {
+     "id": "h06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 13800.125,
+     "completedAt": "2026-09-30T11:00:00Z",
+     "zoneMs": [
+      360000,
+      600000,
+      840000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h07",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 8411.505,
+     "completedAt": "2026-10-01T22:00:00Z"
+    },
+    {
+     "id": "h08",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7780.642,
+     "completedAt": "2026-10-02T23:00:00Z"
+    },
+    {
+     "id": "h09",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 26811.671,
+     "completedAt": "2026-10-03T14:00:00Z",
+     "zoneMs": [
+      720000,
+      1200000,
+      1320000,
+      300000,
+      60000
+     ]
+    },
+    {
+     "id": "h10",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16402.434,
+     "completedAt": "2026-10-04T12:00:00Z"
+    },
+    {
+     "id": "h11",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17979.591,
+     "completedAt": "2026-10-06T22:00:00Z"
+    },
+    {
+     "id": "h12",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11986.394,
+     "completedAt": "2026-10-07T11:00:00Z",
+     "zoneMs": [
+      240000,
+      540000,
+      780000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "h13",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10777.24,
+     "completedAt": "2026-10-08T22:00:00Z"
+    },
+    {
+     "id": "h14",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18334.452,
+     "completedAt": "2026-10-10T13:00:00Z"
+    },
+    {
+     "id": "h15",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13326.978,
+     "completedAt": "2026-10-11T21:00:00Z"
+    },
+    {
+     "id": "hqa",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 5400000,
+     "measuredMs": 5292000,
+     "distanceMeters": 52046.185,
+     "completedAt": "2026-10-09T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17874.447,
+     "completedAt": "2026-10-12T22:00:00Z",
+     "zoneMs": [
+      480000,
+      840000,
+      900000,
+      180000,
+      0
+     ]
+    },
+    {
+     "id": "a02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 14076.127,
+     "completedAt": "2026-10-13T11:00:00Z",
+     "zoneMs": [
+      300000,
+      600000,
+      960000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "a03",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13090.404,
+     "completedAt": "2026-10-13T23:00:00Z"
+    },
+    {
+     "id": "a04",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7833.214,
+     "completedAt": "2026-10-14T00:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a06",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 25011.083,
+     "completedAt": "2026-10-15T10:00:00Z",
+     "zoneMs": [
+      600000,
+      1080000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "a07",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-16T01:00:00Z"
+    },
+    {
+     "id": "a08",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 900000,
+     "measuredMs": 882000,
+     "distanceMeters": 6348.057,
+     "completedAt": "2026-10-16T02:00:00Z"
+    },
+    {
+     "id": "aqa",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 7200000,
+     "measuredMs": 7056000,
+     "distanceMeters": 78857.856,
+     "completedAt": "2026-10-15T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a09",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 25076.798,
+     "completedAt": "2026-10-17T13:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      1500000,
+      480000,
+      120000
+     ]
+    },
+    {
+     "id": "a10",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20581.9,
+     "completedAt": "2026-10-18T20:00:00Z"
+    },
+    {
+     "id": "a11",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 480000,
+     "measuredMs": 470400,
+     "distanceMeters": 2944.027,
+     "completedAt": "2026-10-19T03:30:00Z"
+    }
+   ],
+   "months": [
+    "2026-10"
+   ],
+   "expect": {
+    "week": "2026-W42",
+    "startMs": 1791777600000,
+    "endMs": 1792382400000,
+    "challenges": [
+     {
+      "id": "2026-W42/coop",
+      "slot": "coop",
+      "type": "coop-minutes",
+      "kind": "coop",
+      "title": "Ride 195 minutes together",
+      "detail": "Combined, any kind of ride · your usual is about 176 min a week",
+      "target": 195,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W42/h2h",
+      "slot": "h2h",
+      "type": "h2h-longest",
+      "kind": "h2h",
+      "title": "Longest single ride, vs your usual",
+      "detail": "Your usual ride: Alex 38 min · Sam 32 min",
+      "target": 0,
+      "targets": {},
+      "baselines": {
+       "Alex": 2287500,
+       "Sam": 1928571
+      }
+     },
+     {
+      "id": "2026-W42/wild",
+      "slot": "wild",
+      "type": "wild-streak",
+      "kind": "coop",
+      "title": "Both ride 2 days in a row",
+      "detail": "A day counts with 10+ minutes",
+      "target": 0,
+      "targets": {
+       "Alex": 2,
+       "Sam": 2
+      },
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W42/coop",
+      "values": {
+       "Alex": 4200000,
+       "Sam": 6300000
+      },
+      "relative": {},
+      "combined": 175,
+      "status": "open",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "175 of 195 min",
+      "state": "Together",
+      "percent": 89
+     },
+     {
+      "id": "2026-W42/h2h",
+      "values": {
+       "Alex": 2400000,
+       "Sam": 3000000
+      },
+      "relative": {
+       "Alex": 1049,
+       "Sam": 1555
+      },
+      "combined": 0,
+      "status": "open",
+      "leader": "Sam",
+      "winner": "",
+      "doneAt": 0,
+      "line": "Alex 104% · Sam 155%",
+      "state": "Sam leads",
+      "percent": 40
+     },
+     {
+      "id": "2026-W42/wild",
+      "values": {
+       "Alex": 2,
+       "Sam": 2
+      },
+      "relative": {},
+      "combined": 0,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1791975600000,
+      "line": "Alex 2/2 · Sam 2/2",
+      "state": "Done",
+      "percent": 100
+     }
+    ],
+    "rewards": [
+     {
+      "id": "2026-W42/wild/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1791975600000
+     },
+     {
+      "id": "2026-W42/wild/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1791975600000
+     }
+    ],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W42",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Ride 195 minutes together · Longest single ride, vs your usual · Both ride 2 days in a row",
+      "at": 1791777600000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-lead-2026-W42-h2h-a02",
+      "rider": "Sam",
+      "title": "Sam just took the lead on Longest single ride, vs your usual",
+      "body": "Alex 104% · Sam 108% · ends Sunday",
+      "at": 1791889200000,
+      "rideId": "a02"
+     },
+     {
+      "recordName": "event-challenge-done-2026-W42-wild",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Both ride 2 days in a row · +5 bonus pts each",
+      "at": 1791975600000,
+      "rideId": ""
+     }
+    ],
+    "bonus": {
+     "2026-10": {
+      "Alex": 50,
+      "Sam": 50
+     }
+    },
+    "past": [],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 0
+     },
+     "ties": 0,
+     "coopDone": 0,
+     "coopTotal": 0
+    }
+   }
+  },
+  {
+   "name": "first week, finished: results, rewards and notes",
+   "monday": "2026-10-12",
+   "now": "2026-10-19T10:00:00Z",
+   "rides": [
+    {
+     "id": "h01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-09-22T22:00:00Z"
+    },
+    {
+     "id": "h02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11907.536,
+     "completedAt": "2026-09-23T11:00:00Z",
+     "zoneMs": [
+      300000,
+      480000,
+      720000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 15456.14,
+     "completedAt": "2026-09-25T23:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      480000,
+      120000,
+      0
+     ]
+    },
+    {
+     "id": "h04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10120.092,
+     "completedAt": "2026-09-27T13:00:00Z"
+    },
+    {
+     "id": "h05",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23000.208,
+     "completedAt": "2026-09-29T22:00:00Z"
+    },
+    {
+     "id": "h06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 13800.125,
+     "completedAt": "2026-09-30T11:00:00Z",
+     "zoneMs": [
+      360000,
+      600000,
+      840000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h07",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 8411.505,
+     "completedAt": "2026-10-01T22:00:00Z"
+    },
+    {
+     "id": "h08",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7780.642,
+     "completedAt": "2026-10-02T23:00:00Z"
+    },
+    {
+     "id": "h09",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 26811.671,
+     "completedAt": "2026-10-03T14:00:00Z",
+     "zoneMs": [
+      720000,
+      1200000,
+      1320000,
+      300000,
+      60000
+     ]
+    },
+    {
+     "id": "h10",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16402.434,
+     "completedAt": "2026-10-04T12:00:00Z"
+    },
+    {
+     "id": "h11",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17979.591,
+     "completedAt": "2026-10-06T22:00:00Z"
+    },
+    {
+     "id": "h12",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11986.394,
+     "completedAt": "2026-10-07T11:00:00Z",
+     "zoneMs": [
+      240000,
+      540000,
+      780000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "h13",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10777.24,
+     "completedAt": "2026-10-08T22:00:00Z"
+    },
+    {
+     "id": "h14",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18334.452,
+     "completedAt": "2026-10-10T13:00:00Z"
+    },
+    {
+     "id": "h15",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13326.978,
+     "completedAt": "2026-10-11T21:00:00Z"
+    },
+    {
+     "id": "hqa",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 5400000,
+     "measuredMs": 5292000,
+     "distanceMeters": 52046.185,
+     "completedAt": "2026-10-09T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17874.447,
+     "completedAt": "2026-10-12T22:00:00Z",
+     "zoneMs": [
+      480000,
+      840000,
+      900000,
+      180000,
+      0
+     ]
+    },
+    {
+     "id": "a02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 14076.127,
+     "completedAt": "2026-10-13T11:00:00Z",
+     "zoneMs": [
+      300000,
+      600000,
+      960000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "a03",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13090.404,
+     "completedAt": "2026-10-13T23:00:00Z"
+    },
+    {
+     "id": "a04",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7833.214,
+     "completedAt": "2026-10-14T00:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a06",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 25011.083,
+     "completedAt": "2026-10-15T10:00:00Z",
+     "zoneMs": [
+      600000,
+      1080000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "a07",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-16T01:00:00Z"
+    },
+    {
+     "id": "a08",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 900000,
+     "measuredMs": 882000,
+     "distanceMeters": 6348.057,
+     "completedAt": "2026-10-16T02:00:00Z"
+    },
+    {
+     "id": "aqa",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 7200000,
+     "measuredMs": 7056000,
+     "distanceMeters": 78857.856,
+     "completedAt": "2026-10-15T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a09",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 25076.798,
+     "completedAt": "2026-10-17T13:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      1500000,
+      480000,
+      120000
+     ]
+    },
+    {
+     "id": "a10",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20581.9,
+     "completedAt": "2026-10-18T20:00:00Z"
+    },
+    {
+     "id": "a11",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 480000,
+     "measuredMs": 470400,
+     "distanceMeters": 2944.027,
+     "completedAt": "2026-10-19T03:30:00Z"
+    }
+   ],
+   "months": [
+    "2026-10"
+   ],
+   "expect": {
+    "week": "2026-W42",
+    "startMs": 1791777600000,
+    "endMs": 1792382400000,
+    "challenges": [
+     {
+      "id": "2026-W42/coop",
+      "slot": "coop",
+      "type": "coop-minutes",
+      "kind": "coop",
+      "title": "Ride 195 minutes together",
+      "detail": "Combined, any kind of ride · your usual is about 176 min a week",
+      "target": 195,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W42/h2h",
+      "slot": "h2h",
+      "type": "h2h-longest",
+      "kind": "h2h",
+      "title": "Longest single ride, vs your usual",
+      "detail": "Your usual ride: Alex 38 min · Sam 32 min",
+      "target": 0,
+      "targets": {},
+      "baselines": {
+       "Alex": 2287500,
+       "Sam": 1928571
+      }
+     },
+     {
+      "id": "2026-W42/wild",
+      "slot": "wild",
+      "type": "wild-streak",
+      "kind": "coop",
+      "title": "Both ride 2 days in a row",
+      "detail": "A day counts with 10+ minutes",
+      "target": 0,
+      "targets": {
+       "Alex": 2,
+       "Sam": 2
+      },
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W42/coop",
+      "values": {
+       "Alex": 11100000,
+       "Sam": 12180000
+      },
+      "relative": {},
+      "combined": 388,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1792058400000,
+      "line": "388 of 195 min",
+      "state": "Done",
+      "percent": 100
+     },
+     {
+      "id": "2026-W42/h2h",
+      "values": {
+       "Alex": 3300000,
+       "Sam": 3600000
+      },
+      "relative": {
+       "Alex": 1442,
+       "Sam": 1866
+      },
+      "combined": 0,
+      "status": "won",
+      "leader": "Sam",
+      "winner": "Sam",
+      "doneAt": 0,
+      "line": "Alex 144% · Sam 186%",
+      "state": "Sam won",
+      "percent": 43
+     },
+     {
+      "id": "2026-W42/wild",
+      "values": {
+       "Alex": 2,
+       "Sam": 3
+      },
+      "relative": {},
+      "combined": 0,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1791975600000,
+      "line": "Alex 2/2 · Sam 2/2",
+      "state": "Done",
+      "percent": 100
+     }
+    ],
+    "rewards": [
+     {
+      "id": "2026-W42/coop/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1792058400000
+     },
+     {
+      "id": "2026-W42/coop/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1792058400000
+     },
+     {
+      "id": "2026-W42/h2h/Sam",
+      "rider": "Sam",
+      "bonus": 100,
+      "at": 1792382399999
+     },
+     {
+      "id": "2026-W42/wild/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1791975600000
+     },
+     {
+      "id": "2026-W42/wild/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1791975600000
+     }
+    ],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W42",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Ride 195 minutes together · Longest single ride, vs your usual · Both ride 2 days in a row",
+      "at": 1791777600000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-lead-2026-W42-h2h-a02",
+      "rider": "Sam",
+      "title": "Sam just took the lead on Longest single ride, vs your usual",
+      "body": "Alex 104% · Sam 108% · ends Sunday",
+      "at": 1791889200000,
+      "rideId": "a02"
+     },
+     {
+      "recordName": "event-challenge-done-2026-W42-wild",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Both ride 2 days in a row · +5 bonus pts each",
+      "at": 1791975600000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-done-2026-W42-coop",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Ride 195 minutes together · +5 bonus pts each",
+      "at": 1792058400000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-result-2026-W42-h2h",
+      "rider": "Sam",
+      "title": "Sam won Longest single ride, vs your usual",
+      "body": "Alex 144% · Sam 186% · +10 bonus pts to Sam",
+      "at": 1792382399999,
+      "rideId": ""
+     }
+    ],
+    "bonus": {
+     "2026-10": {
+      "Alex": 100,
+      "Sam": 200
+     }
+    },
+    "past": [
+     {
+      "week": "2026-W42",
+      "states": [
+       "coop-minutes done",
+       "h2h-longest won Sam",
+       "wild-streak done"
+      ]
+     }
+    ],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 1
+     },
+     "ties": 0,
+     "coopDone": 2,
+     "coopTotal": 2
+    }
+   }
+  },
+  {
+   "name": "second week, seeded, mid-week",
+   "monday": "2026-10-19",
+   "now": "2026-10-23T16:00:00Z",
+   "rides": [
+    {
+     "id": "h01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-09-22T22:00:00Z"
+    },
+    {
+     "id": "h02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11907.536,
+     "completedAt": "2026-09-23T11:00:00Z",
+     "zoneMs": [
+      300000,
+      480000,
+      720000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 15456.14,
+     "completedAt": "2026-09-25T23:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      480000,
+      120000,
+      0
+     ]
+    },
+    {
+     "id": "h04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10120.092,
+     "completedAt": "2026-09-27T13:00:00Z"
+    },
+    {
+     "id": "h05",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23000.208,
+     "completedAt": "2026-09-29T22:00:00Z"
+    },
+    {
+     "id": "h06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 13800.125,
+     "completedAt": "2026-09-30T11:00:00Z",
+     "zoneMs": [
+      360000,
+      600000,
+      840000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h07",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 8411.505,
+     "completedAt": "2026-10-01T22:00:00Z"
+    },
+    {
+     "id": "h08",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7780.642,
+     "completedAt": "2026-10-02T23:00:00Z"
+    },
+    {
+     "id": "h09",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 26811.671,
+     "completedAt": "2026-10-03T14:00:00Z",
+     "zoneMs": [
+      720000,
+      1200000,
+      1320000,
+      300000,
+      60000
+     ]
+    },
+    {
+     "id": "h10",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16402.434,
+     "completedAt": "2026-10-04T12:00:00Z"
+    },
+    {
+     "id": "h11",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17979.591,
+     "completedAt": "2026-10-06T22:00:00Z"
+    },
+    {
+     "id": "h12",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11986.394,
+     "completedAt": "2026-10-07T11:00:00Z",
+     "zoneMs": [
+      240000,
+      540000,
+      780000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "h13",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10777.24,
+     "completedAt": "2026-10-08T22:00:00Z"
+    },
+    {
+     "id": "h14",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18334.452,
+     "completedAt": "2026-10-10T13:00:00Z"
+    },
+    {
+     "id": "h15",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13326.978,
+     "completedAt": "2026-10-11T21:00:00Z"
+    },
+    {
+     "id": "hqa",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 5400000,
+     "measuredMs": 5292000,
+     "distanceMeters": 52046.185,
+     "completedAt": "2026-10-09T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17874.447,
+     "completedAt": "2026-10-12T22:00:00Z",
+     "zoneMs": [
+      480000,
+      840000,
+      900000,
+      180000,
+      0
+     ]
+    },
+    {
+     "id": "a02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 14076.127,
+     "completedAt": "2026-10-13T11:00:00Z",
+     "zoneMs": [
+      300000,
+      600000,
+      960000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "a03",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13090.404,
+     "completedAt": "2026-10-13T23:00:00Z"
+    },
+    {
+     "id": "a04",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7833.214,
+     "completedAt": "2026-10-14T00:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a06",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 25011.083,
+     "completedAt": "2026-10-15T10:00:00Z",
+     "zoneMs": [
+      600000,
+      1080000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "a07",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-16T01:00:00Z"
+    },
+    {
+     "id": "a08",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 900000,
+     "measuredMs": 882000,
+     "distanceMeters": 6348.057,
+     "completedAt": "2026-10-16T02:00:00Z"
+    },
+    {
+     "id": "aqa",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 7200000,
+     "measuredMs": 7056000,
+     "distanceMeters": 78857.856,
+     "completedAt": "2026-10-15T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a09",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 25076.798,
+     "completedAt": "2026-10-17T13:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      1500000,
+      480000,
+      120000
+     ]
+    },
+    {
+     "id": "a10",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20581.9,
+     "completedAt": "2026-10-18T20:00:00Z"
+    },
+    {
+     "id": "a11",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 480000,
+     "measuredMs": 470400,
+     "distanceMeters": 2944.027,
+     "completedAt": "2026-10-19T03:30:00Z"
+    },
+    {
+     "id": "b01",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16612.722,
+     "completedAt": "2026-10-19T11:00:00Z"
+    },
+    {
+     "id": "b02",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23131.638,
+     "completedAt": "2026-10-20T22:00:00Z"
+    },
+    {
+     "id": "b03",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18925.885,
+     "completedAt": "2026-10-20T11:00:00Z",
+     "zoneMs": [
+      360000,
+      720000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b04",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10842.955,
+     "completedAt": "2026-10-21T22:00:00Z"
+    },
+    {
+     "id": "b05",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 9922.947,
+     "completedAt": "2026-10-21T23:00:00Z"
+    },
+    {
+     "id": "b06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 12144.11,
+     "completedAt": "2026-10-22T11:00:00Z"
+    },
+    {
+     "id": "b07",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 4200000,
+     "measuredMs": 4116000,
+     "distanceMeters": 32752.296,
+     "completedAt": "2026-10-24T14:00:00Z",
+     "zoneMs": [
+      600000,
+      1500000,
+      1680000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b08",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 23420.783,
+     "completedAt": "2026-10-25T13:00:00Z"
+    }
+   ],
+   "months": [
+    "2026-10"
+   ],
+   "expect": {
+    "week": "2026-W43",
+    "startMs": 1792382400000,
+    "endMs": 1792987200000,
+    "challenges": [
+     {
+      "id": "2026-W43/coop",
+      "slot": "coop",
+      "type": "coop-miles",
+      "kind": "coop",
+      "title": "Ride 67 miles together",
+      "detail": "Combined measured miles · your usual is about 60.85 mi a week",
+      "target": 6700,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W43/h2h",
+      "slot": "h2h",
+      "type": "h2h-minutes",
+      "kind": "h2h",
+      "title": "Most minutes, vs your usual",
+      "detail": "Your usual week: Alex 122 min · Sam 107 min",
+      "target": 0,
+      "targets": {},
+      "baselines": {
+       "Alex": 7320000,
+       "Sam": 6420000
+      }
+     },
+     {
+      "id": "2026-W43/wild",
+      "slot": "wild",
+      "type": "wild-zone",
+      "kind": "coop",
+      "title": "Hold Zone 3+ for 50 minutes together",
+      "detail": "Heart rate in zones 3 to 5 · your usual is about 47 min a week",
+      "target": 50,
+      "targets": {},
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W43/coop",
+      "values": {
+       "Alex": 2111,
+       "Sam": 3579
+      },
+      "relative": {},
+      "combined": 5690,
+      "status": "open",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "56.90 of 67 mi",
+      "state": "Together",
+      "percent": 84
+     },
+     {
+      "id": "2026-W43/h2h",
+      "values": {
+       "Alex": 4500000,
+       "Sam": 8400000
+      },
+      "relative": {
+       "Alex": 614,
+       "Sam": 1308
+      },
+      "combined": 0,
+      "status": "open",
+      "leader": "Sam",
+      "winner": "",
+      "doneAt": 0,
+      "line": "Alex 61% · Sam 130%",
+      "state": "Sam leads",
+      "percent": 31
+     },
+     {
+      "id": "2026-W43/wild",
+      "values": {
+       "Alex": 0,
+       "Sam": 1620000
+      },
+      "relative": {},
+      "combined": 27,
+      "status": "open",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "27 of 50 min",
+      "state": "Together",
+      "percent": 54
+     }
+    ],
+    "rewards": [],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W43",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Ride 67 miles together · Most minutes, vs your usual · Hold Zone 3+ for 50 minutes together",
+      "at": 1792382400000,
+      "rideId": ""
+     }
+    ],
+    "bonus": {
+     "2026-10": {
+      "Alex": 100,
+      "Sam": 200
+     }
+    },
+    "past": [
+     {
+      "week": "2026-W42",
+      "states": [
+       "coop-minutes done",
+       "h2h-longest won Sam",
+       "wild-streak done"
+      ]
+     }
+    ],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 1
+     },
+     "ties": 0,
+     "coopDone": 2,
+     "coopTotal": 2
+    }
+   }
+  },
+  {
+   "name": "forced: minutes, minutes vs usual, zone",
+   "monday": "2026-10-19",
+   "now": "2026-10-26T05:00:00Z",
+   "rides": [
+    {
+     "id": "h01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-09-22T22:00:00Z"
+    },
+    {
+     "id": "h02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11907.536,
+     "completedAt": "2026-09-23T11:00:00Z",
+     "zoneMs": [
+      300000,
+      480000,
+      720000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 15456.14,
+     "completedAt": "2026-09-25T23:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      480000,
+      120000,
+      0
+     ]
+    },
+    {
+     "id": "h04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10120.092,
+     "completedAt": "2026-09-27T13:00:00Z"
+    },
+    {
+     "id": "h05",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23000.208,
+     "completedAt": "2026-09-29T22:00:00Z"
+    },
+    {
+     "id": "h06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 13800.125,
+     "completedAt": "2026-09-30T11:00:00Z",
+     "zoneMs": [
+      360000,
+      600000,
+      840000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h07",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 8411.505,
+     "completedAt": "2026-10-01T22:00:00Z"
+    },
+    {
+     "id": "h08",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7780.642,
+     "completedAt": "2026-10-02T23:00:00Z"
+    },
+    {
+     "id": "h09",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 26811.671,
+     "completedAt": "2026-10-03T14:00:00Z",
+     "zoneMs": [
+      720000,
+      1200000,
+      1320000,
+      300000,
+      60000
+     ]
+    },
+    {
+     "id": "h10",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16402.434,
+     "completedAt": "2026-10-04T12:00:00Z"
+    },
+    {
+     "id": "h11",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17979.591,
+     "completedAt": "2026-10-06T22:00:00Z"
+    },
+    {
+     "id": "h12",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11986.394,
+     "completedAt": "2026-10-07T11:00:00Z",
+     "zoneMs": [
+      240000,
+      540000,
+      780000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "h13",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10777.24,
+     "completedAt": "2026-10-08T22:00:00Z"
+    },
+    {
+     "id": "h14",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18334.452,
+     "completedAt": "2026-10-10T13:00:00Z"
+    },
+    {
+     "id": "h15",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13326.978,
+     "completedAt": "2026-10-11T21:00:00Z"
+    },
+    {
+     "id": "hqa",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 5400000,
+     "measuredMs": 5292000,
+     "distanceMeters": 52046.185,
+     "completedAt": "2026-10-09T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17874.447,
+     "completedAt": "2026-10-12T22:00:00Z",
+     "zoneMs": [
+      480000,
+      840000,
+      900000,
+      180000,
+      0
+     ]
+    },
+    {
+     "id": "a02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 14076.127,
+     "completedAt": "2026-10-13T11:00:00Z",
+     "zoneMs": [
+      300000,
+      600000,
+      960000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "a03",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13090.404,
+     "completedAt": "2026-10-13T23:00:00Z"
+    },
+    {
+     "id": "a04",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7833.214,
+     "completedAt": "2026-10-14T00:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a06",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 25011.083,
+     "completedAt": "2026-10-15T10:00:00Z",
+     "zoneMs": [
+      600000,
+      1080000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "a07",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-16T01:00:00Z"
+    },
+    {
+     "id": "a08",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 900000,
+     "measuredMs": 882000,
+     "distanceMeters": 6348.057,
+     "completedAt": "2026-10-16T02:00:00Z"
+    },
+    {
+     "id": "aqa",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 7200000,
+     "measuredMs": 7056000,
+     "distanceMeters": 78857.856,
+     "completedAt": "2026-10-15T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a09",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 25076.798,
+     "completedAt": "2026-10-17T13:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      1500000,
+      480000,
+      120000
+     ]
+    },
+    {
+     "id": "a10",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20581.9,
+     "completedAt": "2026-10-18T20:00:00Z"
+    },
+    {
+     "id": "a11",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 480000,
+     "measuredMs": 470400,
+     "distanceMeters": 2944.027,
+     "completedAt": "2026-10-19T03:30:00Z"
+    },
+    {
+     "id": "b01",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16612.722,
+     "completedAt": "2026-10-19T11:00:00Z"
+    },
+    {
+     "id": "b02",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23131.638,
+     "completedAt": "2026-10-20T22:00:00Z"
+    },
+    {
+     "id": "b03",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18925.885,
+     "completedAt": "2026-10-20T11:00:00Z",
+     "zoneMs": [
+      360000,
+      720000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b04",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10842.955,
+     "completedAt": "2026-10-21T22:00:00Z"
+    },
+    {
+     "id": "b05",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 9922.947,
+     "completedAt": "2026-10-21T23:00:00Z"
+    },
+    {
+     "id": "b06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 12144.11,
+     "completedAt": "2026-10-22T11:00:00Z"
+    },
+    {
+     "id": "b07",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 4200000,
+     "measuredMs": 4116000,
+     "distanceMeters": 32752.296,
+     "completedAt": "2026-10-24T14:00:00Z",
+     "zoneMs": [
+      600000,
+      1500000,
+      1680000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b08",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 23420.783,
+     "completedAt": "2026-10-25T13:00:00Z"
+    }
+   ],
+   "types": [
+    "coop-minutes",
+    "h2h-minutes",
+    "wild-zone"
+   ],
+   "expect": {
+    "week": "2026-W43",
+    "startMs": 1792382400000,
+    "endMs": 1792987200000,
+    "challenges": [
+     {
+      "id": "2026-W43/coop",
+      "slot": "coop",
+      "type": "coop-minutes",
+      "kind": "coop",
+      "title": "Ride 250 minutes together",
+      "detail": "Combined, any kind of ride · your usual is about 229 min a week",
+      "target": 250,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W43/h2h",
+      "slot": "h2h",
+      "type": "h2h-minutes",
+      "kind": "h2h",
+      "title": "Most minutes, vs your usual",
+      "detail": "Your usual week: Alex 122 min · Sam 107 min",
+      "target": 0,
+      "targets": {},
+      "baselines": {
+       "Alex": 7320000,
+       "Sam": 6420000
+      }
+     },
+     {
+      "id": "2026-W43/wild",
+      "slot": "wild",
+      "type": "wild-zone",
+      "kind": "coop",
+      "title": "Hold Zone 3+ for 50 minutes together",
+      "detail": "Heart rate in zones 3 to 5 · your usual is about 47 min a week",
+      "target": 50,
+      "targets": {},
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W43/coop",
+      "values": {
+       "Alex": 8700000,
+       "Sam": 11700000
+      },
+      "relative": {},
+      "combined": 340,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1792850400000,
+      "line": "340 of 250 min",
+      "state": "Done",
+      "percent": 100
+     },
+     {
+      "id": "2026-W43/h2h",
+      "values": {
+       "Alex": 8700000,
+       "Sam": 11700000
+      },
+      "relative": {
+       "Alex": 1188,
+       "Sam": 1822
+      },
+      "combined": 0,
+      "status": "won",
+      "leader": "Sam",
+      "winner": "Sam",
+      "doneAt": 0,
+      "line": "Alex 118% · Sam 182%",
+      "state": "Sam won",
+      "percent": 39
+     },
+     {
+      "id": "2026-W43/wild",
+      "values": {
+       "Alex": 2100000,
+       "Sam": 1620000
+      },
+      "relative": {},
+      "combined": 62,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1792850400000,
+      "line": "62 of 50 min",
+      "state": "Done",
+      "percent": 100
+     }
+    ],
+    "rewards": [
+     {
+      "id": "2026-W43/coop/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1792850400000
+     },
+     {
+      "id": "2026-W43/coop/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1792850400000
+     },
+     {
+      "id": "2026-W43/h2h/Sam",
+      "rider": "Sam",
+      "bonus": 100,
+      "at": 1792987199999
+     },
+     {
+      "id": "2026-W43/wild/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1792850400000
+     },
+     {
+      "id": "2026-W43/wild/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1792850400000
+     }
+    ],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W43",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Ride 250 minutes together · Most minutes, vs your usual · Hold Zone 3+ for 50 minutes together",
+      "at": 1792382400000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-done-2026-W43-coop",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Ride 250 minutes together · +5 bonus pts each",
+      "at": 1792850400000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-done-2026-W43-wild",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Hold Zone 3+ for 50 minutes together · +5 bonus pts each",
+      "at": 1792850400000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-result-2026-W43-h2h",
+      "rider": "Sam",
+      "title": "Sam won Most minutes, vs your usual",
+      "body": "Alex 118% · Sam 182% · +10 bonus pts to Sam",
+      "at": 1792987199999,
+      "rideId": ""
+     }
+    ],
+    "bonus": {},
+    "past": [
+     {
+      "week": "2026-W43",
+      "states": [
+       "coop-miles done",
+       "h2h-minutes won Sam",
+       "wild-zone done"
+      ]
+     },
+     {
+      "week": "2026-W42",
+      "states": [
+       "coop-minutes done",
+       "h2h-longest won Sam",
+       "wild-streak done"
+      ]
+     }
+    ],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 2
+     },
+     "ties": 0,
+     "coopDone": 4,
+     "coopTotal": 4
+    }
+   }
+  },
+  {
+   "name": "forced: days, longest, streak (week over)",
+   "monday": "2026-10-12",
+   "now": "2026-10-20T16:00:00Z",
+   "rides": [
+    {
+     "id": "h01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-09-22T22:00:00Z"
+    },
+    {
+     "id": "h02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11907.536,
+     "completedAt": "2026-09-23T11:00:00Z",
+     "zoneMs": [
+      300000,
+      480000,
+      720000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 15456.14,
+     "completedAt": "2026-09-25T23:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      480000,
+      120000,
+      0
+     ]
+    },
+    {
+     "id": "h04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10120.092,
+     "completedAt": "2026-09-27T13:00:00Z"
+    },
+    {
+     "id": "h05",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23000.208,
+     "completedAt": "2026-09-29T22:00:00Z"
+    },
+    {
+     "id": "h06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 13800.125,
+     "completedAt": "2026-09-30T11:00:00Z",
+     "zoneMs": [
+      360000,
+      600000,
+      840000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h07",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 8411.505,
+     "completedAt": "2026-10-01T22:00:00Z"
+    },
+    {
+     "id": "h08",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7780.642,
+     "completedAt": "2026-10-02T23:00:00Z"
+    },
+    {
+     "id": "h09",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 26811.671,
+     "completedAt": "2026-10-03T14:00:00Z",
+     "zoneMs": [
+      720000,
+      1200000,
+      1320000,
+      300000,
+      60000
+     ]
+    },
+    {
+     "id": "h10",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16402.434,
+     "completedAt": "2026-10-04T12:00:00Z"
+    },
+    {
+     "id": "h11",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17979.591,
+     "completedAt": "2026-10-06T22:00:00Z"
+    },
+    {
+     "id": "h12",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11986.394,
+     "completedAt": "2026-10-07T11:00:00Z",
+     "zoneMs": [
+      240000,
+      540000,
+      780000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "h13",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10777.24,
+     "completedAt": "2026-10-08T22:00:00Z"
+    },
+    {
+     "id": "h14",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18334.452,
+     "completedAt": "2026-10-10T13:00:00Z"
+    },
+    {
+     "id": "h15",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13326.978,
+     "completedAt": "2026-10-11T21:00:00Z"
+    },
+    {
+     "id": "hqa",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 5400000,
+     "measuredMs": 5292000,
+     "distanceMeters": 52046.185,
+     "completedAt": "2026-10-09T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17874.447,
+     "completedAt": "2026-10-12T22:00:00Z",
+     "zoneMs": [
+      480000,
+      840000,
+      900000,
+      180000,
+      0
+     ]
+    },
+    {
+     "id": "a02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 14076.127,
+     "completedAt": "2026-10-13T11:00:00Z",
+     "zoneMs": [
+      300000,
+      600000,
+      960000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "a03",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13090.404,
+     "completedAt": "2026-10-13T23:00:00Z"
+    },
+    {
+     "id": "a04",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7833.214,
+     "completedAt": "2026-10-14T00:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a06",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 25011.083,
+     "completedAt": "2026-10-15T10:00:00Z",
+     "zoneMs": [
+      600000,
+      1080000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "a07",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-16T01:00:00Z"
+    },
+    {
+     "id": "a08",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 900000,
+     "measuredMs": 882000,
+     "distanceMeters": 6348.057,
+     "completedAt": "2026-10-16T02:00:00Z"
+    },
+    {
+     "id": "aqa",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 7200000,
+     "measuredMs": 7056000,
+     "distanceMeters": 78857.856,
+     "completedAt": "2026-10-15T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a09",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 25076.798,
+     "completedAt": "2026-10-17T13:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      1500000,
+      480000,
+      120000
+     ]
+    },
+    {
+     "id": "a10",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20581.9,
+     "completedAt": "2026-10-18T20:00:00Z"
+    },
+    {
+     "id": "a11",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 480000,
+     "measuredMs": 470400,
+     "distanceMeters": 2944.027,
+     "completedAt": "2026-10-19T03:30:00Z"
+    },
+    {
+     "id": "b01",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16612.722,
+     "completedAt": "2026-10-19T11:00:00Z"
+    },
+    {
+     "id": "b02",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23131.638,
+     "completedAt": "2026-10-20T22:00:00Z"
+    },
+    {
+     "id": "b03",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18925.885,
+     "completedAt": "2026-10-20T11:00:00Z",
+     "zoneMs": [
+      360000,
+      720000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b04",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10842.955,
+     "completedAt": "2026-10-21T22:00:00Z"
+    },
+    {
+     "id": "b05",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 9922.947,
+     "completedAt": "2026-10-21T23:00:00Z"
+    },
+    {
+     "id": "b06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 12144.11,
+     "completedAt": "2026-10-22T11:00:00Z"
+    },
+    {
+     "id": "b07",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 4200000,
+     "measuredMs": 4116000,
+     "distanceMeters": 32752.296,
+     "completedAt": "2026-10-24T14:00:00Z",
+     "zoneMs": [
+      600000,
+      1500000,
+      1680000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b08",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 23420.783,
+     "completedAt": "2026-10-25T13:00:00Z"
+    }
+   ],
+   "types": [
+    "coop-days",
+    "h2h-longest",
+    "wild-streak"
+   ],
+   "expect": {
+    "week": "2026-W42",
+    "startMs": 1791777600000,
+    "endMs": 1792382400000,
+    "challenges": [
+     {
+      "id": "2026-W42/coop",
+      "slot": "coop",
+      "type": "coop-days",
+      "kind": "coop",
+      "title": "Both hit your ride days",
+      "detail": "Alex 4 days · Sam 3 days · a day counts with 10+ minutes",
+      "target": 0,
+      "targets": {
+       "Alex": 4,
+       "Sam": 3
+      },
+      "baselines": {}
+     },
+     {
+      "id": "2026-W42/h2h",
+      "slot": "h2h",
+      "type": "h2h-longest",
+      "kind": "h2h",
+      "title": "Longest single ride, vs your usual",
+      "detail": "Your usual ride: Alex 38 min · Sam 32 min",
+      "target": 0,
+      "targets": {},
+      "baselines": {
+       "Alex": 2287500,
+       "Sam": 1928571
+      }
+     },
+     {
+      "id": "2026-W42/wild",
+      "slot": "wild",
+      "type": "wild-streak",
+      "kind": "coop",
+      "title": "Both ride 2 days in a row",
+      "detail": "A day counts with 10+ minutes",
+      "target": 0,
+      "targets": {
+       "Alex": 2,
+       "Sam": 2
+      },
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W42/coop",
+      "values": {
+       "Alex": 4,
+       "Sam": 4
+      },
+      "relative": {},
+      "combined": 0,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1792353600000,
+      "line": "Alex 4/4 · Sam 3/3",
+      "state": "Done",
+      "percent": 100
+     },
+     {
+      "id": "2026-W42/h2h",
+      "values": {
+       "Alex": 3300000,
+       "Sam": 3600000
+      },
+      "relative": {
+       "Alex": 1442,
+       "Sam": 1866
+      },
+      "combined": 0,
+      "status": "won",
+      "leader": "Sam",
+      "winner": "Sam",
+      "doneAt": 0,
+      "line": "Alex 144% · Sam 186%",
+      "state": "Sam won",
+      "percent": 43
+     },
+     {
+      "id": "2026-W42/wild",
+      "values": {
+       "Alex": 2,
+       "Sam": 3
+      },
+      "relative": {},
+      "combined": 0,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1791975600000,
+      "line": "Alex 2/2 · Sam 2/2",
+      "state": "Done",
+      "percent": 100
+     }
+    ],
+    "rewards": [
+     {
+      "id": "2026-W42/coop/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1792353600000
+     },
+     {
+      "id": "2026-W42/coop/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1792353600000
+     },
+     {
+      "id": "2026-W42/h2h/Sam",
+      "rider": "Sam",
+      "bonus": 100,
+      "at": 1792382399999
+     },
+     {
+      "id": "2026-W42/wild/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1791975600000
+     },
+     {
+      "id": "2026-W42/wild/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1791975600000
+     }
+    ],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W42",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Both hit your ride days · Longest single ride, vs your usual · Both ride 2 days in a row",
+      "at": 1791777600000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-lead-2026-W42-h2h-a02",
+      "rider": "Sam",
+      "title": "Sam just took the lead on Longest single ride, vs your usual",
+      "body": "Alex 104% · Sam 108% · ends Sunday",
+      "at": 1791889200000,
+      "rideId": "a02"
+     },
+     {
+      "recordName": "event-challenge-done-2026-W42-wild",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Both ride 2 days in a row · +5 bonus pts each",
+      "at": 1791975600000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-done-2026-W42-coop",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Both hit your ride days · +5 bonus pts each",
+      "at": 1792353600000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-result-2026-W42-h2h",
+      "rider": "Sam",
+      "title": "Sam won Longest single ride, vs your usual",
+      "body": "Alex 144% · Sam 186% · +10 bonus pts to Sam",
+      "at": 1792382399999,
+      "rideId": ""
+     }
+    ],
+    "bonus": {},
+    "past": [
+     {
+      "week": "2026-W42",
+      "states": [
+       "coop-minutes done",
+       "h2h-longest won Sam",
+       "wild-streak done"
+      ]
+     }
+    ],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 1
+     },
+     "ties": 0,
+     "coopDone": 2,
+     "coopTotal": 2
+    }
+   }
+  },
+  {
+   "name": "forced: miles, miles vs usual, zone",
+   "monday": "2026-10-12",
+   "now": "2026-10-16T16:00:00Z",
+   "rides": [
+    {
+     "id": "h01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-09-22T22:00:00Z"
+    },
+    {
+     "id": "h02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11907.536,
+     "completedAt": "2026-09-23T11:00:00Z",
+     "zoneMs": [
+      300000,
+      480000,
+      720000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 15456.14,
+     "completedAt": "2026-09-25T23:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      480000,
+      120000,
+      0
+     ]
+    },
+    {
+     "id": "h04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10120.092,
+     "completedAt": "2026-09-27T13:00:00Z"
+    },
+    {
+     "id": "h05",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23000.208,
+     "completedAt": "2026-09-29T22:00:00Z"
+    },
+    {
+     "id": "h06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 13800.125,
+     "completedAt": "2026-09-30T11:00:00Z",
+     "zoneMs": [
+      360000,
+      600000,
+      840000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h07",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 8411.505,
+     "completedAt": "2026-10-01T22:00:00Z"
+    },
+    {
+     "id": "h08",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7780.642,
+     "completedAt": "2026-10-02T23:00:00Z"
+    },
+    {
+     "id": "h09",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 26811.671,
+     "completedAt": "2026-10-03T14:00:00Z",
+     "zoneMs": [
+      720000,
+      1200000,
+      1320000,
+      300000,
+      60000
+     ]
+    },
+    {
+     "id": "h10",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16402.434,
+     "completedAt": "2026-10-04T12:00:00Z"
+    },
+    {
+     "id": "h11",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17979.591,
+     "completedAt": "2026-10-06T22:00:00Z"
+    },
+    {
+     "id": "h12",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11986.394,
+     "completedAt": "2026-10-07T11:00:00Z",
+     "zoneMs": [
+      240000,
+      540000,
+      780000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "h13",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10777.24,
+     "completedAt": "2026-10-08T22:00:00Z"
+    },
+    {
+     "id": "h14",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18334.452,
+     "completedAt": "2026-10-10T13:00:00Z"
+    },
+    {
+     "id": "h15",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13326.978,
+     "completedAt": "2026-10-11T21:00:00Z"
+    },
+    {
+     "id": "hqa",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 5400000,
+     "measuredMs": 5292000,
+     "distanceMeters": 52046.185,
+     "completedAt": "2026-10-09T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17874.447,
+     "completedAt": "2026-10-12T22:00:00Z",
+     "zoneMs": [
+      480000,
+      840000,
+      900000,
+      180000,
+      0
+     ]
+    },
+    {
+     "id": "a02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 14076.127,
+     "completedAt": "2026-10-13T11:00:00Z",
+     "zoneMs": [
+      300000,
+      600000,
+      960000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "a03",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13090.404,
+     "completedAt": "2026-10-13T23:00:00Z"
+    },
+    {
+     "id": "a04",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7833.214,
+     "completedAt": "2026-10-14T00:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a06",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 25011.083,
+     "completedAt": "2026-10-15T10:00:00Z",
+     "zoneMs": [
+      600000,
+      1080000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "a07",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-16T01:00:00Z"
+    },
+    {
+     "id": "a08",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 900000,
+     "measuredMs": 882000,
+     "distanceMeters": 6348.057,
+     "completedAt": "2026-10-16T02:00:00Z"
+    },
+    {
+     "id": "aqa",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 7200000,
+     "measuredMs": 7056000,
+     "distanceMeters": 78857.856,
+     "completedAt": "2026-10-15T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a09",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 25076.798,
+     "completedAt": "2026-10-17T13:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      1500000,
+      480000,
+      120000
+     ]
+    },
+    {
+     "id": "a10",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20581.9,
+     "completedAt": "2026-10-18T20:00:00Z"
+    },
+    {
+     "id": "a11",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 480000,
+     "measuredMs": 470400,
+     "distanceMeters": 2944.027,
+     "completedAt": "2026-10-19T03:30:00Z"
+    }
+   ],
+   "types": [
+    "coop-miles",
+    "h2h-miles",
+    "wild-zone"
+   ],
+   "expect": {
+    "week": "2026-W42",
+    "startMs": 1791777600000,
+    "endMs": 1792382400000,
+    "challenges": [
+     {
+      "id": "2026-W42/coop",
+      "slot": "coop",
+      "type": "coop-miles",
+      "kind": "coop",
+      "title": "Ride 52 miles together",
+      "detail": "Combined measured miles · your usual is about 46.90 mi a week",
+      "target": 5200,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W42/h2h",
+      "slot": "h2h",
+      "type": "h2h-miles",
+      "kind": "h2h",
+      "title": "Most miles, vs your usual",
+      "detail": "Your usual week: Alex 28.19 mi · Sam 18.71 mi",
+      "target": 0,
+      "targets": {},
+      "baselines": {
+       "Alex": 2819,
+       "Sam": 1871
+      }
+     },
+     {
+      "id": "2026-W42/wild",
+      "slot": "wild",
+      "type": "wild-zone",
+      "kind": "coop",
+      "title": "Hold Zone 3+ for 30 minutes together",
+      "detail": "Heart rate in zones 3 to 5 · your usual is about 29 min a week",
+      "target": 30,
+      "targets": {},
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W42/coop",
+      "values": {
+       "Alex": 3873,
+       "Sam": 3379
+      },
+      "relative": {},
+      "combined": 7252,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1792058400000,
+      "line": "72.52 of 52 mi",
+      "state": "Done",
+      "percent": 100
+     },
+     {
+      "id": "2026-W42/h2h",
+      "values": {
+       "Alex": 3873,
+       "Sam": 3379
+      },
+      "relative": {
+       "Alex": 1373,
+       "Sam": 1805
+      },
+      "combined": 0,
+      "status": "open",
+      "leader": "Sam",
+      "winner": "",
+      "doneAt": 0,
+      "line": "Alex 137% · Sam 180%",
+      "state": "Sam leads",
+      "percent": 43
+     },
+     {
+      "id": "2026-W42/wild",
+      "values": {
+       "Alex": 2700000,
+       "Sam": 1200000
+      },
+      "relative": {},
+      "combined": 65,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1791889200000,
+      "line": "65 of 30 min",
+      "state": "Done",
+      "percent": 100
+     }
+    ],
+    "rewards": [
+     {
+      "id": "2026-W42/coop/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1792058400000
+     },
+     {
+      "id": "2026-W42/coop/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1792058400000
+     },
+     {
+      "id": "2026-W42/wild/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1791889200000
+     },
+     {
+      "id": "2026-W42/wild/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1791889200000
+     }
+    ],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W42",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Ride 52 miles together · Most miles, vs your usual · Hold Zone 3+ for 30 minutes together",
+      "at": 1791777600000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-done-2026-W42-wild",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Hold Zone 3+ for 30 minutes together · +5 bonus pts each",
+      "at": 1791889200000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-lead-2026-W42-h2h-a02",
+      "rider": "Sam",
+      "title": "Sam just took the lead on Most miles, vs your usual",
+      "body": "Alex 39% · Sam 46% · ends Sunday",
+      "at": 1791889200000,
+      "rideId": "a02"
+     },
+     {
+      "recordName": "event-challenge-done-2026-W42-coop",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Ride 52 miles together · +5 bonus pts each",
+      "at": 1792058400000,
+      "rideId": ""
+     }
+    ],
+    "bonus": {},
+    "past": [],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 0
+     },
+     "ties": 0,
+     "coopDone": 0,
+     "coopTotal": 0
+    }
+   }
+  },
+  {
+   "name": "forced: minutes, ride days, streak (week over)",
+   "monday": "2026-10-19",
+   "now": "2026-10-27T16:00:00Z",
+   "rides": [
+    {
+     "id": "h01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-09-22T22:00:00Z"
+    },
+    {
+     "id": "h02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11907.536,
+     "completedAt": "2026-09-23T11:00:00Z",
+     "zoneMs": [
+      300000,
+      480000,
+      720000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 15456.14,
+     "completedAt": "2026-09-25T23:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      480000,
+      120000,
+      0
+     ]
+    },
+    {
+     "id": "h04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10120.092,
+     "completedAt": "2026-09-27T13:00:00Z"
+    },
+    {
+     "id": "h05",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23000.208,
+     "completedAt": "2026-09-29T22:00:00Z"
+    },
+    {
+     "id": "h06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 13800.125,
+     "completedAt": "2026-09-30T11:00:00Z",
+     "zoneMs": [
+      360000,
+      600000,
+      840000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h07",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 8411.505,
+     "completedAt": "2026-10-01T22:00:00Z"
+    },
+    {
+     "id": "h08",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7780.642,
+     "completedAt": "2026-10-02T23:00:00Z"
+    },
+    {
+     "id": "h09",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 26811.671,
+     "completedAt": "2026-10-03T14:00:00Z",
+     "zoneMs": [
+      720000,
+      1200000,
+      1320000,
+      300000,
+      60000
+     ]
+    },
+    {
+     "id": "h10",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16402.434,
+     "completedAt": "2026-10-04T12:00:00Z"
+    },
+    {
+     "id": "h11",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17979.591,
+     "completedAt": "2026-10-06T22:00:00Z"
+    },
+    {
+     "id": "h12",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11986.394,
+     "completedAt": "2026-10-07T11:00:00Z",
+     "zoneMs": [
+      240000,
+      540000,
+      780000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "h13",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10777.24,
+     "completedAt": "2026-10-08T22:00:00Z"
+    },
+    {
+     "id": "h14",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18334.452,
+     "completedAt": "2026-10-10T13:00:00Z"
+    },
+    {
+     "id": "h15",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13326.978,
+     "completedAt": "2026-10-11T21:00:00Z"
+    },
+    {
+     "id": "hqa",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 5400000,
+     "measuredMs": 5292000,
+     "distanceMeters": 52046.185,
+     "completedAt": "2026-10-09T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17874.447,
+     "completedAt": "2026-10-12T22:00:00Z",
+     "zoneMs": [
+      480000,
+      840000,
+      900000,
+      180000,
+      0
+     ]
+    },
+    {
+     "id": "a02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 14076.127,
+     "completedAt": "2026-10-13T11:00:00Z",
+     "zoneMs": [
+      300000,
+      600000,
+      960000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "a03",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13090.404,
+     "completedAt": "2026-10-13T23:00:00Z"
+    },
+    {
+     "id": "a04",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7833.214,
+     "completedAt": "2026-10-14T00:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a06",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 25011.083,
+     "completedAt": "2026-10-15T10:00:00Z",
+     "zoneMs": [
+      600000,
+      1080000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "a07",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-16T01:00:00Z"
+    },
+    {
+     "id": "a08",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 900000,
+     "measuredMs": 882000,
+     "distanceMeters": 6348.057,
+     "completedAt": "2026-10-16T02:00:00Z"
+    },
+    {
+     "id": "aqa",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 7200000,
+     "measuredMs": 7056000,
+     "distanceMeters": 78857.856,
+     "completedAt": "2026-10-15T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a09",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 25076.798,
+     "completedAt": "2026-10-17T13:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      1500000,
+      480000,
+      120000
+     ]
+    },
+    {
+     "id": "a10",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20581.9,
+     "completedAt": "2026-10-18T20:00:00Z"
+    },
+    {
+     "id": "a11",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 480000,
+     "measuredMs": 470400,
+     "distanceMeters": 2944.027,
+     "completedAt": "2026-10-19T03:30:00Z"
+    },
+    {
+     "id": "b01",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16612.722,
+     "completedAt": "2026-10-19T11:00:00Z"
+    },
+    {
+     "id": "b02",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23131.638,
+     "completedAt": "2026-10-20T22:00:00Z"
+    },
+    {
+     "id": "b03",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18925.885,
+     "completedAt": "2026-10-20T11:00:00Z",
+     "zoneMs": [
+      360000,
+      720000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b04",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10842.955,
+     "completedAt": "2026-10-21T22:00:00Z"
+    },
+    {
+     "id": "b05",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 9922.947,
+     "completedAt": "2026-10-21T23:00:00Z"
+    },
+    {
+     "id": "b06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 12144.11,
+     "completedAt": "2026-10-22T11:00:00Z"
+    },
+    {
+     "id": "b07",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 4200000,
+     "measuredMs": 4116000,
+     "distanceMeters": 32752.296,
+     "completedAt": "2026-10-24T14:00:00Z",
+     "zoneMs": [
+      600000,
+      1500000,
+      1680000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b08",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 23420.783,
+     "completedAt": "2026-10-25T13:00:00Z"
+    }
+   ],
+   "types": [
+    "coop-minutes",
+    "h2h-days",
+    "wild-streak"
+   ],
+   "expect": {
+    "week": "2026-W43",
+    "startMs": 1792382400000,
+    "endMs": 1792987200000,
+    "challenges": [
+     {
+      "id": "2026-W43/coop",
+      "slot": "coop",
+      "type": "coop-minutes",
+      "kind": "coop",
+      "title": "Ride 250 minutes together",
+      "detail": "Combined, any kind of ride · your usual is about 229 min a week",
+      "target": 250,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W43/h2h",
+      "slot": "h2h",
+      "type": "h2h-days",
+      "kind": "h2h",
+      "title": "Most ride days",
+      "detail": "A day counts with 10+ minutes · a tie is a tie",
+      "target": 0,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W43/wild",
+      "slot": "wild",
+      "type": "wild-streak",
+      "kind": "coop",
+      "title": "Both ride 3 days in a row",
+      "detail": "A day counts with 10+ minutes",
+      "target": 0,
+      "targets": {
+       "Alex": 3,
+       "Sam": 3
+      },
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W43/coop",
+      "values": {
+       "Alex": 8700000,
+       "Sam": 11700000
+      },
+      "relative": {},
+      "combined": 340,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1792850400000,
+      "line": "340 of 250 min",
+      "state": "Done",
+      "percent": 100
+     },
+     {
+      "id": "2026-W43/h2h",
+      "values": {
+       "Alex": 3,
+       "Sam": 5
+      },
+      "relative": {
+       "Alex": 3000,
+       "Sam": 5000
+      },
+      "combined": 0,
+      "status": "won",
+      "leader": "Sam",
+      "winner": "Sam",
+      "doneAt": 0,
+      "line": "Alex 3 · Sam 5",
+      "state": "Sam won",
+      "percent": 37
+     },
+     {
+      "id": "2026-W43/wild",
+      "values": {
+       "Alex": 2,
+       "Sam": 4
+      },
+      "relative": {},
+      "combined": 0,
+      "status": "missed",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "Alex 2/3 · Sam 3/3",
+      "state": "Missed",
+      "percent": 83
+     }
+    ],
+    "rewards": [
+     {
+      "id": "2026-W43/coop/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1792850400000
+     },
+     {
+      "id": "2026-W43/coop/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1792850400000
+     },
+     {
+      "id": "2026-W43/h2h/Sam",
+      "rider": "Sam",
+      "bonus": 100,
+      "at": 1792987199999
+     }
+    ],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W43",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Ride 250 minutes together · Most ride days · Both ride 3 days in a row",
+      "at": 1792382400000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-done-2026-W43-coop",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Ride 250 minutes together · +5 bonus pts each",
+      "at": 1792850400000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-result-2026-W43-h2h",
+      "rider": "Sam",
+      "title": "Sam won Most ride days",
+      "body": "Alex 3 · Sam 5 · +10 bonus pts to Sam",
+      "at": 1792987199999,
+      "rideId": ""
+     }
+    ],
+    "bonus": {},
+    "past": [
+     {
+      "week": "2026-W43",
+      "states": [
+       "coop-miles done",
+       "h2h-minutes won Sam",
+       "wild-zone done"
+      ]
+     },
+     {
+      "week": "2026-W42",
+      "states": [
+       "coop-minutes done",
+       "h2h-longest won Sam",
+       "wild-streak done"
+      ]
+     }
+    ],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 2
+     },
+     "ties": 0,
+     "coopDone": 4,
+     "coopTotal": 4
+    }
+   }
+  },
+  {
+   "name": "month boundary: this week's rewards land in November, earlier weeks' in October",
+   "monday": "2026-10-26",
+   "now": "2026-11-03T17:00:00Z",
+   "rides": [
+    {
+     "id": "h01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-09-22T22:00:00Z"
+    },
+    {
+     "id": "h02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11907.536,
+     "completedAt": "2026-09-23T11:00:00Z",
+     "zoneMs": [
+      300000,
+      480000,
+      720000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 15456.14,
+     "completedAt": "2026-09-25T23:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      480000,
+      120000,
+      0
+     ]
+    },
+    {
+     "id": "h04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10120.092,
+     "completedAt": "2026-09-27T13:00:00Z"
+    },
+    {
+     "id": "h05",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23000.208,
+     "completedAt": "2026-09-29T22:00:00Z"
+    },
+    {
+     "id": "h06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 13800.125,
+     "completedAt": "2026-09-30T11:00:00Z",
+     "zoneMs": [
+      360000,
+      600000,
+      840000,
+      240000,
+      60000
+     ]
+    },
+    {
+     "id": "h07",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 8411.505,
+     "completedAt": "2026-10-01T22:00:00Z"
+    },
+    {
+     "id": "h08",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7780.642,
+     "completedAt": "2026-10-02T23:00:00Z"
+    },
+    {
+     "id": "h09",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 26811.671,
+     "completedAt": "2026-10-03T14:00:00Z",
+     "zoneMs": [
+      720000,
+      1200000,
+      1320000,
+      300000,
+      60000
+     ]
+    },
+    {
+     "id": "h10",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16402.434,
+     "completedAt": "2026-10-04T12:00:00Z"
+    },
+    {
+     "id": "h11",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17979.591,
+     "completedAt": "2026-10-06T22:00:00Z"
+    },
+    {
+     "id": "h12",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11986.394,
+     "completedAt": "2026-10-07T11:00:00Z",
+     "zoneMs": [
+      240000,
+      540000,
+      780000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "h13",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10777.24,
+     "completedAt": "2026-10-08T22:00:00Z"
+    },
+    {
+     "id": "h14",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18334.452,
+     "completedAt": "2026-10-10T13:00:00Z"
+    },
+    {
+     "id": "h15",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13326.978,
+     "completedAt": "2026-10-11T21:00:00Z"
+    },
+    {
+     "id": "hqa",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 5400000,
+     "measuredMs": 5292000,
+     "distanceMeters": 52046.185,
+     "completedAt": "2026-10-09T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17874.447,
+     "completedAt": "2026-10-12T22:00:00Z",
+     "zoneMs": [
+      480000,
+      840000,
+      900000,
+      180000,
+      0
+     ]
+    },
+    {
+     "id": "a02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 14076.127,
+     "completedAt": "2026-10-13T11:00:00Z",
+     "zoneMs": [
+      300000,
+      600000,
+      960000,
+      180000,
+      60000
+     ]
+    },
+    {
+     "id": "a03",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 13090.404,
+     "completedAt": "2026-10-13T23:00:00Z"
+    },
+    {
+     "id": "a04",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1200000,
+     "measuredMs": 1176000,
+     "distanceMeters": 7833.214,
+     "completedAt": "2026-10-14T00:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20634.472,
+     "completedAt": "2026-10-14T11:00:00Z"
+    },
+    {
+     "id": "a06",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 25011.083,
+     "completedAt": "2026-10-15T10:00:00Z",
+     "zoneMs": [
+      600000,
+      1080000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "a07",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-16T01:00:00Z"
+    },
+    {
+     "id": "a08",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 900000,
+     "measuredMs": 882000,
+     "distanceMeters": 6348.057,
+     "completedAt": "2026-10-16T02:00:00Z"
+    },
+    {
+     "id": "aqa",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 7200000,
+     "measuredMs": 7056000,
+     "distanceMeters": 78857.856,
+     "completedAt": "2026-10-15T16:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "a09",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 25076.798,
+     "completedAt": "2026-10-17T13:00:00Z",
+     "zoneMs": [
+      600000,
+      900000,
+      1500000,
+      480000,
+      120000
+     ]
+    },
+    {
+     "id": "a10",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20581.9,
+     "completedAt": "2026-10-18T20:00:00Z"
+    },
+    {
+     "id": "a11",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 480000,
+     "measuredMs": 470400,
+     "distanceMeters": 2944.027,
+     "completedAt": "2026-10-19T03:30:00Z"
+    },
+    {
+     "id": "b01",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16612.722,
+     "completedAt": "2026-10-19T11:00:00Z"
+    },
+    {
+     "id": "b02",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 23131.638,
+     "completedAt": "2026-10-20T22:00:00Z"
+    },
+    {
+     "id": "b03",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 18925.885,
+     "completedAt": "2026-10-20T11:00:00Z",
+     "zoneMs": [
+      360000,
+      720000,
+      1200000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b04",
+     "rider": "Alex",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 10842.955,
+     "completedAt": "2026-10-21T22:00:00Z"
+    },
+    {
+     "id": "b05",
+     "rider": "Sam",
+     "mode": "game",
+     "durationMs": 1500000,
+     "measuredMs": 1470000,
+     "distanceMeters": 9922.947,
+     "completedAt": "2026-10-21T23:00:00Z"
+    },
+    {
+     "id": "b06",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 12144.11,
+     "completedAt": "2026-10-22T11:00:00Z"
+    },
+    {
+     "id": "b07",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 4200000,
+     "measuredMs": 4116000,
+     "distanceMeters": 32752.296,
+     "completedAt": "2026-10-24T14:00:00Z",
+     "zoneMs": [
+      600000,
+      1500000,
+      1680000,
+      360000,
+      60000
+     ]
+    },
+    {
+     "id": "b08",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3300000,
+     "measuredMs": 3234000,
+     "distanceMeters": 23420.783,
+     "completedAt": "2026-10-25T13:00:00Z"
+    },
+    {
+     "id": "c01",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 17874.447,
+     "completedAt": "2026-10-26T22:00:00Z"
+    },
+    {
+     "id": "c02",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 3000000,
+     "measuredMs": 2940000,
+     "distanceMeters": 20897.332,
+     "completedAt": "2026-10-27T11:00:00Z"
+    },
+    {
+     "id": "c03",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20345.327,
+     "completedAt": "2026-10-28T22:00:00Z"
+    },
+    {
+     "id": "c04",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 19044.172,
+     "completedAt": "2026-10-29T11:00:00Z"
+    },
+    {
+     "id": "c05",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2400000,
+     "measuredMs": 2352000,
+     "distanceMeters": 16823.009,
+     "completedAt": "2026-10-30T11:00:00Z"
+    },
+    {
+     "id": "c06",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 3600000,
+     "measuredMs": 3528000,
+     "distanceMeters": 27600.25,
+     "completedAt": "2026-10-31T15:00:00Z"
+    },
+    {
+     "id": "c07",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 2100000,
+     "measuredMs": 2058000,
+     "distanceMeters": 14536.131,
+     "completedAt": "2026-11-01T15:00:00Z"
+    }
+   ],
+   "months": [
+    "2026-10",
+    "2026-11"
+   ],
+   "expect": {
+    "week": "2026-W44",
+    "startMs": 1792987200000,
+    "endMs": 1793595600000,
+    "challenges": [
+     {
+      "id": "2026-W44/coop",
+      "slot": "coop",
+      "type": "coop-minutes",
+      "kind": "coop",
+      "title": "Ride 310 minutes together",
+      "detail": "Combined, any kind of ride · your usual is about 280 min a week",
+      "target": 310,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W44/h2h",
+      "slot": "h2h",
+      "type": "h2h-longest",
+      "kind": "h2h",
+      "title": "Longest single ride, vs your usual",
+      "detail": "Your usual ride: Alex 39 min · Sam 35 min",
+      "target": 0,
+      "targets": {},
+      "baselines": {
+       "Alex": 2378571,
+       "Sam": 2130000
+      }
+     },
+     {
+      "id": "2026-W44/wild",
+      "slot": "wild",
+      "type": "wild-zone",
+      "kind": "coop",
+      "title": "Hold Zone 3+ for 60 minutes together",
+      "detail": "Heart rate in zones 3 to 5 · your usual is about 56 min a week",
+      "target": 60,
+      "targets": {},
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W44/coop",
+      "values": {
+       "Alex": 8700000,
+       "Sam": 10200000
+      },
+      "relative": {},
+      "combined": 315,
+      "status": "done",
+      "leader": "",
+      "winner": "",
+      "doneAt": 1793545200000,
+      "line": "315 of 310 min",
+      "state": "Done",
+      "percent": 100
+     },
+     {
+      "id": "2026-W44/h2h",
+      "values": {
+       "Alex": 3600000,
+       "Sam": 3000000
+      },
+      "relative": {
+       "Alex": 1513,
+       "Sam": 1408
+      },
+      "combined": 0,
+      "status": "won",
+      "leader": "Alex",
+      "winner": "Alex",
+      "doneAt": 0,
+      "line": "Alex 151% · Sam 140%",
+      "state": "Alex won",
+      "percent": 51
+     },
+     {
+      "id": "2026-W44/wild",
+      "values": {
+       "Alex": 0,
+       "Sam": 0
+      },
+      "relative": {},
+      "combined": 0,
+      "status": "missed",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "0 of 60 min",
+      "state": "Missed",
+      "percent": 0
+     }
+    ],
+    "rewards": [
+     {
+      "id": "2026-W44/coop/Alex",
+      "rider": "Alex",
+      "bonus": 50,
+      "at": 1793545200000
+     },
+     {
+      "id": "2026-W44/coop/Sam",
+      "rider": "Sam",
+      "bonus": 50,
+      "at": 1793545200000
+     },
+     {
+      "id": "2026-W44/h2h/Alex",
+      "rider": "Alex",
+      "bonus": 100,
+      "at": 1793595599999
+     }
+    ],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W44",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Ride 310 minutes together · Longest single ride, vs your usual · Hold Zone 3+ for 60 minutes together",
+      "at": 1792987200000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-lead-2026-W44-h2h-c02",
+      "rider": "Sam",
+      "title": "Sam just took the lead on Longest single ride, vs your usual",
+      "body": "Alex 100% · Sam 140% · ends Sunday",
+      "at": 1793098800000,
+      "rideId": "c02"
+     },
+     {
+      "recordName": "event-challenge-lead-2026-W44-h2h-c06",
+      "rider": "Alex",
+      "title": "Alex just took the lead on Longest single ride, vs your usual",
+      "body": "Alex 151% · Sam 140% · ends Sunday",
+      "at": 1793458800000,
+      "rideId": "c06"
+     },
+     {
+      "recordName": "event-challenge-done-2026-W44-coop",
+      "rider": "",
+      "title": "Co-op challenge complete!",
+      "body": "Ride 310 minutes together · +5 bonus pts each",
+      "at": 1793545200000,
+      "rideId": ""
+     },
+     {
+      "recordName": "event-challenge-result-2026-W44-h2h",
+      "rider": "Alex",
+      "title": "Alex won Longest single ride, vs your usual",
+      "body": "Alex 151% · Sam 140% · +10 bonus pts to Alex",
+      "at": 1793595599999,
+      "rideId": ""
+     }
+    ],
+    "bonus": {
+     "2026-10": {
+      "Alex": 200,
+      "Sam": 400
+     },
+     "2026-11": {
+      "Alex": 150,
+      "Sam": 50
+     }
+    },
+    "past": [
+     {
+      "week": "2026-W44",
+      "states": [
+       "coop-minutes done",
+       "h2h-longest won Alex",
+       "wild-zone missed"
+      ]
+     },
+     {
+      "week": "2026-W43",
+      "states": [
+       "coop-miles done",
+       "h2h-minutes won Sam",
+       "wild-zone done"
+      ]
+     },
+     {
+      "week": "2026-W42",
+      "states": [
+       "coop-minutes done",
+       "h2h-longest won Sam",
+       "wild-streak done"
+      ]
+     }
+    ],
+    "record": {
+     "wins": {
+      "Alex": 1,
+      "Sam": 2
+     },
+     "ties": 0,
+     "coopDone": 5,
+     "coopTotal": 6
+    }
+   }
+  },
+  {
+   "name": "QA samples count only when a QA build asks",
+   "monday": "2026-10-12",
+   "now": "2026-10-15T16:00:00Z",
+   "rides": [
+    {
+     "id": "qs1",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20108.753,
+     "completedAt": "2026-10-13T22:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "qs2",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-14T11:00:00Z",
+     "qa": true
+    }
+   ],
+   "includeSamples": true,
+   "types": [
+    "coop-minutes",
+    "h2h-minutes",
+    "wild-streak"
+   ],
+   "expect": {
+    "week": "2026-W42",
+    "startMs": 1791777600000,
+    "endMs": 1792382400000,
+    "challenges": [
+     {
+      "id": "2026-W42/coop",
+      "slot": "coop",
+      "type": "coop-minutes",
+      "kind": "coop",
+      "title": "Ride 130 minutes together",
+      "detail": "Combined, any kind of ride · your usual is about 120 min a week",
+      "target": 130,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W42/h2h",
+      "slot": "h2h",
+      "type": "h2h-minutes",
+      "kind": "h2h",
+      "title": "Most minutes, vs your usual",
+      "detail": "Your usual week: Alex 60 min · Sam 60 min",
+      "target": 0,
+      "targets": {},
+      "baselines": {
+       "Alex": 3600000,
+       "Sam": 3600000
+      }
+     },
+     {
+      "id": "2026-W42/wild",
+      "slot": "wild",
+      "type": "wild-streak",
+      "kind": "coop",
+      "title": "Both ride 2 days in a row",
+      "detail": "A day counts with 10+ minutes",
+      "target": 0,
+      "targets": {
+       "Alex": 2,
+       "Sam": 2
+      },
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W42/coop",
+      "values": {
+       "Alex": 2700000,
+       "Sam": 1800000
+      },
+      "relative": {},
+      "combined": 75,
+      "status": "open",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "75 of 130 min",
+      "state": "Together",
+      "percent": 57
+     },
+     {
+      "id": "2026-W42/h2h",
+      "values": {
+       "Alex": 2700000,
+       "Sam": 1800000
+      },
+      "relative": {
+       "Alex": 750,
+       "Sam": 500
+      },
+      "combined": 0,
+      "status": "open",
+      "leader": "Alex",
+      "winner": "",
+      "doneAt": 0,
+      "line": "Alex 75% · Sam 50%",
+      "state": "Alex leads",
+      "percent": 60
+     },
+     {
+      "id": "2026-W42/wild",
+      "values": {
+       "Alex": 1,
+       "Sam": 1
+      },
+      "relative": {},
+      "combined": 0,
+      "status": "open",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "Alex 1/2 · Sam 1/2",
+      "state": "Together",
+      "percent": 50
+     }
+    ],
+    "rewards": [],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W42",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Ride 130 minutes together · Most minutes, vs your usual · Both ride 2 days in a row",
+      "at": 1791777600000,
+      "rideId": ""
+     }
+    ],
+    "bonus": {},
+    "past": [],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 0
+     },
+     "ties": 0,
+     "coopDone": 0,
+     "coopTotal": 0
+    }
+   }
+  },
+  {
+   "name": "QA samples never count in a household build",
+   "monday": "2026-10-12",
+   "now": "2026-10-15T16:00:00Z",
+   "rides": [
+    {
+     "id": "qs1",
+     "rider": "Alex",
+     "mode": "free",
+     "durationMs": 2700000,
+     "measuredMs": 2646000,
+     "distanceMeters": 20108.753,
+     "completedAt": "2026-10-13T22:00:00Z",
+     "qa": true
+    },
+    {
+     "id": "qs2",
+     "rider": "Sam",
+     "mode": "free",
+     "durationMs": 1800000,
+     "measuredMs": 1764000,
+     "distanceMeters": 11828.678,
+     "completedAt": "2026-10-14T11:00:00Z",
+     "qa": true
+    }
+   ],
+   "types": [
+    "coop-minutes",
+    "h2h-minutes",
+    "wild-streak"
+   ],
+   "expect": {
+    "week": "2026-W42",
+    "startMs": 1791777600000,
+    "endMs": 1792382400000,
+    "challenges": [
+     {
+      "id": "2026-W42/coop",
+      "slot": "coop",
+      "type": "coop-minutes",
+      "kind": "coop",
+      "title": "Ride 130 minutes together",
+      "detail": "Combined, any kind of ride · your usual is about 120 min a week",
+      "target": 130,
+      "targets": {},
+      "baselines": {}
+     },
+     {
+      "id": "2026-W42/h2h",
+      "slot": "h2h",
+      "type": "h2h-minutes",
+      "kind": "h2h",
+      "title": "Most minutes, vs your usual",
+      "detail": "Your usual week: Alex 60 min · Sam 60 min",
+      "target": 0,
+      "targets": {},
+      "baselines": {
+       "Alex": 3600000,
+       "Sam": 3600000
+      }
+     },
+     {
+      "id": "2026-W42/wild",
+      "slot": "wild",
+      "type": "wild-streak",
+      "kind": "coop",
+      "title": "Both ride 2 days in a row",
+      "detail": "A day counts with 10+ minutes",
+      "target": 0,
+      "targets": {
+       "Alex": 2,
+       "Sam": 2
+      },
+      "baselines": {}
+     }
+    ],
+    "progress": [
+     {
+      "id": "2026-W42/coop",
+      "values": {
+       "Alex": 0,
+       "Sam": 0
+      },
+      "relative": {},
+      "combined": 0,
+      "status": "open",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "0 of 130 min",
+      "state": "Together",
+      "percent": 0
+     },
+     {
+      "id": "2026-W42/h2h",
+      "values": {
+       "Alex": 0,
+       "Sam": 0
+      },
+      "relative": {
+       "Alex": 0,
+       "Sam": 0
+      },
+      "combined": 0,
+      "status": "open",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "Alex 0% · Sam 0%",
+      "state": "Not started",
+      "percent": 50
+     },
+     {
+      "id": "2026-W42/wild",
+      "values": {
+       "Alex": 0,
+       "Sam": 0
+      },
+      "relative": {},
+      "combined": 0,
+      "status": "open",
+      "leader": "",
+      "winner": "",
+      "doneAt": 0,
+      "line": "Alex 0/2 · Sam 0/2",
+      "state": "Together",
+      "percent": 0
+     }
+    ],
+    "rewards": [],
+    "notes": [
+     {
+      "recordName": "event-challenge-new-2026-W42",
+      "rider": "",
+      "title": "New challenges",
+      "body": "Ride 130 minutes together · Most minutes, vs your usual · Both ride 2 days in a row",
+      "at": 1791777600000,
+      "rideId": ""
+     }
+    ],
+    "bonus": {},
+    "past": [],
+    "record": {
+     "wins": {
+      "Alex": 0,
+      "Sam": 0
+     },
+     "ties": 0,
+     "coopDone": 0,
+     "coopTotal": 0
+    }
+   }
+  }
+ ]
+}

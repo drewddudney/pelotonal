@@ -34,10 +34,20 @@ final class ProfileCreator {
     static final int[] COLORS={0xffdcff31,0xff38ef97,0xff50a5ff,0xff9878ff,
             0xfffe8498,0xffffa416,0xffff4d49,0xffffd449};
     static final String[] SWATCHES={"Lime","Mint","Blue","Violet","Pink","Orange","Red","Gold"};
+    /** Which of them somebody has, -1 = none. An older app may have stored a colour that nobody can tell from one of these: a distance of 20 at most. */
+    static int nearest(int color) {
+        int best=-1,least=20*20;
+        for(int i=0;i<COLORS.length;i++) {
+            int r=(COLORS[i]>>16&255)-(color>>16&255),g=(COLORS[i]>>8&255)-(color>>8&255),b=(COLORS[i]&255)-(color&255),far=r*r+g*g+b*b;
+            if(far<=least){best=i;least=far;}
+        }
+        return best;
+    }
     private final MainActivity a;
     private final EditText name;
     private final FrameLayout palette;
-    private final TextView face,cancel,create;
+    private final Portrait face;
+    private final TextView cancel,create;
     private AlertDialog dialog;
     interface Created { void confirmed(String id); }
     private final Created success;
@@ -96,7 +106,7 @@ final class ProfileCreator {
         this.a=a;
         this.success=success;
         FrameLayout layout=new FrameLayout(a);
-        face=Look.middle(layout,"",310,44,160,160,64,Look.title(a),WHITE);
+        face=Portrait.place(layout,"","",COLORS[0],310,44,160);
         name=place(layout,new EditText(a),110,236,560,84);
         name.setBackground(shape(Look.RAISED,24,0));
         name.setPadding(28,0,28,0);
@@ -159,15 +169,13 @@ final class ProfileCreator {
             palette.getChildAt(i).setBackground(dot);
             palette.getChildAt(i).setSelected(i==index);
         }
-        face.setBackground(shape(COLORS[index],80,0));
-        face.setTextColor(ink(COLORS[index]));
         if(dialog!=null)update();
     }
     private void update() {
         dialog.setCancelable(!saving);
         name.setEnabled(!saving);
         String display=name.getText().toString().trim();
-        face.setText(display.isEmpty()?"":display.substring(0,display.offsetByCodePoints(0,1)).toUpperCase(Locale.US));
+        face.show("",PeopleList.initials(display),COLORS[selected],false);
         boolean ready=!saving && !display.isEmpty();
         create.setText(saving?"Creating…":"Create");
         create.setEnabled(ready);

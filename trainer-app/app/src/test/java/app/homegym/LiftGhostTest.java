@@ -168,5 +168,8 @@ public class LiftGhostTest {
         int before=0;
         for(int bpm=40;bpm<220;bpm++){int z=(int)LiftGraph.zone(bpm);assertTrue(""+bpm,z>=Math.max(before,1) && z<=5);before=z;}
         assertEquals(5,before);
+        // The same beats change the zone as on the bike and the phone (65, 75, 85 and 95 % of the highest).
+        int[] first={121,139,158,176};
+        for(int z=2;z<=5;z++){assertEquals(z-1,(int)LiftGraph.zone(first[z-2]-1));assertEquals(z,(int)LiftGraph.zone(first[z-2]));}
     }
 }

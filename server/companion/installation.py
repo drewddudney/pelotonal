@@ -168,10 +168,24 @@ def load(data):
     return config, settings
 
 
+def set_door(data, chosen):
+    """The door for machines in the home network (my_gym/door.py), or None to close it."""
+    config, _ = load(data)
+    if config['network']['mode'] == 'none':
+        raise ValueError(NO_PHONES)
+    if chosen and chosen['port'] in (config['network']['port'], load(data)[1]['port']):
+        raise ValueError('Give this door a port of its own')
+    config['network'].pop('door', None)
+    if chosen:
+        config['network']['door'] = chosen
+    household.write_private(data / CONFIG, config)
+
+
 def reconfigure(data, args):
     config, settings = load(data)
     if config['network']['mode'] == 'none':
         raise ValueError(NO_PHONES)
-    config['network'] = network_options(args, settings['port'])
+    kept = {'door': config['network']['door']} if config['network'].get('door') else {}
+    config['network'] = {**network_options(args, settings['port']), **kept}
     household.write_private(data / CONFIG, config)
     return config['network']['url']

@@ -387,6 +387,22 @@ class TheWay(Case):
         self.refuse('motor service has changed', 'forth')
         self.assertEqual({SERVICE, MAKER}, self.t.on())
 
+    def test_not_forth_while_another_app_is_on(self):
+        self.at('full')
+        write_json(self.path, dict(json.loads(self.path.read_text()), otherApps=['org.example.gym', 'org.example.two', MAKER]))
+        self.do('apply')
+        self.do('back')
+        for there, named in (({'org.example.two'}, 'org.example.two'), ({'org.example.two', 'org.example.gym'}, 'org.example.gym, org.example.two')):
+            self.t.apps.update(dict.fromkeys(there, b'PK'))
+            self.refuse('switched on: %s[.] Two apps' % re.escape(named), 'forth')
+            self.assertEqual({SERVICE, MAKER, *there}, self.t.on())
+        self.t.off.add('org.example.gym')                        # one switched off, one gone
+        del self.t.apps['org.example.two']
+        with mock.patch.object(self.t, 'says', lambda text, says=self.t.says: '' if text.startswith('pm list') and '-e' in text else says(text)):
+            self.refuse('does not say which apps', 'forth')
+        self.do('forth')
+        self.assertEqual(({SERVICE, PACKAGE}, 'full'), (self.t.on(), self.t.level()))
+
 
 class Pulled(Case):
     """The cable is pulled at every single command, once before it was done and once before its answer came."""
