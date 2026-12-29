@@ -186,6 +186,33 @@ public final class LiveSensorsTest {
                         .put("total_weight_applied_lbs",rack?5:20).put("rep_count",88));
     }
 
+    /** GitHub issue 2: the monitor said that the link is lost when weight was on as it opened, or an arm was unlocked. */
+    @Test public void theMonitorShowsWeightAndAnUnlockedArmInsteadOfGivingUp() throws Exception {
+        LiveSensors monitor=new LiveSensors(true);
+        assertTrue(monitor.accept(sample(20,false,30,40),100));
+        LiveSensors.Snapshot s=monitor.read(100);
+        assertTrue(s.fresh && !s.gap && !s.racked && s.active);
+        assertEquals("the way before it opened does not count",0,s.peakRomIn,0);
+        JSONObject arm=sample(40,true,0,0);
+        arm.getJSONObject("body").put("is_cart_unlocked",true);
+        assertTrue(monitor.accept(arm,120));
+        s=monitor.read(120);
+        assertTrue(s.fresh && !s.gap && s.cartUnlocked && s.racked);
+        PhysicalFeedback dock=new PhysicalFeedback();
+        dock.sample(arm,s,120);
+        assertFalse("nothing is asked of the board then",dock.docked(120));
+        assertTrue(monitor.accept(sample(60,true,0,0),140));
+        assertFalse(monitor.read(140).cartUnlocked);
+
+        JSONObject gone=sample(80,true,0,0);
+        gone.getJSONObject("body").put("motor_linked",false);
+        assertFalse("a lost motor is still a lost link",monitor.accept(gone,160));
+        assertTrue(monitor.read(160).gap);
+        assertFalse("silence too",new LiveSensors(true).read(100).fresh);
+        assertFalse("whoever gives weight is as strict as before",new LiveSensors().accept(sample(20,false,30,40),100));
+        assertFalse(new LiveSensors().accept(arm,100));
+    }
+
     @Test public void idleClockDoesNotSubstituteForLocalFreshness() throws Exception {
         assertFalse(stream.read(0).fresh);
         JSONObject first=sample(500000,true,0,0);

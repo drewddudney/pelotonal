@@ -379,15 +379,16 @@ final class Player extends FrameLayout {
         boolean fresh=currentReading();
         fill(0xd810141b);
         c.drawRoundRect(20,183,340,262,11,11,p);
-        cap(c,"POWER • EST W",97,197,6.5f,SOFT,134);
+        boolean bare=host.diagnostic();                     // measured values only: tension times speed is not the power of the lift
+        cap(c,bare?"CABLE SPEED • IN/S":"POWER • EST W",97,197,6.5f,SOFT,134);
         cap(c,"CABLE POSITION • IN",262,197,6.5f,SOFT,142);
         stroke(TRACK,.7f);
         c.drawLine(180,194,180,251,p);
         c.drawLine(31,236,164,236,p);
         c.drawLine(196,236,329,236,p);
         if(fresh) {
-            trace.plot(c,p,accent);
-            text(c,decimal(reading.powerW),97,254,15,TEXT,host.tall,115);
+            trace.plot(c,p,accent,bare);
+            text(c,decimal(bare?reading.speedIps:reading.powerW),97,254,15,TEXT,host.tall,115);
             text(c,"L  "+decimal(reading.leftIn),228,252,10,accent,host.bold,62);
             text(c,"R  "+decimal(reading.rightIn),295,252,10,TEXT,host.bold,62);
         } else {
@@ -397,12 +398,13 @@ final class Player extends FrameLayout {
 
         fill(0xee10141b);
         c.drawRoundRect(45,273,315,316,8,8,p);
-        text(c,fresh?decimal(reading.tensionLb):"–",90,298,21,TEXT,host.tall,80);
-        text(c,fresh?decimal(Math.max(record.turnPeakW,reading.peakW)):"–",180,298,21,TEXT,host.tall,80);
-        text(c,fresh?decimal(Math.max(record.turnPeakRomIn,reading.peakRomIn)):"–",270,298,21,TEXT,host.tall,80);
-        cap(c,"TENSION LB",90,309,5.6f,SOFT,82);
-        cap(c,"PEAK W • EST",180,309,5.6f,SOFT,82);
-        cap(c,"PEAK ROM IN",270,309,5.6f,SOFT,82);
+        int first=bare?112:90,last=bare?248:270;
+        text(c,fresh?decimal(reading.tensionLb):"–",first,298,21,TEXT,host.tall,80);
+        if(!bare)text(c,fresh?decimal(Math.max(record.turnPeakW,reading.peakW)):"–",180,298,21,TEXT,host.tall,80);
+        text(c,fresh?decimal(Math.max(record.turnPeakRomIn,reading.peakRomIn)):"–",last,298,21,TEXT,host.tall,80);
+        cap(c,"TENSION LB",first,309,5.6f,SOFT,82);
+        if(!bare)cap(c,"PEAK W • EST",180,309,5.6f,SOFT,82);
+        cap(c,"PEAK ROM IN",last,309,5.6f,SOFT,82);
         if(fresh && reading.thermalFresh && !host.diagnostic()) {
             fill(0xe010141b);
             c.drawRoundRect(84,322,276,341,9,9,p);
@@ -415,7 +417,7 @@ final class Player extends FrameLayout {
             state=host.boardError()!=null?host.boardError().toUpperCase(Locale.US):reading!=null && reading.fault ? "CONTROLLER FAULT" :
                     reading!=null && reading.gap ? "SIGNAL INTERRUPTED" : "WAITING FOR SENSORS";
         } else {
-            state=host.diagnostic()?(reading.racked?"RACKED":"UNRACKED")+(reading.grounded?"  •  GROUNDED":"  •  EXTENDED"):
+            state=host.diagnostic()?(reading.racked?"WEIGHT OFF":"WEIGHT ON")+(reading.cartUnlocked?"  •  ARM UNLOCKED":reading.grounded?"  •  DOCKED":"  •  HANDLE OUT"):
                     boardButton!=null && reading.racked && !reading.grounded?"WAITING FOR DOCK":
                     boardButton!=null && reading.racked && canEnd?(boardText!=null?"RESUME OR END SET":"SET COMPLETE"):
                     hit ? "GOAL HIT" : live ? reps+" OF "+goal+" REPS" :
@@ -445,7 +447,7 @@ final class Player extends FrameLayout {
         private static final int SIZE=96, WINDOW=6000;
         final LiveSensors.Snapshot[] batch=new LiveSensors.Snapshot[32];
         private final long[] times=new long[SIZE];
-        private final float[] power=new float[SIZE], range=new float[SIZE], left=new float[SIZE], right=new float[SIZE];
+        private final float[] power=new float[SIZE], speed=new float[SIZE], range=new float[SIZE], left=new float[SIZE], right=new float[SIZE];
         private final float[] segments=new float[4*(SIZE-1)];
         private int head,count;
         void disconnect(){head=0;count=0;}
@@ -460,6 +462,7 @@ final class Player extends FrameLayout {
             }
             times[head]=time;
             power[head]=sample.powerW;
+            speed[head]=Math.abs(sample.speedIps);
             range[head]=sample.romIn;
             left[head]=sample.leftIn;
             right[head]=sample.rightIn;
@@ -467,20 +470,21 @@ final class Player extends FrameLayout {
             if(count<SIZE)count++;
         }
 
-        void plot(Canvas c,Paint paint,int accent) {
+        void plot(Canvas c,Paint paint,int accent,boolean bare) {
             if(count==0)return;
-            float watts=5, low=0, high=5;
+            float[] first=bare?speed:power;
+            float most=5, low=0, high=5;
             long now=times[(head+SIZE-1)%SIZE];
             for(int i=0;i<count;i++) {
                 int pos=(head+SIZE-1-i)%SIZE;
                 if(now-times[pos]>WINDOW)break;
-                watts=Math.max(watts,power[pos]);
+                most=Math.max(most,first[pos]);
                 low=Math.min(low,Math.min(left[pos],right[pos]));
                 high=Math.max(high,Math.max(left[pos],right[pos]));
             }
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(1.3f);
-            series(c,paint,now,power,31,236,0,watts,accent);
+            series(c,paint,now,first,31,236,0,most,accent);
             series(c,paint,now,right,196,236,low,high,TEXT);
             series(c,paint,now,left,196,236,low,high,accent);
         }

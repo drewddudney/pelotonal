@@ -17,6 +17,11 @@ final class LiveSensors {
     private float left,right,position,speed,tension,base,total,power,peak,fanPct,fanRpm,motorC;
     private int samples,mode;
     private final Motion motion=new Motion();
+    /** The sensor monitor only shows what the trainer says: weight on or an unlocked arm is news there, not a lost link. */
+    private final boolean watching;
+
+    LiveSensors(){this(false);}
+    LiveSensors(boolean watching){this.watching=watching;}
 
     static final class Snapshot {
         final boolean valid,fresh,active,racked,grounded,linked,cartUnlocked,gap,fault,thermalFresh;
@@ -96,13 +101,13 @@ final class LiveSensors {
             float force=value(b,"motor_tension_lbs",-1000,1000);
             float setting=value(b,"base_weight_applied_lbs",0,1000);
             float applied=value(b,"total_weight_applied_lbs",0,1000);
-            if(!link || unlocked || (!armed && !rack)) {
+            if(!link || !watching && (unlocked || !armed && !rack)) {
                 invalidate();
                 return false;
             }
+            float previous=armed?position:x;
             armed=true; gap=false;
             mode=(int)control; racked=rack; grounded=ground; linked=link; cartUnlocked=unlocked;
-            float previous=position;
             position=x; left=l; right=r; speed=v; tension=force; base=setting; total=applied;
             received=receivedMs; samples++;
             if(rack || ground) {

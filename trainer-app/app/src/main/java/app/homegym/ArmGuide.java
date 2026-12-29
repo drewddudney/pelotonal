@@ -91,6 +91,7 @@ final class ArmGuide extends FrameLayout {
                 for(int d=0;d<5;d++)dot(c,x(ANGLE_X[d],mirror),ANGLE_Y[d],d+2==target.angle,live && Math.round(s.angle)==d+2);
                 for(int d=0;d<9;d++)dot(c,x(HEIGHT_X,mirror),HEIGHT_Y-HEIGHT_STEP*d,d+1==target.height,live && Math.round(s.height)==d+1);
                 if(s!=null && s.known && !s.locked)cap(c,"Unlocked",mirror?992:88,1294,20,LiftHud.WARN,130);
+                else if(s!=null && !s.known)cap(c,"Move arm once",mirror?992:88,1294,20,LiftHud.SOFT,130);     // the trainer tells a position only when it changes
             }
         }
         private float x(float left,boolean mirror){return mirror?1080-left:left;}

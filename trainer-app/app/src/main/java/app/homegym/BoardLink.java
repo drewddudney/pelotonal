@@ -50,7 +50,7 @@ final class BoardLink implements ServiceConnection {
     private final HandlerThread thread=new HandlerThread("Equipment");
     private final Handler worker;
     private final Handler ui=new Handler(Looper.getMainLooper());
-    private final LiveSensors data=new LiveSensors();
+    private final LiveSensors data=new LiveSensors(target==DEVICE);
     private final AtomicInteger queued=new AtomicInteger();
     private String serviceProcess;
     private volatile int uid=-1;
