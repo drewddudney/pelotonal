@@ -1,5 +1,6 @@
 """Friends in other homes: nothing leaves before somebody wants it, only the promised numbers leave, and strangers' posts do no harm."""
 import json
+import os
 import sqlite3
 import tempfile
 import time
@@ -25,6 +26,13 @@ WRONG = {
     'another message': (SIGNED[1], '1FA62E331EDBC21C394792D2AB1100A7B432B013DF3F6FF4F99FCB33E0E1515F28890B3EDB6E7189B630448B515CE4F8622A954CFE545735AAEA5134FCCDB2BD'),
     'r as large as the field': (SIGNED[1], 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F69E89B4C5564D00349106B8497785DD7D1D713A8AE82B32FA79D5F7FC407D39B'),
     's as large as the order': (SIGNED[1], '6CFF5C3BA86C69EA4B7376F31A9BCB4F74C1976089B2D9963DA2E5543E177769FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141')}
+
+
+def setUpModule():
+    """Friends is taken out for now. These tests keep it working for the day it comes back."""
+    for change in (patch.object(friends, 'ON', True), patch.dict(os.environ, PELOTONAL_FRIENDS='on')):
+        change.start()
+        unittest.addModuleCleanup(change.stop)
 
 
 class SignatureTests(unittest.TestCase):
@@ -544,6 +552,32 @@ class WebTests(FriendsTest):
             self.assertEqual(404, home.get(keys['River'] + '/friends/relays', token)[0])
             self.assertEqual(200, home.get(keys['River'] + '/friends/posts/' + seen['posts'][0]['id'], token, method='DELETE')[0])
         self.assertIn(self.relay.url, home.admin('friends'))
+
+
+class TakenOutTests(unittest.TestCase):
+    def test_nobody_sees_it_and_nothing_goes_out(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        home, relay = Home(temp.name), Relay()
+        self.addCleanup(relay.close)
+        home.setup('--url', 'https://home.example.org')
+        home.admin('friends', '--relay', relay.url)
+        token = home.admin('phone', 'River')
+        with home.running():                                 # turned on and shared, from a version that had it
+            river = trainer.Person(home, 'River')
+            river.call('/local/friends/{me}', {'on': True, 'nickname': 'Otter', 'workouts': True}, 'PUT')
+        asked = len(relay.told)
+        with patch.object(friends, 'ON', False), patch.dict(os.environ, PELOTONAL_FRIENDS=''), home.running():
+            river = trainer.Person(home, 'River')
+            river.call('/local/friends/{me}', expected=404)
+            river.call('/local/friends/{me}/share', {'workoutId': next(iter(river.custom()))}, expected=404)
+            trainer.record([river], river.workout(next(iter(river.custom()))), {row['id']: row for row in river.call('/v6/api/movements')})
+            me = home.get('/v1/me', token)[1]
+            self.assertIs(False, me['friends'])
+            self.assertEqual(404, home.get('/v1/profiles/%s/friends' % me['profiles'][0]['key'], token)[0])
+            self.assertNotIn('friends', [row['key'] for row in home.get('/v1/gym', token)[1]['gym']])
+            time.sleep(.5)
+        self.assertEqual(asked, len(relay.told))
 
 
 READ_BY_A_PHONE = 122482091456449445          # this picture was read back with the reader of an iPhone

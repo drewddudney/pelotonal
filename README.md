@@ -139,9 +139,8 @@ server's database and in small private files, with an example of each. Only what
 
 ## Your data
 
-Everything lives in the `--data` folder on your computer and in the apps' own storage. Nothing is sent anywhere, with these exceptions, each only if you turn it on: looking up
-lyrics sends the song's name to [lrclib.net](https://lrclib.net), looking for a new version is an ordinary download from GitHub, and what you share with
-[friends](docs/FRIENDS.md) goes to public servers. Music, scenic rides and streaming on the bike are ordinary
+Everything lives in the `--data` folder on your computer and in the apps' own storage. Nothing is sent anywhere, with two exceptions, each only if you turn it on: looking up
+lyrics sends the song's name to [lrclib.net](https://lrclib.net), and looking for a new version is an ordinary download from GitHub. Music, scenic rides and streaming on the bike are ordinary
 web pages of their owners, with your own accounts. The data folder holds private health data. Keep it out of any repository and back it up.
 
 **The trainer's port has no password.** Never put it on the internet. [docs/HOUSEHOLD.md](docs/HOUSEHOLD.md) shows private ways to connect.

@@ -7,6 +7,7 @@ relay: this computer does, and only while somebody of the household uses it.
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 import json
+import os
 from pathlib import Path
 import sqlite3
 import sys
@@ -20,6 +21,8 @@ from .checks import BadRequest, Conflict, Missing, need, now, parse, stamp, when
 from .household import write_private
 from .store import Store
 
+# Taken out for now: no page, no row on the phone and no word to a relay. What was shared before is kept. The tests turn it on.
+ON = os.environ.get('PELOTONAL_FRIENDS') == 'on'
 FILE = 'friends.json'                    # only when the owner wants other relays than these
 RELAYS = ('wss://nos.lol', 'wss://relay.damus.io', 'wss://relay.snort.social', 'wss://relay.primal.net')
 MOST_RELAYS, MOST_FRIENDS, MOST_SHOWN = 8, 200, 60
@@ -73,6 +76,18 @@ def choose_relays(data, urls):
         write_private(Path(data) / FILE, {'relays': rows})
     else:
         (Path(data) / FILE).unlink(missing_ok=True)
+
+
+class Nobody:
+    """In place of Friends while it is taken out: every request says that it isn't there, and nothing goes to a relay."""
+
+    def start(self):
+        pass
+
+    stop = wake = count = start
+
+    def __getattr__(self, name):
+        raise Missing('Friends is not in this version')
 
 
 class Friends:

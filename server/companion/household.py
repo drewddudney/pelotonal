@@ -15,7 +15,7 @@ import sys
 import time
 import uuid
 
-from gym import people
+from gym import friends, people
 from my_gym import door
 from my_gym.gym import MyGym
 from my_gym.workouts import rode_since
@@ -105,6 +105,8 @@ class TrainerDirectory:
             yield db
         finally:
             db.close()
+
+    friends = property(lambda self: friends.ON, doc='The phone shows its page for them only then.')
 
     def rides(self, profile_id, since):
         """For the posts to friends: the rides this person finished after `since` (milliseconds, None for none), and the ids

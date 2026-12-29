@@ -13,8 +13,8 @@ server, and the Watch works the trainer and the bike from your wrist. There is n
 - **Lift:** every workout set by set, your progress and records, and every movement with its history. **+** builds a workout, which is
   then on the trainer under your own workouts. It never holds a weight: the trainer takes that from what you lifted before.
 - **Ride:** your rides with their charts and heart rate zones, and the race between riders if your home turned one on.
-- **Profile:** the people and machines of your home, their pictures and colors, Apple Health, friends in other homes
-  ([docs/FRIENDS.md](../docs/FRIENDS.md)) and, if you set one up, an AI coach ([docs/COACH.md](../docs/COACH.md)).
+- **Profile:** the people and machines of your home, their pictures and colors, Apple Health and,
+  if you set one up, an AI coach ([docs/COACH.md](../docs/COACH.md)).
 - **Screen Time**, only in one of the two builds below: lock apps on your own iPhone and open them with minutes you earned by training.
 - **Widgets** for the race and the earned minutes, and shortcuts to a lift or a ride for the Watch face.
 - **The Watch:** the weight, the rest and the buttons of the trainer, a ride's numbers, music, and your heart rate for both machines.
@@ -141,7 +141,7 @@ the machine, which keeps them with the workout; the bike also gets the highest h
 counts the Move ring and you agree, the month's total goes to your server. Which apps you lock stays on the iPhone; not even this app can see
 their names.
 
-A server with friends or an AI coach passes on what [FRIENDS.md](../docs/FRIENDS.md) and [COACH.md](../docs/COACH.md) say.
+A server with an AI coach passes on what [COACH.md](../docs/COACH.md) says.
 
 ## For developers
 

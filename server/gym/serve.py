@@ -9,11 +9,10 @@ import sys
 import threading
 import zoneinfo
 
-from . import household, lyrics, music
+from . import friends, household, lyrics, music
 from .account import Accounts
 from .checks import Refused, now
 from .daily_lift import DailyLift
-from .friends import Friends
 from .history import History
 from .library import Library
 from .people import People
@@ -45,7 +44,8 @@ class Gym:
         self.accounts = Accounts(self.library.store, self.people, self.zone)
         self.daily = DailyLift(self.library, self.recordings, self.zone)
         self.updates = Updates(self.data)
-        self.friends = Friends(self.data, self.people, self.library, self.recordings, self.history, watches and watches.rides)
+        self.friends = friends.Friends(self.data, self.people, self.library, self.recordings, self.history,
+                                       watches and watches.rides) if friends.ON else friends.Nobody()
         self.watches, self.phones, self._start = watches, watches is not None, secrets.token_hex(16)
 
     @contextmanager

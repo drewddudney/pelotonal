@@ -21,6 +21,7 @@ import static app.homegym.GymScreen.place;
 /** Friends in other homes: what they did, a cheer for it, and their workouts to try. Off until the person in front turns it on. */
 @SuppressLint("ViewConstructor")
 final class FriendsPage extends FrameLayout {
+    static final boolean HERE=false;                       // taken out for now, like in the server (gym/friends.py)
     private enum Part {FEED,ADD,SETTINGS}
     private static final int TOP=176,ROW=96,FACE=72,TEXT=136,SOON_MS=2000,LATER_MS=15000,STEP=15;
     private static final String PUBLIC="What you share is public: anybody on the internet can see it, under your nickname. It says what you did, how long it took, the total and your new bests. The name of your profile, your heart rate and your weights stay here. The public servers that pass it on see the internet address of your home, as every website does.";
@@ -37,7 +38,7 @@ final class FriendsPage extends FrameLayout {
     private int shown=STEP,question;
 
     static void open(MainActivity a) {
-        if(!a.household() || a.primary==null || a.guestHere())return;
+        if(!HERE || !a.household() || a.primary==null || a.guestHere())return;
         FriendsPage page=new FriendsPage(a);
         a.reset(page::back);
         place(a.stage,page,0,0,1080,1920);

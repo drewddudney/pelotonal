@@ -94,7 +94,7 @@ final class Dashboard extends FrameLayout {
         fade(this,1760,160,false,GROUND);
         if(household && !a.guestHere()) {
             friends(FriendsDesk.known(a.primary.uid));
-            FriendsDesk.glance(a.primary,(now,why)->{if(isAttachedToWindow() && now!=null && !now.text.equals(told)){friends(now);refresh();}});
+            if(FriendsPage.HERE)FriendsDesk.glance(a.primary,(now,why)->{if(isAttachedToWindow() && now!=null && !now.text.equals(told)){friends(now);refresh();}});
             gym=WeekDesk.known(a.primary.uid);
             added();
             look();

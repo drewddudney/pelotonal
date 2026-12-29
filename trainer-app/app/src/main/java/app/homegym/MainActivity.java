@@ -1108,14 +1108,14 @@ public final class MainActivity extends GymScreen {
         back=close;
         tap(dim,"Close menu",close);
         dim.setForeground(null);
-        FrameLayout card=tile(dim,620,152,420,household()?490:404,Look.RAISED,30);
+        FrameLayout card=tile(dim,620,152,420,FriendsPage.HERE && household()?490:404,Look.RAISED,30);
         LiftSheet.shield(card);
         face(card,names[0],32,32,72);
         Look.words(card,names[0],124,34,276,38,28,Look.semi(this),WHITE);
         Look.words(card,goal(),124,72,276,30,21,Look.medium(this),Look.SECOND);
         menuRow(card,"Your Activity","Your Activity",136,this::history);
         int y=222;
-        if(household()){menuRow(card,"Friends","Friends",y,()->FriendsPage.open(this));y+=86;}
+        if(FriendsPage.HERE && household()){menuRow(card,"Friends","Friends",y,()->FriendsPage.open(this));y+=86;}
         menuRow(card,"Profile & Account","Profile & Account",y,()->{
             close.run();
             if(household())AccountScreen.open(this,this::home);else editProfile(0);

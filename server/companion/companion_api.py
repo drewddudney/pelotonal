@@ -826,7 +826,7 @@ class Companion:
             identity = {field: user[field] for field in ('name', 'profile', 'via')}
             coach = self.household.coach.for_phone()
             return {'user': identity, 'profiles': self.my_gym.profiles(user), 'version': API_VERSION, 'apiVersion': API_LEVEL,
-                    'rideFeed': True, 'friends': True, 'people': 1, 'gym': True, 'timeZone': self.household.home['timeZone'],
+                    'rideFeed': True, 'friends': self.household.friends, 'people': 1, 'gym': True, 'timeZone': self.household.home['timeZone'],
                     **({'owner': True} if user.get('owner') else {}), **({'coach': coach} if coach else {})}
         data, _ = self.backend.call('GET', '/local/profiles')
         colours, _ = self.backend.call('GET', '/local/profiles/colors')

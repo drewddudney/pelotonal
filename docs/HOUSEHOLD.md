@@ -129,12 +129,7 @@ choose; months that are over keep theirs. The bike and the phones then show the 
 
 **A gym nearby.** If yours publishes its class plan for the phone app, connect it with `club NAME URL`.
 
-## 6. Friends (optional)
-
-Everybody can follow friends in other homes and share their own workouts and rides. It's off until somebody turns it on for themselves, on the
-trainer or the phone. What is public then, and which servers pass it on: [FRIENDS.md](FRIENDS.md).
-
-## 7. An AI coach (optional)
+## 6. An AI coach (optional)
 
 It plans the Daily Lift, says a few words about each workout and answers questions on the phone, with the AI model you
 choose. It's off until you connect one: [COACH.md](COACH.md).
@@ -154,7 +149,6 @@ choose. It's off until you connect one: [COACH.md](COACH.md).
     python3 server/manage_gym.py --data ~/pelotonal-data machine code Studio
     python3 server/manage_gym.py --data ~/pelotonal-data machine remove Studio
     python3 server/manage_gym.py --data ~/pelotonal-data race distance --challenges
-    python3 server/manage_gym.py --data ~/pelotonal-data friends
     python3 server/manage_gym.py --data ~/pelotonal-data coach http://127.0.0.1:8748/coach --name Coach
 
 `login` works only with `--tailscale`. `permissions` replaces the whole list, and `--write` includes reading. With `slots`
