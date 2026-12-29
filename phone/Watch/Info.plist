@@ -30,7 +30,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>92</string>
+	<string>94</string>
 	<key>GymAppGroup</key>
 	<string>$(APP_GROUP)</string>
 	<key>GymAppID</key>

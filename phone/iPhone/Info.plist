@@ -31,7 +31,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>92</string>
+	<string>94</string>
 	<key>GymAppGroup</key>
 	<string>$(APP_GROUP)</string>
 	<key>GymAppID</key>
@@ -49,7 +49,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Scan the pairing code on the bike’s screen, or a friend’s code. Nothing is recorded or saved.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Check for workouts your watch already recorded, so Tonal lifts and bike rides aren't saved twice, count your active calories for the household's monthly race (only the month's total is shared, with the other phone and the bike), read your step count so walking earns app time, and read the rides and lifts you track so they earn app time too.</string>
+	<string>Show your workouts, rings and steps on Home for this profile on this iPhone. Check for workouts your watch already recorded, so Tonal lifts and bike rides aren't saved twice, count your active calories for the household's monthly race (only the month's total is shared, with the other phone and the bike), read your step count so walking earns app time, and read the rides and lifts you track so they earn app time too.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Save your Tonal lifts as strength workouts and your bike rides as indoor cycling workouts, with active calories.</string>
 	<key>NSLocalNetworkUsageDescription</key>

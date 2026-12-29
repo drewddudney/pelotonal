@@ -370,9 +370,9 @@ def saved(person, activity, reps):
 def people():
     """Both are on the first page. Home, the shelves and the history of a new household have something to say."""
     tablet.open(PEOPLE[0], look=True)
-    for name, taps, sign in (('home', (), 'Find your first workout'), ('workouts', ['Browse workouts'], 'Custom Workouts'),
+    for name, taps, sign in (('home', (), 'No lift scheduled'), ('workouts', ['Browse workouts'], 'Custom Workouts'),
                              ('programs', ['Programs'], PROGRAM), ('custom', ['Custom'], 'All Movements'),
-                             ('history', ['Home', 'Weight lifted over'], 'No workouts yet')):
+                             ('history', ['Home', 'Week streak,'], 'No workouts yet')):
         for t in taps:
             tablet.tap(t, 20)
         tablet.see(sign, 20)

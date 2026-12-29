@@ -78,7 +78,10 @@ public class BarLiftsTest {
     }
     @Test public void onlyTheHeaviestWorkingSetOfADayCounts() throws Exception {
         JSONObject w=lifted(false,3,60,80,70);
-        w.getJSONArray("movementSets").getJSONObject(0).getJSONArray("sets").put(set(100,200,3).put("warmUp",true));
+        JSONArray sets=w.getJSONArray("movementSets").getJSONObject(0).getJSONArray("sets");
+        sets.put(set(100,200,3).put("warmUp",true));
+        sets.put(set(90,180,3).put("repCount",0));
+        sets.put(set(80,160,3).put("weightControlMode",Springs.MODE));
         JSONArray p=BarLifts.points(new JSONArray().put(w),BARS).getJSONArray("points");
         assertEquals(1,p.length());
         assertEquals(DashboardStats.day(now)-3,p.getJSONArray(0).getLong(0));

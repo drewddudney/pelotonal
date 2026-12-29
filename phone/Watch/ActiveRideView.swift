@@ -90,60 +90,16 @@ struct ActiveRideView: View {
     }
 }
 
-/// The workout pages start on the clock's line, beside the time, as the mockups do (the time sits top right).
-enum RidePageLayout {
-    static let top: CGFloat = 30
-}
-
-// MARK: - Metrics (middle)
-
-/// The ride at a glance, as the mockup: the mode and rider, the clock, heart rate with its zone, then power, cadence,
-/// calories and resistance. White figures, grey units; the only colour is the heart glyph and the zone.
-struct RideMetricsPage: View {
+/// Both pages name the same workout, including a class title or a pending state.
+private struct RideHeader: View {
     @ObservedObject var workout: WorkoutManager
     @ObservedObject var sensor: BikeSensor
-    @Binding var showBike: Bool
 
     var body: some View {
-        let rider = workout.shownRider
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 6) {
-                        Theme.Dot(color: paused ? Theme.tertiary : Theme.red, size: 7)
-                        Theme.Eyebrow(statusTitle + " · \(rider.name)")
-                            .lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                    Theme.Figure(value: watchClock(workout.elapsed), size: 50, lineHeight: 0.95,
-                                 color: paused ? Theme.tertiary : Theme.text)
-                        .minimumScaleFactor(0.6)
-                        .contentTransition(.numericText())
-                        .padding(.top, 2)
-                        .accessibilityLabel("Elapsed \(watchClock(workout.elapsed))")
-                    heartRow.padding(.top, 8)
-                    Grid(alignment: .leading, horizontalSpacing: 4, verticalSpacing: 6) {
-                        GridRow {
-                            figure(sensor.reading.watts?.fresh(at: context.date), "W", spoken: "watts")
-                            figure(sensor.reading.cadence?.fresh(at: context.date), "RPM", spoken: "rpm")
-                        }
-                        GridRow {
-                            figure(workout.activeCalories, "CAL", spoken: "calories")
-                            figure(sensor.reading.resistance?.fresh(at: context.date), "RES", spoken: "resistance")
-                        }
-                    }
-                    .padding(.top, 10)
-                    footer
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 4)
-                .padding(.top, RidePageLayout.top)
-            }
-            .ignoresSafeArea(edges: .top)
-        }
-        .background(Theme.watchBackground.ignoresSafeArea())
+        WorkoutHeader(text: statusTitle, color: Theme.rider(workout.shownRider), symbol: "figure.indoor.cycle")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(statusTitle), \(workout.shownRider.name)")
     }
-
-    private var paused: Bool { workout.phase == "paused" }
 
     /// "Free ride", "Class", "Paused", "Saving"…
     private var statusTitle: String {
@@ -160,34 +116,96 @@ struct RideMetricsPage: View {
         default: return "Free ride"
         }
     }
+}
 
-    private var heartRow: some View {
-        let bpm = workout.heartRate
-        let zone = bpm.flatMap { b in workout.maxHeart.map { Effort.zone(bpm: b, maxHeart: $0) } } ?? 0
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Image(systemName: "heart.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.heart)
-                Theme.Figure(value: number(bpm), size: 30)
-                    .contentTransition(.numericText())
-                Text("BPM").font(.barlow(11, .semibold, relativeTo: .caption2)).foregroundStyle(Theme.tertiary)
-                Spacer(minLength: 4)
-                if zone > 0 {
-                    Text("ZONE \(zone)").font(.barlow(12, .semibold, relativeTo: .caption2)).foregroundStyle(Theme.zone(zone))
-                }
+// MARK: - Metrics (middle)
+
+/// The highlighted segment is the rider's current heart-rate zone. Keep it unlit until
+/// both a live pulse and a maximum heart rate are available.
+private struct RideZoneArc: View {
+    var zone: Int
+
+    var body: some View {
+        Canvas { context, size in
+            let radius = size.width / 2
+            let center = CGPoint(x: radius, y: radius + 3)
+            for index in 1...5 {
+                let start = 193.5 + Double(index - 1) * 30.6
+                var path = Path()
+                path.addArc(center: center, radius: radius, startAngle: .degrees(start),
+                            endAngle: .degrees(start + 25), clockwise: false)
+                let color = zone == 0 ? Theme.unlit : Theme.zone(index).opacity(index <= zone ? 1 : 0.4)
+                context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: index == zone ? 6 : 4, lineCap: .round))
             }
-            Theme.ZoneBar(zone: zone > 0 ? zone : nil, height: 3, gap: 2)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Heart rate \(number(bpm))\(zone > 0 ? ", zone \(zone), \(Effort.zoneNames[zone - 1])" : "")")
+        .accessibilityHidden(true)
+    }
+}
+
+struct RideMetricsPage: View {
+    @ObservedObject var workout: WorkoutManager
+    @ObservedObject var sensor: BikeSensor
+    @Binding var showBike: Bool
+
+    var body: some View {
+        let scale = WorkoutLook.scale
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    RideHeader(workout: workout, sensor: sensor)
+                    pulse.padding(.top, 10 * scale)
+                    VStack(spacing: 6 * scale) {
+                        HStack(spacing: 12) {
+                            figure(sensor.reading.watts?.fresh(at: context.date), "W", spoken: "watts",
+                                   color: Theme.rider(workout.shownRider))
+                            figure(sensor.reading.cadence?.fresh(at: context.date), "RPM", spoken: "rpm")
+                        }
+                        Divider()
+                        HStack(spacing: 12) {
+                            figure(sensor.reading.resistance?.fresh(at: context.date), "RES", spoken: "resistance")
+                            figure(workout.activeCalories, "CAL", spoken: "calories")
+                        }
+                    }
+                    .padding(.top, 9 * scale)
+                    .padding(.horizontal, 6)
+                    footer
+                }
+                .padding(.horizontal, 4)
+                .padding(.top, WorkoutLook.top)
+            }
+            .ignoresSafeArea(edges: .top)
+        }
+        .background(Theme.watchBackground.ignoresSafeArea())
     }
 
-    private func figure(_ value: Double?, _ unit: String, spoken: String) -> some View {
-        Theme.Figure(value: number(value), unit: unit, size: 28, unitSize: 11, unitWeight: .semibold,
-                     color: value == nil ? Theme.tertiary : Theme.text, unitGap: 4)
-            .minimumScaleFactor(0.7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(spoken) \(number(value))")
+    private var pulse: some View {
+        let bpm = workout.heartRate
+        let zone = bpm.flatMap { b in workout.maxHeart.map { Effort.zone(bpm: b, maxHeart: $0) } } ?? 0
+        let scale = WorkoutLook.scale
+        return ZStack(alignment: .top) {
+            RideZoneArc(zone: zone).frame(width: 106 * scale, height: 54 * scale)
+            VStack(spacing: -3) {
+                WorkoutHeart(bpm: bpm, size: 33 * scale)
+                    .accessibilityLabel("Heart rate \(number(bpm))\(zone > 0 ? ", zone \(zone), \(Effort.zoneNames[zone - 1])" : "")")
+                WorkoutClock(rest: nil, elapsed: workout.elapsed, size: 18 * scale, color: Theme.secondary)
+            }
+            .padding(.top, 18 * scale)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func figure(_ value: Double?, _ unit: String, spoken: String, color: Color = .white) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(number(value)).font(WorkoutLook.figure(28 * WorkoutLook.scale))
+                .foregroundStyle(value == nil ? Theme.tertiary : color).monospacedDigit()
+                .minimumScaleFactor(0.55)
+            Text(unit).font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.secondary).fixedSize()
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(spoken) \(number(value))")
     }
 
     @ViewBuilder private var footer: some View {
@@ -220,41 +238,29 @@ struct RideMetricsPage: View {
 
 // MARK: - Controls (left)
 
-/// Pause or resume, end, water lock and the bike, as dark round buttons with white glyphs; End's X is the only red.
-/// On a v2 bike they ask the bike; otherwise they control the watch workout.
 struct RideControlsPage: View {
     @ObservedObject var workout: WorkoutManager
     @ObservedObject var sensor: BikeSensor
     @Binding var confirmEnd: Bool
     @Binding var showBike: Bool
-    /// Water Lock, on any watch rated beyond splash resistance.
-    private let waterLock = WKInterfaceDevice.current().waterResistanceRating != .ipx7
 
     var body: some View {
         let paused = workout.phase == "paused"
-        let canControl = workout.phase == "running" || workout.phase == "paused"
+        let canControl = (workout.phase == "running" || paused) && workout.pending == nil
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Theme.Eyebrow(workout.controlsBike ? "Controls the bike" : "Controls this workout")
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                    control(ending ? "Ending…" : "End", busy: ending) {
-                        Image(systemName: "xmark").font(.system(size: 22, weight: .bold)).foregroundStyle(Theme.heart)
-                    } action: { confirmEnd = true }
-                        .disabled(!canControl || workout.pending != nil)
-                    control(pausing ? "Asking…" : paused ? "Resume" : "Pause", busy: pausing) {
-                        Image(systemName: paused ? "play.fill" : "pause.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(Theme.text)
-                    } action: { workout.requestPauseOrResume() }
-                        .disabled(!canControl || workout.pending != nil)
-                    if waterLock {
-                        control("Lock") {
-                            Image(systemName: "drop").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.text)
-                        } action: { WKInterfaceDevice.current().enableWaterLock() }
+                RideHeader(workout: workout, sensor: sensor)
+                WorkoutActions(heartRate: workout.heartRate, elapsed: workout.elapsed, endTitle: "End ride",
+                               canEnd: canControl, ending: ending, confirmEnd: $confirmEnd) {
+                    WorkoutAction(title: pausing ? "Asking…" : paused ? "Resume" : "Pause",
+                                  symbol: paused ? "play.fill" : "pause.fill",
+                                  tint: paused ? WorkoutLook.resume : WorkoutLook.pause, busy: pausing) {
+                        workout.requestPauseOrResume()
                     }
-                    control(sensor.connected ? "Bike" : "Connect") {
-                        Image(systemName: "bicycle").font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.text)
-                    } action: { showBike = true }
+                    .disabled(!canControl).opacity(canControl || pausing ? 1 : 0.4)
+                    .accessibilityHint(workout.controlsBike ? "Controls the bike" : "Controls this workout")
+                    WorkoutAction(title: sensor.connected ? "Bike" : "Connect", symbol: "bicycle") { showBike = true }
                 }
-                .padding(.top, 12)
 
                 if workout.effectivePlan != nil {
                     HStack(spacing: 8) {
@@ -267,7 +273,6 @@ struct RideControlsPage: View {
                         .padding(.top, 6)
                 }
                 if !workout.message.isEmpty, workout.pending == nil {
-                    // Below the fold: the page's first screen is the four buttons.
                     Text(workout.message).font(.barlow(12, relativeTo: .caption2)).foregroundStyle(Theme.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 28)
@@ -275,7 +280,7 @@ struct RideControlsPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
-            .padding(.top, RidePageLayout.top)
+            .padding(.top, WorkoutLook.top)
         }
         .ignoresSafeArea(edges: .top)
         .background(Theme.watchBackground.ignoresSafeArea())
@@ -283,24 +288,6 @@ struct RideControlsPage: View {
 
     private var pausing: Bool { workout.pending == .pause || workout.pending == .resume }
     private var ending: Bool { workout.pending == .endAndSave || workout.phase == "saving" }
-
-    private func control<Glyph: View>(_ title: String, busy: Bool = false, @ViewBuilder glyph: () -> Glyph,
-                                      action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 5) {
-                ZStack {
-                    Circle().fill(Theme.control)
-                    if busy { ProgressView().tint(Theme.text) } else { glyph() }
-                }
-                .frame(width: 60, height: 60)
-                Text(title).font(.barlow(13, .semibold, relativeTo: .footnote)).foregroundStyle(Theme.text)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-    }
 
     private func smallButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -314,77 +301,32 @@ struct RideControlsPage: View {
 
 // MARK: - Music (right)
 
-/// The bike's player: the source in grey, the track, previous / play-pause / next, and "Play on iPhone instead".
-/// Without a bike that takes commands, the system's Now Playing for the iPhone.
 struct RideMusicPage: View {
     @ObservedObject var workout: WorkoutManager
     @ObservedObject var sensor: BikeSensor
-    @State private var showPhoneAudio = false
 
     var body: some View {
         Group {
             if workout.playsBikeMusic { bikePlayer } else { NowPlayingView() }
         }
-        .sheet(isPresented: $showPhoneAudio) { NowPlayingView() }
         .background(Theme.watchBackground.ignoresSafeArea())
     }
 
-    private var song: BikeNowPlaying? { sensor.nowPlaying }
-
     private var bikePlayer: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Theme.Eyebrow("\(song.map { $0.service.isEmpty ? "Music" : $0.service } ?? "Music") · On the bike")
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                if let song, !(song.title.isEmpty && song.artist.isEmpty) {
-                    Text(song.title.isEmpty ? "Unknown track" : song.title)
-                        .font(.barlow(22, .bold, relativeTo: .title3)).foregroundStyle(Theme.text).lineLimit(2)
-                        .padding(.top, 6)
-                    Text(song.artist).font(.barlow(15, relativeTo: .body)).foregroundStyle(Theme.tertiary).lineLimit(1)
-                        .padding(.top, 2)
-                } else {
-                    Text(song == nil ? "Nothing playing on the bike" : "Choose something to play on the bike")
-                        .font(.barlow(17, .semibold, relativeTo: .body)).foregroundStyle(Theme.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                    Text("Open YouTube Music in Pelotonal on the bike.")
-                        .font(.barlow(12, relativeTo: .caption2)).foregroundStyle(Theme.tertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                }
-                HStack {
-                    transport("backward.fill", label: "Previous track", size: 44) { workout.music(.previousTrack) }
-                    Spacer(minLength: 4)
-                    transport(song?.playing == true ? "pause.fill" : "play.fill", label: song?.playing == true ? "Pause" : "Play",
-                              size: 60, prominent: true) { workout.music(.playPause) }
-                    Spacer(minLength: 4)
-                    transport("forward.fill", label: "Next track", size: 44) { workout.music(.nextTrack) }
-                }
-                .padding(.top, 18)
-                .disabled(song == nil)
-                Button { showPhoneAudio = true } label: {
-                    Text("Play on iPhone instead").font(.barlow(13, .semibold, relativeTo: .footnote)).foregroundStyle(Theme.secondary)
-                        .frame(maxWidth: .infinity, minHeight: 30)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 10)
-            }
-            .padding(.horizontal, 4)
-            .padding(.top, RidePageLayout.top)
-        }
-        .ignoresSafeArea(edges: .top)
-    }
-
-    private func transport(_ icon: String, label: String, size: CGFloat, prominent: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: prominent ? 22 : 16, weight: .bold))
-                .foregroundStyle(prominent ? Color.black : Theme.text)
-                .frame(width: size, height: size)
-                .background(prominent ? Theme.text : Theme.control, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        let song = sensor.nowPlaying
+        let service = song?.service ?? ""
+        let title = song?.title ?? ""
+        let artist = song?.artist ?? ""
+        let empty = title.isEmpty && artist.isEmpty
+        let prompt = song == nil ? "Nothing playing on the bike" : "Choose something to play on the bike"
+        return WorkoutPlayer(source: service.isEmpty ? "Bike music" : "Bike · \(service)",
+                             color: Theme.rider(workout.shownRider),
+                             title: empty ? prompt : title.isEmpty ? "Unknown track" : title,
+                             artist: empty ? "Open YouTube Music in Pelotonal on the bike." : artist,
+                             playing: song?.playing == true, available: song != nil,
+                             previous: { workout.music(.previousTrack) },
+                             playPause: { workout.music(.playPause) },
+                             next: { workout.music(.nextTrack) })
     }
 }
 

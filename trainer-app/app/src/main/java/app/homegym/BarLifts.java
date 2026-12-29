@@ -85,7 +85,8 @@ final class BarLifts {
             JSONArray sets=groups.getJSONObject(i).optBoolean("offMachine")?null:groups.getJSONObject(i).optJSONArray("sets");
             for(int k=0;sets!=null && k<sets.length();k++) {
                 JSONObject s=sets.getJSONObject(k);
-                double lb=s.optBoolean("warmUp")?0:s.optDouble("weight",0);
+                if(s.optBoolean("warmUp") || s.optInt("repCount")<=0 || s.optInt("weightControlMode")==Springs.MODE)continue;
+                double lb=s.optDouble("weight",0);
                 if(!(lb>0))continue;
                 if(!s.has("barWeight"))return null;
                 raw=Math.max(raw,lb);bar=Math.max(bar,s.getInt("barWeight"));

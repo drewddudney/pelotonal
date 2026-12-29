@@ -29,11 +29,14 @@ import static app.homegym.Look.*;
 
 /** Home: the week, the workout of the chosen day, and below it what all the lifting came to. */
 final class Dashboard extends FrameLayout {
-    private static final int WEEK=182,HERO=330,PICTURE=520;       // where the days and the workout begin, and how tall its picture is
+    private static final int WEEK=216,HERO=412,PICTURE=604,EXTRA=1940;
+    private final java.util.List<Integer> saved=new java.util.ArrayList<>();
+    private boolean second,swipeWorkout;
+    private int savedIndex;
     private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final MainActivity a;
-    private final int accent;
+    private final int accent,onAccent;
     private final Calendar today = Calendar.getInstance();
     private final DashboardStats stats;
     private final int peak;
@@ -47,6 +50,16 @@ final class Dashboard extends FrameLayout {
     private float downX, downY;
     private boolean swipeDate;
 
+    // Prefer the higher-contrast text colour for any profile accent.
+    private static int contrast(int color) {
+        double luminance=.2126*linear(color>>16)+.7152*linear(color>>8)+.0722*linear(color);
+        return luminance>.179?GROUND:LABEL;
+    }
+    private static double linear(int channel) {
+        double s=(channel&255)/255d;
+        return s<=.04045?s/12.92:Math.pow((s+.055)/1.055,2.4);
+    }
+
     static View create(MainActivity a) { return new Dashboard(a); }
     boolean currentDay() { return stats.today==DashboardStats.day(Calendar.getInstance()); }
 
@@ -54,6 +67,7 @@ final class Dashboard extends FrameLayout {
         super(activity);
         a = activity;
         accent = a.accent();
+        onAccent=contrast(accent);
         household = a.household();
         stats = new DashboardStats(a.previous, a.names[0], today, household ? a.dashboard : null,
                 household && a.primary.hasLocalResults(), household ? a.primary.lifted() : java.util.Collections.<JSONObject>emptyList());
@@ -75,6 +89,7 @@ final class Dashboard extends FrameLayout {
             }
             for (int i=0;i<a.PLANS.length;i++)byId.put(a.PLANS[i].id,i);
         }
+        for(int i=0;i<a.PLANS.length;i++)if(a.bookmarked(i) && a.PLANS[i].moves.length>0)saved.add(i);
         selectCards();
         setBackgroundColor(GROUND);
 
@@ -84,10 +99,11 @@ final class Dashboard extends FrameLayout {
         content=new FrameLayout(a);
         scroll.addView(content,new ScrollView.LayoutParams(1080,LayoutParams.WRAP_CONTENT));
         head();
-        days=place(content,new FrameLayout(a),0,WEEK,1080,122);
+        days=place(content,new FrameLayout(a),0,WEEK,1080,164);
         hero=place(content,new FrameLayout(a),0,HERO,1080,PICTURE);
-        friends=place(content,new FrameLayout(a),0,HERO+PICTURE,1080,0);
-        board=place(content,new FrameLayout(a),0,HERO+PICTURE,1080,LayoutParams.WRAP_CONTENT);
+        place(content,new LiftingProgress(a,stats,today),0,HERO+PICTURE,1080,720);
+        friends=place(content,new FrameLayout(a),0,EXTRA,1080,0);
+        board=place(content,new FrameLayout(a),0,EXTRA,1080,LayoutParams.WRAP_CONTENT);
         board();
         box(this,0,0,1080,34,GROUND,0);                    // nothing runs through the clock
         fade(this,34,46,true,GROUND);
@@ -96,20 +112,17 @@ final class Dashboard extends FrameLayout {
             friends(FriendsDesk.known(a.primary.uid));
             if(FriendsPage.HERE)FriendsDesk.glance(a.primary,(now,why)->{if(isAttachedToWindow() && now!=null && !now.text.equals(told)){friends(now);refresh();}});
             gym=WeekDesk.known(a.primary.uid);
-            added();
             look();
         }
         refresh();
     }
     private GymWeek gym;                                   // this person on all machines, null = not known: then Home shows the lifts alone
-    private View added;
     /** Asks for the week again if the last answer is a few minutes old. */
     void look() {
         if(!household || a.guestHere())return;
         WeekDesk.glance(a.primary,now->{
             if(!isAttachedToWindow() || gym!=null && gym.text.equals(now.text))return;
             gym=now;
-            added();
             if(noSelection())refresh();else week();
         });
     }
@@ -123,16 +136,14 @@ final class Dashboard extends FrameLayout {
     }
 
     private void head() {
-        int hour=today.get(Calendar.HOUR_OF_DAY);
-        words(content,formatted(today,"EEEE, MMMM d"),SIDE,62,700,30,23,semi(a),SECOND);
-        String hello=(hour<12?"Good morning":hour<18?"Good afternoon":"Good evening")+", "+a.names[0];
-        fit(words(content,hello,SIDE,94,820,66,52,heavy(a),LABEL),820,52,.7f);
-        View all=place(content,new View(a),0,54,860,112);
+        words(content,formatted(today,"EEEE, MMMM d"),48,62,738,48,30,semi(a),LiftingProgress.GRAY);
+        words(content,"Today",44,100,750,98,76,heavy(a),LABEL);
+        View all=place(content,new View(a),0,54,800,148);
         a.tap(all,"Show today",this::scrollToToday);
         all.setForeground(null);
-        Look.round(a,content,Mark.CALENDAR,896,74,64,"Calendar",this::calendarPicker);
-        a.face(content,a.names[0],976,74,64);
-        Look.tap(a,place(content,new View(a),966,64,84,84),a.names[0]+" • Change profile",42,a::profile);
+        Look.round(a,content,Mark.CALENDAR,822,78,96,"Calendar",this::calendarPicker);
+        a.face(content,a.names[0],936,78,96);
+        Look.tap(a,place(content,new View(a),936,78,96,96),a.names[0]+" • Change profile",48,a::profile);
     }
 
     private JSONArray tiles(int offset) {
@@ -154,6 +165,7 @@ final class Dashboard extends FrameLayout {
     }
 
     private void selectCards() {
+        second=false;
         if (a.PLANS.length==0) return;
         if (!household) {
             daily = a.planIndex == 1 ? 0 : a.planIndex;
@@ -172,15 +184,14 @@ final class Dashboard extends FrameLayout {
             if(daily<0)daily=index;
             else {alternate=index; break;}
         }
-        if(schedule.isEmpty() && dayOffset==0) {
+        if(!a.dashboard.has("homeCalendar") && dayOffset==0) {
             for (int i=0;i<a.PLANS.length;i++) if(isProgram(i)) {
                 if(daily<0)daily=i;
                 else alternate=i;
                 break;
             }
-            if(daily<0)daily=0;
         }
-        if(daily>=0 && a.planIndex!=daily && a.planIndex!=alternate)a.selectPlan(daily);
+        second=alternate>=0 && alternate==a.planIndex;
     }
 
     private boolean noSelection() {
@@ -198,29 +209,16 @@ final class Dashboard extends FrameLayout {
         return card==null?"":card.optString("program");
     }
 
-    private static String human(String raw) {
-        if(raw.isEmpty())return "";
-        String text=raw.toLowerCase(Locale.US).replace('_',' ').replace(" body","");
-        return text.substring(0,1).toUpperCase(Locale.US)+text.substring(1);
-    }
-
     private String duration(int index) {
         if (household && a.PLANS[index].durationSeconds<=0) return "";
         return a.minutes(index)+" min";
     }
 
-    /** "48 min · Upper · Advanced". */
-    private String facts(int index) {
-        Plan plan=a.PLANS[index];
-        JSONObject card=tile(index);
-        String level=!household?"":card!=null?card.optString("level"):"daily".equals(plan.kind)?a.dashboard.optString("dailyLevel"):"";
-        return dots(dots(duration(index),human(a.area(index))),human(level));
-    }
     private String sizes(Plan plan) {
         if(plan.moves.length==0)return "";
         java.util.HashSet<String> unique=new java.util.HashSet<>();
         for(Model.Move m:plan.moves)unique.add(m.movementId.isEmpty()?m.name:m.movementId);
-        return unique.size()+(unique.size()==1?" movement · ":" movements · ")+plan.sets()+(plan.sets()==1?" set":" sets");
+        return unique.size()+(unique.size()==1?" move · ":" moves · ")+plan.sets()+(plan.sets()==1?" set":" sets");
     }
     private boolean done(int index) {
         Record last=stats.sessions.get(stats.today+dayOffset);
@@ -234,7 +232,8 @@ final class Dashboard extends FrameLayout {
             downX=event.getX();
             downY=event.getY();
             float y=downY+scroll.getScrollY();
-            swipeDate=y>=WEEK && y<HERO+PICTURE+130;
+            swipeDate=y>=WEEK && y<HERO+PICTURE;
+            swipeWorkout=y>=HERO && (dayOffset==0 && daily<0 && saved.size()>1 || !noSelection() && alternate>=0);
         } else if (swipeDate && event.getActionMasked()==MotionEvent.ACTION_MOVE) {
             float dx=Math.abs(event.getX()-downX);
             if (dx>40 && dx>2*Math.abs(event.getY()-downY)) return true;
@@ -246,7 +245,11 @@ final class Dashboard extends FrameLayout {
         if (!swipeDate) return super.onTouchEvent(event);
         if (event.getActionMasked()==MotionEvent.ACTION_UP) {
             float dx=event.getX()-downX;
-            if (Math.abs(dx)>115) selectDay(dayOffset+(dx<0 ? 1 : -1));
+            if(Math.abs(dx)>115) {
+                if(!swipeWorkout)selectDay(dayOffset+(dx<0?1:-1));
+                else if(daily<0)chooseSaved(savedIndex+(dx<0?1:-1));
+                else chooseWorkout(dx<0);
+            }
         }
         return true;
     }
@@ -283,17 +286,17 @@ final class Dashboard extends FrameLayout {
             daily = offset == 0 ? 0 : 2 + (offset-1) % (a.PLANS.length - 2);
         }
         if(household)selectCards();
-        if (daily>=0 && offset>=0) a.selectPlan(daily);
+        second=false;
         refresh();
     }
 
     private void refresh() {
         week();
         hero.removeAllViews();
-        int tall=noSelection()?empty():workout();
-        hero.getLayoutParams().height=tall;
-        ((LayoutParams)friends.getLayoutParams()).topMargin=HERO+tall+56;
-        ((LayoutParams)board.getLayoutParams()).topMargin=HERO+tall+56+social;
+        if(dayOffset==0 && daily<0)openDay();
+        else if(noSelection())empty();
+        else workout();
+        ((LayoutParams)board.getLayoutParams()).topMargin=EXTRA+social;
         content.requestLayout();
     }
 
@@ -304,21 +307,21 @@ final class Dashboard extends FrameLayout {
             int offset=firstOffset+i;
             Calendar day=date(offset);
             boolean now=offset==0,on=offset==dayOffset;
-            FrameLayout cell=box(days,SIDE+Math.round(i*WIDE/7f),0,WIDE/7,122,0,0);
-            int w=WIDE/7;
-            middle(cell,formatted(day,"EEE"),0,4,w,26,19,on?semi(a):medium(a),on?LABEL:SECOND);
-            TextView n=middle(cell,Integer.toString(day.get(Calendar.DAY_OF_MONTH)),(w-60)/2,38,60,60,27,on||now?semi(a):medium(a),
-                    on?now?GymScreen.ink(accent):GROUND:now?accent:LABEL);
-            if(on)n.setBackground(shape(now?accent:LABEL,30));
+            int w=144;
+            FrameLayout cell=box(days,36+i*w,0,w,164,0,0);
+            middle(cell,formatted(day,"EEE"),0,2,w,44,28,on?semi(a):medium(a),on?LABEL:LiftingProgress.GRAY);
+            TextView n=middle(cell,Integer.toString(day.get(Calendar.DAY_OF_MONTH)),34,48,76,76,36,on||now?heavy(a):medium(a),
+                    on?now?onAccent:GROUND:now?accent:LABEL);
+            if(on)n.setBackground(shape(now?accent:LABEL,38));
             JSONArray planned=tiles(offset);
             long date=stats.today+offset;
             boolean lifted=stats.sessions.containsKey(date),rode=gym!=null && gym.ring(date),more=gym!=null && gym.dot(date);
             boolean dot=lifted || offset>=0 && (!household || planned!=null && planned.length()>0
                     || now && byId.size()>0 && "daily".equals(a.PLANS[0].kind));
-            int x=w/2+3-(dot?7:0)-(rode?8:0)-(more?7:0);       // the marks of a day stand in the middle together, 6 apart
-            if(dot){box(cell,x,108,8,8,lifted?accent:THUMB,4);x+=14;}
-            if(rode){ring(cell,x,107,10,2);x+=16;}
-            if(more)box(cell,x,108,8,8,accent,4);
+            int x=w/2+5-(dot?10:0)-(rode?10:0)-(more?10:0);
+            if(dot){box(cell,x,139,10,10,lifted?accent:0xff686970,5);x+=20;}
+            if(rode){ring(cell,x,139,10,3);x+=20;}
+            if(more)box(cell,x,139,10,10,accent,5);
             Look.tap(a,cell,formatted(day,"EEEE, MMMM d"),30,()->selectDay(offset));
         }
     }
@@ -331,67 +334,100 @@ final class Dashboard extends FrameLayout {
         return v;
     }
 
-    private int workout() {
-        int index=daily;
-        Plan plan=a.PLANS[index];
-        FrameLayout art=box(hero,SIDE,0,WIDE,PICTURE,0,0);
-        View cover=Library.picture(a,art,plan,index,WIDE,PICTURE,36);
-        if("daily".equals(plan.kind) || "custom".equals(plan.kind)) {      // figures side by side, with room for words below them that are not there
-            cover.setPivotX(WIDE/2f);cover.setPivotY(0);
-            cover.setScaleX(1.25f);cover.setScaleY(1.25f);
-        }
-        int w=plan.moves.length>0?740:WIDE;
-        TextView title=lines(hero,cardTitle(index),SIDE,PICTURE+28,w,2,40,heavy(a),LABEL);
-        int y=PICTURE+28+tall(title)+8;
-        Look.tap(a,place(hero,new View(a),SIDE,0,WIDE,y),plan.name+" details",36,()->{a.selectPlan(index);a.details();});
-        String of=program(index);
-        if(!of.isEmpty()) {link(hero,of,SIDE,y,24);y+=40;}
-        String facts=facts(index);
-        boolean done=done(index);
-        if(done)facts=dots("Done today",facts);
-        words(hero,facts,SIDE,y,w,32,24,medium(a),SECOND);
-        y+=36;
-        if(of.isEmpty() && !sizes(plan).isEmpty()) {words(hero,sizes(plan),SIDE,y,w,32,24,medium(a),SECOND);y+=36;}
-        if(plan.moves.length>0) {
-            middle(hero,done?"Again":"Start",820,PICTURE+36,220,80,28,semi(a),done?LABEL:GymScreen.ink(accent)).setBackground(shape(done?RAISED:accent,40));
-            Look.tap(a,place(hero,new View(a),820,PICTURE+36,220,80),"Play "+plan.name,40,()->{a.selectPlan(index);a.start();});
-        }
-        y=Math.max(y,PICTURE+36+80);
-        return alternate<0?y:other(y+48);
+    private void chooseWorkout(boolean other) {
+        if(second==other)return;
+        second=other;
+        a.selectPlan(second?alternate:daily);
+        refresh();
     }
-    /** The name of a program: it leads there, everything around it to the workout. */
-    private void link(FrameLayout p,String of,int x,int y,int px) {
-        TextView t=words(p,of,x,y,560,36,px,semi(a),accent);
-        int w=Math.min(560,wide(t));
-        place(p,new Art(a,Mark.NEXT,accent,.8f),x+w,y+2,32,36);
-        Look.tap(a,place(p,new View(a),x-12,y-8,w+56,52),of+", your program",26,()->ProgramPage.open(a,"",0,a::home));
+
+    private String workoutLabel(int index) {
+        if(isProgram(index))return program(index).isEmpty()?"Program":program(index);
+        return "daily".equals(a.PLANS[index].kind) || !household?"Daily Lift":"Scheduled workout";
     }
-    /** The second workout of the day in one row. */
-    private int other(int y) {
-        int index=alternate;
-        Plan plan=a.PLANS[index];
-        words(hero,dayOffset==0?"Also today":"Also planned",SIDE,y,700,34,24,semi(a),SECOND);
-        y+=50;
-        FrameLayout art=box(hero,SIDE,y,214,120,0,0);
-        Library.picture(a,art,plan,index,214,120,20);
-        String of=program(index);
-        boolean done=done(index);
-        Look.tap(a,place(hero,new View(a),SIDE-12,y-12,WIDE+24,144),plan.name+" details",28,()->{a.selectPlan(index);a.details();});
-        words(hero,cardTitle(index),278,y+(of.isEmpty()?22:4),620,38,29,semi(a),LABEL);
-        if(!of.isEmpty())link(hero,of,278,y+44,22);
-        words(hero,done?dots("Done today",facts(index)):facts(index),278,y+(of.isEmpty()?66:84),620,30,22,medium(a),SECOND);
-        if(plan.moves.length>0) {
-            FrameLayout go=box(hero,960,y+20,80,80,FILL,40);
-            place(go,new Art(a,Mark.PLAY,LABEL),3,0,80,80);
-            Look.tap(a,go,"Play "+plan.name,40,()->{a.selectPlan(index);a.start();});
+
+    private void workout() {
+        int index=second?alternate:daily;
+        if(alternate>=0) {
+            LiftingProgress.toggle(a,hero,48,0,984,102,workoutLabel(daily),workoutLabel(alternate),second,this::chooseWorkout);
+        } else {
+            fit(words(hero,workoutLabel(index),48,0,984,102,46,heavy(a),LABEL),984,46,.7f);
         }
-        return y+132;
+        preview(index,false);
+    }
+
+    private void chooseSaved(int n) {
+        savedIndex=(n+saved.size())%saved.size();
+        refresh();
+    }
+
+    private void openDay() {
+        if(saved.isEmpty()) {
+            place(hero,new HomeArt(a,HomeArt.Kind.KIT),488,2,592,380);
+            words(hero,"No lift scheduled",48,60,450,52,34,semi(a),LiftingProgress.GRAY);
+            words(hero,"Choose a",44,138,452,104,86,heavy(a),LABEL);
+            words(hero,"workout",44,226,452,104,86,heavy(a),LABEL);
+            TextView browse=middle(hero,"Browse workouts",48,394,984,122,40,heavy(a),onAccent);
+            browse.setBackground(shape(accent,61));
+            Look.tap(a,browse,"Browse workouts",61,a::choosePlan);
+            return;
+        }
+        words(hero,"Saved workouts",48,0,648,102,46,heavy(a),LABEL);
+        Look.right(hero,"Browse all",702,0,284,102,34,semi(a),accent);
+        place(hero,new Art(a,Mark.NEXT,accent,1.3f),994,0,48,102);
+        Look.tap(a,place(hero,new View(a),770,0,272,102),"Browse all",44,a::choosePlan);
+        preview(saved.get(savedIndex),true);
+        if(saved.size()<2)return;
+        int count=Math.min(saved.size(),7),first=Math.min(Math.max(0,savedIndex-3),saved.size()-count);
+        for(int j=0;j<count;j++) {
+            int index=first+j,x=748+30*j-(count-1)*15;
+            box(hero,x-7,545,14,14,index==savedIndex?LABEL:THUMB,7);
+            Look.tap(a,place(hero,new View(a),x-15,510,30,84),"Show "+a.PLANS[saved.get(index)].name,15,()->chooseSaved(index));
+        }
+    }
+
+    private void preview(int index,boolean bookmark) {
+        Plan plan=a.PLANS[index];
+        JSONObject card=tile(index);
+        String area=Library.focusName(a.area(index));
+        if("Upper".equals(area) || "Lower".equals(area) || "Full".equals(area))area+=" body";
+        String chip=card==null?"":card.optString("chip");
+        String level=card==null?"":Library.focusName(card.optString("level"));
+        boolean enrolled=isProgram(index) && !bookmark && household;
+        boolean completed=done(index);
+        String category=enrolled && !chip.isEmpty()?chip:area;
+        if(completed)category=dots("Done today",category);
+        String facts=dots(duration(index),enrolled && !level.isEmpty()?level:sizes(plan));
+        String name=bookmark?plan.name:cardTitle(index);
+        final String shortName=enrolled?Programs.title(name):name;
+        place(hero,new HomeArt(a,index),442,140,636,440);
+        fit(words(hero,category,48,166,430,60,34,semi(a),accent),430,34,.72f);
+        if(enrolled)Look.tap(a,place(hero,new View(a),38,152,440,88),workoutLabel(index)+", your program",30,()->ProgramPage.open(a,"",0,a::home));
+        int size=enrolled?74:84;
+        TextView title=fit(words(hero,shortName,44,232,438,112,size,heavy(a),LABEL),428,size,.56f);
+        if(wide(title)>438) {
+            hero.removeView(title);
+            lines(hero,shortName,44,232,438,2,42,heavy(a),LABEL);
+        }
+        fit(words(hero,facts,48,346,428,52,33,medium(a),0xffd0d1d6),420,33,.72f);
+        Runnable details=()->{a.selectPlan(index);a.details();};
+        Look.tap(a,place(hero,new View(a),38,240,440,164),name+" details",30,details);
+        Look.tap(a,place(hero,new View(a),490,128,568,380),"Preview "+name,30,details);
+        if(plan.moves.length>0) {
+            int fill=completed?RAISED:accent,ink=completed?LABEL:onAccent;
+            FrameLayout go=box(hero,48,430,292,120,fill,60);
+            place(go,new Art(a,Mark.PLAY,ink,1.55f),50,0,70,120);
+            middle(go,completed?"Again":"Start",106,0,132,120,42,heavy(a),ink);
+            Look.tap(a,go,"Play "+name,60,()->{a.selectPlan(index);a.start();});
+        }
+        View list=place(hero,new HomeArt(a,HomeArt.Kind.LIST),364,436,108,108);
+        list.setBackground(shape(FILL,54));
+        Look.tap(a,list,"Exercise list for "+name,54,details);
     }
 
     /** A day without a plan: what was lifted or done on another machine, or that there was nothing. */
-    private int empty() {
+    private void empty() {
         Record logged=stats.sessions.get(stats.today+dayOffset);
-        boolean fresh=dayOffset==0 && household && stats.workouts==0;
         long date=stats.today+dayOffset;
         String title,note,go,say,did=logged!=null || dayOffset>=0 || gym==null?"":gym.did(date);
         Runnable act;
@@ -402,9 +438,6 @@ final class Dashboard extends FrameLayout {
             go="Your Activity";say="Open workout history";act=a::history;
         } else if(dayOffset>0) {
             title="Nothing planned yet";note="Planned workouts show up here.";go="Back to Today";say="Return to today";act=this::scrollToToday;
-        } else if(dayOffset==0) {
-            title=fresh?"Find your first workout":"Nothing planned today";note=fresh?"Take one from the list, or build your own.":"Pick anything you feel like.";
-            go="Browse";say="Browse workouts";act=a::choosePlan;
         } else {
             title=did.isEmpty()?"No workout":did;note=did.isEmpty()?"Nothing was lifted on this day.":gym.about(date);go="Back to Today";say="Return to today";act=this::scrollToToday;
         }
@@ -414,55 +447,35 @@ final class Dashboard extends FrameLayout {
         if(trained) {
             boolean open=logged==null && gym.ring(date) && !gym.dot(date);      // the mark of the day, large
             FrameLayout tick=open?ring(panel,WIDE/2-32,70,64,5):box(panel,WIDE/2-32,70,64,64,accent,32);
-            place(tick,new Art(a,Mark.TICK,open?accent:GymScreen.ink(accent),1.3f),0,0,64,64);
+            place(tick,new Art(a,Mark.TICK,open?accent:onAccent,1.3f),0,0,64,64);
         }
         fit(middle(panel,title,60,top,880,64,44,heavy(a),LABEL),880,44,.7f);
         if(!note.isEmpty())middle(panel,note,60,top+70,880,38,26,medium(a),SECOND);
         TextView b=button(a,panel,go,340,top+150,320,80,RAISED,act);
         b.setContentDescription(say);
-        return PICTURE+16;
+
     }
 
     // ---------------------------------------------------------------- what it came to
 
-    private static final int WEIGHT=176,POWER=WEIGHT+500,LIFTS=POWER+520,STEADY=LIFTS+520,SCORE=STEADY+400;
+    private static final int WEIGHT=0,POWER=WEIGHT+500,LIFTS=POWER+520,STEADY=LIFTS+520;
 
     private void board() {
         place(board,new View(a) {
             @Override protected void onDraw(Canvas c) {
-                totals(c);
                 c.translate(0,WEIGHT);weekly(c);
-                c.translate(0,POWER-WEIGHT);power(c);newBests(c);
+                c.translate(0,POWER-WEIGHT);power(c);
+                figure(c,numbers.format(stats.workouts),stats.workouts==1?"workout":"workouts",560,122,480);
                 c.translate(0,LIFTS-POWER);topLifts(c);
                 c.translate(0,STEADY-LIFTS);consistency(c);
             }
-        },0,0,1080,SCORE);
-        hit(stats.workouts+(stats.workouts==1?" workout • ":" workouts • ")+numbers.format(stats.total)+" lb • "+stats.streak+" week streak • Open history",0,WIDE,110);
+        },0,0,1080,STEADY+400);
         section("Weight Lifted",SIDE,WEIGHT,WIDE,420,"Weight lifted over 26 weeks • Open history");
         section("Power",SIDE,POWER,480,440,"Power • Open history");
-        section("New Bests",560,POWER,480,440,"New bests • Open history");
+        section("Activity",560,POWER,480,440,"Open history");
         section("Your Lifts",SIDE,LIFTS,WIDE,440,"Your lifts • Open history");
         section("Consistency",SIDE,STEADY,WIDE,330,"Consistency • Open history");
-        if(household)StrengthPage.card(a,board,SIDE,SCORE);
-        space(board,household?SCORE+380:SCORE,170);        // the last part can be scrolled clear of the bar
-    }
-    /** One small line under what the lifting came to: what the other machines add this week. */
-    private void added() {
-        if(added!=null)board.removeView(added);
-        added=null;
-        String line=gym==null?"":gym.line(stats.monday);
-        if(line.isEmpty())return;
-        FrameLayout row=place(board,new FrameLayout(a),SIDE,106,WIDE,30);
-        TextView t=words(row,line,0,0,WIDE,30,22,medium(a),SECOND);
-        int x=Math.max(0,(WIDE-wide(t))/2);
-        if(gym.onlyRides())ring(row,x-11,9,12,2);              // as under the days
-        ((LayoutParams)t.getLayoutParams()).leftMargin=gym.onlyRides()?x+11:x;
-        added=row;
-    }
-    private void hit(String say,int y,int w,int h) {
-        View v=place(board,new View(a),SIDE-20,y,w+40,h);
-        a.tap(v,say,a::history);
-        v.setForeground(new RippleDrawable(ColorStateList.valueOf(0x1cffffff),null,shape(0xffffffff,28)));
+        space(board,STEADY+400,170);
     }
     private void section(String name,int x,int y,int w,int h,String say) {
         TextView t=words(board,name,x,y,w,52,36,title(a),LABEL);
@@ -496,17 +509,6 @@ final class Dashboard extends FrameLayout {
     }
     private void dot(Canvas c,float x,float y,float r,int color){paint.setColor(color);c.drawCircle(x,y,r,paint);}
     private void rule(Canvas c,float x,float y,float w){paint.setColor(LINE);c.drawRect(x,y,x+w,y+1,paint);}
-
-    private void totals(Canvas c) {
-        String[] n={numbers.format(stats.total),numbers.format(stats.streak),numbers.format(stats.workouts)};
-        String[] of={"lb lifted",stats.streak==1?"week in a row":"weeks in a row",stats.workouts==1?"workout":"workouts"};
-        for(int i=0;i<3;i++) {
-            float x=SIDE+WIDE*(2*i+1)/6f;
-            centre(c,n[i],x,50,46,LABEL,heavy(a));
-            centre(c,of[i],x,88,22,SECOND,medium(a));
-            if(i>0){paint.setColor(LINE);c.drawRect(SIDE+WIDE*i/3f,16,SIDE+WIDE*i/3f+1,88,paint);}
-        }
-    }
 
     private String compact(long n) {
         return n<10000 ? numbers.format(n) : numbers.format(Math.round(n/1000d))+"K";
@@ -570,20 +572,6 @@ final class Dashboard extends FrameLayout {
         rule(c,SIDE,398,440);
         left(c,formatted(date(-175),"MMM"),SIDE,428,18,THIRD,medium(a));
         right(c,"Now",480,428,18,THIRD,medium(a));
-    }
-
-    private void newBests(Canvas c) {
-        figure(c,numbers.format(stats.bestCount),"in 60 days",560,122,480);
-        left(c,stats.records.isEmpty()?"Your heaviest sets show up here.":"Your heaviest sets ever",560,166,22,SECOND,medium(a));
-        for (int i=0; i<Math.min(stats.records.size(),4);i++) {
-            DashboardStats.Lift lift=stats.records.get(i);
-            float y=226+i*58;
-            if(i>0)rule(c,560,y-38,480);
-            String more=lift.previous>0?"+"+(lift.best-lift.previous):"";
-            float w=more.isEmpty()?0:right(c,more,1040,y,22,accent,semi(a))+12;
-            w+=right(c,lift.best+" lb",1040-w,y,22,LABEL,semi(a));
-            label(c,lift.name,560,y,22,LABEL,medium(a),Paint.Align.LEFT,480-w-16);
-        }
     }
 
     private void topLifts(Canvas c) {

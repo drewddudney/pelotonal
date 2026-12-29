@@ -9,7 +9,8 @@ server, and the Watch works the trainer and the bike from your wrist. There is n
 
 ## What it does
 
-- **Home:** your week, your last workouts and today's lift, if one is planned.
+- **Home** shows your time by activity. Tap an activity for its daily chart and workout details. Connect Apple Health on Home to
+  include workouts from other apps and see today’s rings. The gym calendar and your plan follow the overview.
 - **Lift:** every workout set by set, your progress and records, and every movement with its history. **+** builds a workout, which is
   then on the trainer under your own workouts. It never holds a weight: the trainer takes that from what you lifted before.
 - **Ride:** your rides with their charts and heart rate zones, and the race between riders if your home turned one on.
@@ -109,7 +110,8 @@ iPhone tap **Use Without iPhone** on the Watch and choose the place yourself: Al
 choice sends your heart rate to the other person and gives you their turn at the weight.
 
 **On the trainer** the Watch shows the movement, the weight and your rest. Change the weight with − and + or the Digital Crown between
-sets. The other pages have pause, back, skip, Water Lock, end, and music. It taps your wrist for the last reps or seconds of a set. When two people
+sets. Swipe right for live stats, back, pause, skip and end. Swipe left for music. The Watch taps your wrist for the last reps or
+seconds of a set. When two people
 train, the weight belongs to the one whose set it is; weight off and pause always work for both. **End** asks first and ends your workout
 on the trainer too. A partner goes on.
 
@@ -118,8 +120,8 @@ again: if the link drops or the trainer says no, you tap again. The trainer deci
 
 The trainer holds three Bluetooth links at most. Once the watches of everybody who lifts are linked, no other device can find it.
 
-**On the bike** the Watch shows the ride's time, power, cadence and resistance and sends your heart rate. You can pause, go on, end the ride
-and change the music. It never moves the resistance.
+**On the bike** the Watch shows your heart rate and zone above time, power, cadence, resistance and calories. Swipe right for
+controls or left for music. The Watch never moves the resistance.
 
 With **Start Workouts Automatically** under **Profile → Apple Watch** the iPhone opens the app on the Watch when your ride or lift begins. That
 works only while the iPhone app runs in the background: don't swipe it away.

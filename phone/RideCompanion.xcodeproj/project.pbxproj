@@ -66,11 +66,15 @@
 		61BDAA68DA65E34DA4B38BC6 /* ArcadeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5222D6D8791B74ADEDE231E /* ArcadeController.swift */; };
 		623B75DFBA94CBBF64896666 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C83324BACAD1071AA6313A04 /* ProfileView.swift */; };
 		639D3CC46C60085B62675F24 /* HouseholdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEF214DDF644DFF978E7C80 /* HouseholdView.swift */; };
+		A19B551CAE5740D7AE4F4DFC /* ActivityHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C07F757E2F643BE84037A21 /* ActivityHealth.swift */; };
+		ADCC8BEF43A3443AA0AEA874 /* ActivityOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87E43841184043A79587ED28 /* ActivityOverview.swift */; };
 		6C4BCE08C6CDEFA502DBAB50 /* ArcadeProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E826105528DE142547072EE /* ArcadeProtocol.swift */; };
 		6CEA8F78E4CFB96A2252840B /* PhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F848387E78A3C57512274A /* PhoneApp.swift */; };
 		6FD84B95BC98BC2CFF8C6DB2 /* WatchWorkoutStarter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2409BD9A81AF02BD015B4D5B /* WatchWorkoutStarter.swift */; };
 		224112D5868CA58D7DE37450 /* WorkoutStateLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B5057FE09C86D0202785893 /* WorkoutStateLink.swift */; };
 		72B1B8C4EBCBE6E9CFDD59E6 /* HouseholdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEF214DDF644DFF978E7C80 /* HouseholdView.swift */; };
+		3377861FE1D24772AA32D17F /* ActivityHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C07F757E2F643BE84037A21 /* ActivityHealth.swift */; };
+		791335A30B40403196768A38 /* ActivityOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87E43841184043A79587ED28 /* ActivityOverview.swift */; };
 		76DE9C5974B95EC1BCB00CC6 /* WheelSteering.swift in Sources */ = {isa = PBXBuildFile; fileRef = B88D120B5778B717EE8EFD58 /* WheelSteering.swift */; };
 		5FD191FA4A464A7A9814D44A /* SteeringDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1224B7A2DCD414DAED9CA2B /* SteeringDial.swift */; };
 		7BEC3E0B5CC06B123408FF7A /* RaceProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE8FAA615E337079936C70D8 /* RaceProvider.swift */; };
@@ -220,6 +224,8 @@
 		14C89FAF26E22E8A9AF60F4B /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E2EFDBBE6ED6341C9E9BE9 /* Motion.swift */; };
 		176989E8A6E591DAD132A60C /* StepReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E183F6E1225CF64A7E3A90E /* StepReader.swift */; };
 		1DAEF17925343079267330C4 /* HouseholdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEF214DDF644DFF978E7C80 /* HouseholdView.swift */; };
+		4640E4AAF19C4C4CA5EC4C1F /* ActivityHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C07F757E2F643BE84037A21 /* ActivityHealth.swift */; };
+		0362791C01C94ED5AB0FFB92 /* ActivityOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87E43841184043A79587ED28 /* ActivityOverview.swift */; };
 		23B760DA18969BA4DA5770D1 /* ControllerKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EDFD206A659F39F04DE4A02 /* ControllerKit.swift */; };
 		2664B5A6DBD0F88611D9C1F4 /* LockFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD29E4EB324A5D5D0E1A9D39 /* LockFile.swift */; };
 		28023140A721A44E9A1BCD1A /* LockFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD29E4EB324A5D5D0E1A9D39 /* LockFile.swift */; };
@@ -539,6 +545,8 @@
 		A4E18DD0B311585E05F2034A /* RideCompanionWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = RideCompanionWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8C3CF77C80BDB94F711D216 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AAEF214DDF644DFF978E7C80 /* HouseholdView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdView.swift; sourceTree = "<group>"; };
+		3C07F757E2F643BE84037A21 /* ActivityHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityHealth.swift; sourceTree = "<group>"; };
+		87E43841184043A79587ED28 /* ActivityOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityOverview.swift; sourceTree = "<group>"; };
 		AE3767A2A359B18E4E094475 /* PreviousRidesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviousRidesView.swift; sourceTree = "<group>"; };
 		AFEFE3EA7E2C858F97E71255 /* LiveRide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRide.swift; sourceTree = "<group>"; };
 		B233AE9E74E66C4D8A7BD200 /* BikeSensor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BikeSensor.swift; sourceTree = "<group>"; };
@@ -797,6 +805,8 @@
 				80035B1422BEC5AB5ED52FA0 /* CalorieShare.swift */,
 				7FAABD8BDD3BF9D8D6A11E55 /* HomeGym */,
 				AAEF214DDF644DFF978E7C80 /* HouseholdView.swift */,
+				3C07F757E2F643BE84037A21 /* ActivityHealth.swift */,
+				87E43841184043A79587ED28 /* ActivityOverview.swift */,
 				C9E2EFDBBE6ED6341C9E9BE9 /* Motion.swift */,
 				F5F848387E78A3C57512274A /* PhoneApp.swift */,
 				073ECC055B2D470A99D5B281 /* PhoneStore.swift */,
@@ -1659,6 +1669,8 @@
 				C1663C362EA2D25A8DA0C2DE /* CalorieShare.swift in Sources */,
 				82FB70829E2B77720BD3E5F0 /* HouseholdCloud.swift in Sources */,
 				72B1B8C4EBCBE6E9CFDD59E6 /* HouseholdView.swift in Sources */,
+				3377861FE1D24772AA32D17F /* ActivityHealth.swift in Sources */,
+				791335A30B40403196768A38 /* ActivityOverview.swift in Sources */,
 				302F165F32C28E1A64FA8C25 /* ControllerKit.swift in Sources */,
 				549B5E544B297CB90EEC1FA1 /* ConsoleKartView.swift in Sources */,
 				BE6BF0F41333BAFBAD6A3B7C /* LiveRide.swift in Sources */,
@@ -1773,6 +1785,8 @@
 				FDA8E876B9CD156507743383 /* CalorieShare.swift in Sources */,
 				9427960B35EF458CFD658547 /* HouseholdCloud.swift in Sources */,
 				639D3CC46C60085B62675F24 /* HouseholdView.swift in Sources */,
+				A19B551CAE5740D7AE4F4DFC /* ActivityHealth.swift in Sources */,
+				ADCC8BEF43A3443AA0AEA874 /* ActivityOverview.swift in Sources */,
 				A2C27A97DAAD70A54BCA912E /* ControllerKit.swift in Sources */,
 				73EF5AAB9AF7D92E9BAAE669 /* ConsoleKartView.swift in Sources */,
 				394D2EC01A3E4D94EBAE76B6 /* LiveRide.swift in Sources */,
@@ -1922,6 +1936,8 @@
 				3CA7B770C55213314F90BB68 /* CalorieShare.swift in Sources */,
 				535967C74E04FEC3F2FC4B69 /* HouseholdCloud.swift in Sources */,
 				1DAEF17925343079267330C4 /* HouseholdView.swift in Sources */,
+				4640E4AAF19C4C4CA5EC4C1F /* ActivityHealth.swift in Sources */,
+				0362791C01C94ED5AB0FFB92 /* ActivityOverview.swift in Sources */,
 				23B760DA18969BA4DA5770D1 /* ControllerKit.swift in Sources */,
 				BFECD66A4780B2B4A8B04BCC /* ConsoleKartView.swift in Sources */,
 				14A4AE5E88AB7D5F9D6600A9 /* LiveRide.swift in Sources */,

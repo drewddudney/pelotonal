@@ -61,6 +61,30 @@ def _bests(tops, today):
     return {'days': BEST_DAYS, 'count': len(rows), 'items': rows[:LIFTS]}
 
 
+def _best_history(past, zone, today):
+    """One baseline and up to 30 daily highs per lift, in pounds per arm.
+
+    The trainer can compare either window, including workouts still on the device.
+    Keep older baselines even for movements last seen more than a month ago.
+    """
+    rows, start = [], today - 29 * DAY
+    for ident, entries in past.by_movement.items():
+        before, daily = 0, {}
+        for entry in entries:
+            weight = entry.moves[ident]['working']
+            if not weight:
+                continue
+            day = entry.at.astimezone(zone).date()
+            if day < start:
+                before = max(before, weight)
+            elif day <= today:
+                daily[day] = max(daily.get(day, 0), weight)
+        if before or daily:
+            rows.append({'movementId': ident, 'name': entries[0].moves[ident]['name'], 'before': _tidy(before),
+                         'points': [[day.isoformat(), _tidy(weight)] for day, weight in sorted(daily.items())]})
+    return rows
+
+
 def _mix(days, today):
     """What was trained in the last three months. More than five kinds: the small ones together."""
     kinds = {}
@@ -95,7 +119,7 @@ def dashboard(past, zone, now):
     tops = _tops(past, zone, today)
     return {
         'weeks': weeks, 'days': grid, 'mix': _mix(days, today), 'trend': trend, 'lifts': _lifts(tops, today),
-        'bests': _bests(tops, today),
+        'bests': _bests(tops, today), 'bestHistory': _best_history(past, zone, today),
         'recent': [{'id': entry.id, 'at': entry.at.astimezone(zone).isoformat(timespec='seconds'),
                     'name': entry.top['name'] or 'Workout', 'date': day.isoformat(),
                     'minutes': round(amount(entry.top, 'duration') / 60), 'volume': int(amount(entry.top, 'totalVolume')),

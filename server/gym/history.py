@@ -8,6 +8,7 @@ import datetime as dt
 import threading
 
 from .checks import FREE_LIFTS, Damaged, Missing, number, pages, stamp, when
+from .powered import SPRING
 from .summary import RECORD_MODES
 
 WEEK = dt.timedelta(days=7)
@@ -61,7 +62,7 @@ class Entry:
         if not lines:
             return
         move = self.moves.setdefault(group['movementId'], {
-            'name': group['movementName'], 'sets': 0, 'reps': 0, 'seconds': 0, 'top': None, 'last': '', 'max': None,
+            'name': group['movementName'], 'sets': 0, 'reps': 0, 'seconds': 0, 'top': None, 'working': 0, 'last': '', 'max': None,
             'newest': None, 'power': None, 'blocks': {}, 'machine': not group.get('offMachine')})
         move['reps'] += amount(group, 'reps') or sum(amount(line, 'repCount') for line in lines)
         block = move['blocks'].setdefault(group.get('blockNumber'), [0, ''])
@@ -73,6 +74,8 @@ class Entry:
             move['last'], block[1] = max(move['last'], at), max(block[1], at)
             if move['machine'] and not line.get('warmUp') and amount(line, 'weight'):
                 move['top'] = max(move['top'] or 0, line['weight'])
+                if amount(line, 'repCount') and line.get('weightControlMode') != SPRING:
+                    move['working'] = max(move['working'], line['weight'])
             if line.get('weightControlMode') in RECORD_MODES:
                 most = amount(line, 'oneRepMax')
                 move['max'] = _better(move['max'], most, at)

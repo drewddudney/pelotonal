@@ -138,6 +138,7 @@ class ProgramTests(unittest.TestCase):
                 self.assertEqual((workout['id'], workout['title'], 'First Month', workout['programWorkoutId']), (
                     card['workoutId'], card['title'], card['programWorkoutsData']['programName'],
                     card['programWorkoutsData']['programWorkoutId']))
+                self.assertEqual([{'label': 'Week {programWeek}, day {programDay}'.format(**workout)}], card['chips'])
                 if number == 3:                      # neither thrown away, nor lifted outside the program
                     self.lift([river], workout, discard=True)
                     self.lift([river], workout, program_of=[])

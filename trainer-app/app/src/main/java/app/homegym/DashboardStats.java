@@ -64,6 +64,7 @@ final class DashboardStats {
         return (ms + c.getTimeZone().getOffset(ms)) / 86400000L;
     }
 
+    final LiftGains gains;
     final long today;
     final long monday;
     final Map<Long, Long> daily = new HashMap<>();
@@ -86,6 +87,7 @@ final class DashboardStats {
     /** lifted: summaries of workouts the home server had not counted yet when it sent the dashboard, oldest first. */
     DashboardStats(List<Record> history,String name,Calendar calendar,JSONObject dashboard,boolean localResults,List<JSONObject> lifted) {
         today = day(calendar);
+        gains = new LiftGains(today);
         monday = today - (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7;
         Calendar date = (Calendar) calendar.clone();
         Map<String, Lift> lifts = new LinkedHashMap<>(16, .75f, true);
@@ -123,6 +125,7 @@ final class DashboardStats {
                 String key = set.getKey();
                 if (!lifts.containsKey(key)) lifts.put(key, new Lift(key));
                 lifts.get(key).add(set.getValue(), day);
+                if(dashboard==null)gains.add(key,key,day,set.getValue());
             }
         }
         for (Lift lift : lifts.values()) {
@@ -142,6 +145,7 @@ final class DashboardStats {
         JSONObject bars = dashboard==null ? null : dashboard.optJSONObject(BarLifts.KEY);
         for (JSONObject one : lifted) add(one,bars);
         if (bars!=null) BarLifts.apply(this,bars,lifted);
+        if (dashboard!=null)gains.read(dashboard,lifted,calendar);
     }
 
     /** Heaviest working set of every movement of a workout the server does not know yet, into its trends and bests. Which lifts are

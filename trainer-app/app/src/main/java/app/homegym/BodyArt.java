@@ -49,8 +49,23 @@ final class BodyArt extends View {
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private int[] colors;
 
-    BodyArt(Context c,int[] colors){super(c);show(colors);}
+    BodyArt(Context c,int[] colors){super(c);prepare();show(colors);}
+    static void prepare(){
+        if(!BLOBS.isEmpty())return;
+        for(int[] line:OUTLINE)path(line,BLOBS);
+        for(int[][] group:FRONT)for(int[] line:group)path(line,BLOBS);
+        for(int[][] group:REAR)for(int[] line:group)path(line,BLOBS);
+    }
     void show(int[] colors){this.colors=colors;invalidate();}
+
+    /** Larger, closer pair for Home, cropped to legs or torso when the workout focuses on one. */
+    static void preview(Canvas c,Paint p,float scale,float top,int[] colors) {
+        c.save();
+        c.translate(0,top);
+        figure(c,FRONT,175,scale,colors,BLOBS,p);
+        figure(c,REAR,461,scale,colors,BLOBS,p);
+        c.restore();
+    }
 
     @Override protected void onDraw(Canvas c){both(c,getWidth(),getHeight()/710f,0,colors,BLOBS,paint);}
 
@@ -91,7 +106,7 @@ final class BodyArt extends View {
         }
     }
     /** Through the middle of every edge, bent at every corner. */
-    private static void blob(Canvas c,int[] p,int color,java.util.Map<int[],Path> blobs,Paint paint) {
+    private static Path path(int[] p,java.util.Map<int[],Path> blobs) {
         Path path=blobs.get(p);
         if(path==null) {                               // once for all bodies, see Shapes
             path=new Path();
@@ -101,7 +116,10 @@ final class BodyArt extends View {
             path.close();
             blobs.put(p,path);
         }
+        return path;
+    }
+    private static void blob(Canvas c,int[] p,int color,java.util.Map<int[],Path> blobs,Paint paint) {
         paint.setColor(color);
-        c.drawPath(path,paint);
+        c.drawPath(path(p,blobs),paint);
     }
 }

@@ -173,4 +173,41 @@ public class LiftSummaryTest {
         DashboardStats known=new DashboardStats(Collections.singletonList(old),"A",now,dash,false);
         assertEquals(20,known.watts[25]);assertEquals(Arrays.asList(50,60),known.recent.get(0).samples);
     }
+
+    @Test public void homeRanksEachGainAgainstThatMovementsPreviousBestForTheSelectedWindow() throws Exception {
+        Calendar today=at(2015,12,22,18,0);
+        JSONObject dash=new JSONObject("{bestHistory:["
+                +"{movementId:curl,name:Curl,before:20,points:[['2015-12-15',24],['2015-12-16',27]]},"
+                +"{movementId:leg,name:Squat,before:200,points:[['2015-12-22',220.5]]},"
+                +"{movementId:press,name:Press,before:0,points:[['2015-11-23',60],['2015-12-19',72]]},"
+                +"{movementId:tie,name:Row,before:30,points:[['2015-12-22',30]]},"
+                +"{movementId:newMove,name:Pull,before:0,points:[['2015-12-22',110]]}]}");
+        DashboardStats s=new DashboardStats(Collections.emptyList(),"A",today,dash);
+        List<LiftGains.Gain> week=s.gains.best(false),month=s.gains.best(true);
+        assertEquals(3,week.size());
+        assertEquals("Press",week.get(0).name);
+        assertEquals("Curl",week.get(1).name);
+        assertEquals(24,week.get(1).before,0);
+        assertEquals("+12.5%",week.get(1).label());
+        assertEquals("Squat",week.get(2).name);
+        assertEquals("200 → 220.5 lb",week.get(2).comparison());
+        assertEquals(2,month.size());
+        assertEquals("Curl",month.get(0).name);
+        assertEquals("+35%",month.get(0).label());
+        assertEquals("Squat",month.get(1).name);
+    }
+
+    @Test public void homeComparesAnUnsentWholeBarToWholeBarHistoryWithoutCountingWarmups() throws Exception {
+        Calendar today=at(2015,12,22,18,0);
+        JSONObject dash=new JSONObject("{bestHistory:[{movementId:bar,name:Press,before:30,points:[]}],"
+                +"movementPicker:{bar:{accessory:StraightBar}}}");
+        JSONObject sets=new JSONObject("{movementId:bar,movementName:Press,sets:["
+                +"{repCount:4,barWeight:90,warmUp:true},{repCount:0,barWeight:100},{repCount:5,barWeight:66}]}");
+        JSONObject local=workout("new","Push",today,600,1000,6000,200).put("movementSets",new JSONArray().put(sets));
+        DashboardStats s=new DashboardStats(Collections.emptyList(),"A",today,dash,true,Collections.singletonList(local));
+        LiftGains.Gain gain=s.gains.best(false).get(0);
+        assertEquals(60,gain.before,0);
+        assertEquals(66,gain.after,0);
+        assertEquals("+10%",gain.label());
+    }
 }

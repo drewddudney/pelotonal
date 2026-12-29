@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > **The app runs on one real trainer, ours.** It got there by the same four stages, but with older tools of our own. We lifted with the versions
-> before 0.19; this one is installed there, but nobody has lifted with it yet. The tool
+> before 0.19 for longer, and have only just started with this one. The tool
 > described here, `commission.py`, has only been used on an emulator. Another
 > unit, another motor board or another version of its software can behave differently, and then the weight can come on
 > when it shouldn't, or stay on. Read [SAFETY.md](../SAFETY.md) first. Try everything on an emulator before

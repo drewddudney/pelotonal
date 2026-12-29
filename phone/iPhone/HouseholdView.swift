@@ -1,7 +1,7 @@
 import SwiftUI
 import RideCore
 
-/// Home is the day: what is on, what came of the week, and the race. Lift, Ride, Screen Time and Profile own the rest.
+/// One workout overview for the current person, followed by the gym calendar, plan and household.
 struct HouseholdView: View {
     @ObservedObject var cloud: HouseholdCloud
     let me: Rider
@@ -32,20 +32,26 @@ struct HouseholdView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 Gym.Column {
+                    HomeRecording(mirror: phone.mirror, member: me, recording: $recording, openRide: ways.ride, openLift: ways.lift) {
+                        let plan = gym.dailyLift[gym.profileKey]?.today.value?.todayItem
+                        let workout = plan.flatMap { plan in gym.workouts.first { $0.workoutId == plan.workoutId } }
+                        Gym.WorkoutPicture(asset: workout?.assetId, client: gym.client, muscles: [workout?.targetArea ?? "FULL BODY"])
+                    } otherwise: {
+                        EmptyView()
+                    }
+                    ActivityOverview(gym: gym, rides: rides, steps: earned.owner == me ? earned.stepsToday : nil,
+                                     refreshes: refreshes, openLift: { ways.open(.lift($0)) }, openRide: ways.sheet)
                     if phone.isDemo { DemoLine(connect: connect) }
-                    HomeToday(gym: gym, rides: rides, steps: earned.owner == me ? earned.stepsToday : nil,
-                              mirror: phone.mirror, recording: $recording, ways: ways)
+                    if !recording { HomeToday(gym: gym, rides: rides, ways: ways) }
                     if let month = cloud.month, cloud.settings.races(me, on: month.start), gym.hasBike || !cloud.rides.isEmpty || !month.move.isEmpty { race(month) }
                     if let friends = gym.friends, friends.on { FriendsRow(friends: friends, rider: me) }
-                    HomeRecent(gym: gym, coach: gym.coach, rides: rides, recording: recording, ways: ways)
                 }
             }
             .defaultScrollAnchor(Demo.anchor)
             .background(Theme.background)
             .navigationTitle("Home")
             .navigationBarTitleDisplayMode(.inline)
-            .coachStar()
-            .ownPicture()
+            .toolbar(.hidden, for: .navigationBar)
             .refreshable {
                 async let rides: Void = cloud.refresh()
                 async let plan: Void? = gym.coach.client == nil ? nil : gym.coach.loadToday(profile: gym.profileKey, quiet: true)
@@ -342,7 +348,7 @@ private extension HomeGymStore {
 }
 
 /// "Today", "Yesterday", "Tuesday", "Nov 12", by the gym's calendar.
-private func dayWords(_ date: Date, zone: TimeZone, now: Date = Date()) -> String {
+func dayWords(_ date: Date, zone: TimeZone, now: Date = Date()) -> String {
     let calendar = LiftWeek.calendar(zone), style = Date.FormatStyle(timeZone: zone)
     let ago = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
     switch ago {
@@ -353,100 +359,33 @@ private func dayWords(_ date: Date, zone: TimeZone, now: Date = Date()) -> Strin
     }
 }
 
-// MARK: - The top of the page
+// MARK: - Gym calendar and plan
 
-/// The greeting, the week, the one big thing and three figures. In a view of its own, because it goes through the rides.
 private struct HomeToday: View {
     @ObservedObject var gym: HomeGymStore
-    /// Nil while the bike's rides aren't there.
     let rides: [HouseholdRide]?
-    let steps: Double?
-    let mirror: WorkoutMirror
-    @Binding var recording: Bool
     let ways: HomeWays
-    /// A day of this week that was tapped, nil for today.
     @State private var day: Date?
     @Environment(\.scenePhase) private var phase
-    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         let now = Date(), week = PersonWeek(gym, rides: rides, now: now)
         let past = day.flatMap { day in week.days.contains { $0.date == day } ? Session.on(day, gym, rides: rides) : nil } ?? []
         VStack(alignment: .leading, spacing: 18) {
-            Gym.PageHeader(name: gym.rider.name, zone: gym.timeZone).titleWhenGone("Home")
+            Gym.SectionHeader(title: "Gym this week")
             Gym.WeekRow(week: week, zone: gym.timeZone, now: now, chosen: $day)
-            // With nothing to show at all the notice in the hero's place says it.
             if let error = gym.error, gym.summary != nil || !Session.latest(gym, rides: rides).isEmpty {
-                // The last known plan and figures stay; this says why they are old.
                 Gym.QuietLine(text: error.title, systemImage: error.isConnectivity ? "wifi.slash" : "exclamationmark.circle",
                               action: ("Try Again", { Task { await gym.refresh() } }))
                     .disabled(gym.loading)
             }
-            ZStack(alignment: .topLeading) {
-                if past.isEmpty {
-                    HomeRecording(mirror: mirror, member: gym.rider, recording: $recording, openRide: ways.ride, openLift: ways.lift) {
-                        let plan = gym.dailyLift[gym.profileKey]?.today.value?.todayItem
-                        let workout = plan.flatMap { plan in gym.workouts.first { $0.workoutId == plan.workoutId } }
-                        Gym.WorkoutPicture(asset: workout?.assetId, client: gym.client, muscles: [workout?.targetArea ?? "FULL BODY"])
-                    } otherwise: {
-                        TodayHero(gym: gym, coach: gym.coach, rides: rides, ways: ways)
-                    }
-                    .transition(.opacity)
-                } else {
-                    PastDay(sessions: past, gym: gym, ways: ways).id(day).transition(.opacity)
-                }
+            if past.isEmpty {
+                TodayHero(gym: gym, coach: gym.coach, rides: rides, ways: ways)
+            } else {
+                PastDay(sessions: past, gym: gym, ways: ways).id(day).transition(.opacity)
             }
-            figures(week, now: now).padding(.top, 12)
         }
-        // Whoever comes back to the app wants to see today.
         .onChange(of: phase) { _, phase in if phase == .background { day = nil } }
-    }
-
-    /// The two machines used most, as the server and every other device say it, and the days anything was done. Lifts and
-    /// rides are counted by the phone itself, which hears of them first; the server's number stands in while it hasn't. What
-    /// the phone counts stays, too, when the server doesn't know the machine yet.
-    private func figures(_ week: PersonWeek, now: Date) -> some View {
-        let zone = gym.timeZone
-        let summary = gym.summary.flatMap { $0.dashboard.coversWeek(of: now, calendar: LiftWeek.calendar(zone)) ? Demo.fullWeek($0) : nil }
-        let lifting = summary.map { LiftWeek.make($0, rider: gym.rider, now: now, calendar: LiftWeek.calendar(zone)) }
-        // An answer from before Monday morning says nothing about this week.
-        let monday = week.days.first?.date.formatted(Date.ISO8601FormatStyle(timeZone: zone).year().month().day())
-        let server = gym.week.flatMap { $0.days.first?.date == monday ? $0 : nil }
-        let own = Set((gym.history.isEmpty ? [] : ["tonal"]) + (rides?.isEmpty == false ? ["peloton-bike"] : []))
-        var stats: [Gym.Stat] = MachineWeek.figured(server, own: own).compactMap { kind in
-            switch kind {
-            case "tonal":
-                let pounds = lifting?.volume ?? server?.reportedValue(for: kind)
-                return .init(value: pounds.map(Self.short) ?? "—", label: "lb lifted", mark: .dot,
-                             spoken: pounds.map { "\(GymFormat.number($0)) pounds lifted this week" } ?? "Pounds lifted this week, unknown", action: ways.lift)
-            case "peloton-bike":
-                let minutes = rides.map { RideWeek(gym.rider, rides: $0, now: now, zone: zone).minutes } ?? server?.reportedValue(for: kind).flatMap { Int(exactly: $0) }
-                return .init(value: minutes?.formatted() ?? "—", label: "min ridden", mark: .ring,
-                             spoken: minutes.map { "\($0) minutes ridden this week" } ?? "Minutes ridden this week, unknown", action: ways.ride)
-            default:
-                return server?.figures.first { $0.kind == kind }.map { .init(value: $0.text, label: $0.word, mark: server?.mark(kind)) }
-            }
-        }
-        let active = summary == nil && rides == nil && server == nil ? nil : week.activeDays
-        stats.append(.init(value: active.map(String.init) ?? "—", label: active == 1 ? "active day" : "active days",
-                           spoken: active.map { "\($0) active day\($0 == 1 ? "" : "s") this week" }))
-        let streak = gym.hasTonal ? lifting?.streakWeeks ?? 0 : 0
-        let line = [streak > 1 ? "\(streak)-week lifting streak" : nil, steps.map { "\(Int($0).formatted()) steps today" }]
-            .compactMap { $0 }.joined(separator: type.isAccessibilitySize ? "\n" : " · ")
-        return VStack(spacing: 16) {
-            Gym.Stats(stats)
-            // Its place is kept while the gym is asked.
-            if !line.isEmpty || (gym.asking && gym.summary == nil) {
-                Text(line.isEmpty ? " " : line).font(.footnote).foregroundStyle(Theme.secondary)
-                    .frame(maxWidth: .infinity, alignment: type.isAccessibilitySize ? .leading : .center)
-                    .accessibilityHidden(line.isEmpty)
-            }
-        }
-    }
-
-    /// "8,980", "26.8K": the server's rule.
-    private static func short(_ value: Double) -> String {
-        value < 10_000 ? GymFormat.number(value) : (value / 1000).formatted(.number.precision(.fractionLength(0...1))) + "K"
     }
 }
 
@@ -602,28 +541,6 @@ private struct PastDay: View {
             ForEach(sessions.dropFirst()) { session in
                 SessionRow(session: session, gym: gym, ways: ways, dated: false, rule: session.id != sessions.last?.id)
                     .padding(.top, session.id == sessions[1].id ? 8 : 0)
-            }
-        }
-    }
-}
-
-// MARK: - Recent
-
-private struct HomeRecent: View {
-    @ObservedObject var gym: HomeGymStore
-    @ObservedObject var coach: CoachStore
-    let rides: [HouseholdRide]?
-    let recording: Bool
-    let ways: HomeWays
-
-    var body: some View {
-        let sessions = Session.latest(gym, rides: rides, but: recording ? nil : Today(gym, coach, rides: rides).session?.id)
-        if !sessions.isEmpty {
-            VStack(alignment: .leading, spacing: Gym.close) {
-                Gym.SectionHeader(title: "Recent")
-                VStack(spacing: 0) {
-                    ForEach(sessions) { SessionRow(session: $0, gym: gym, ways: ways, dated: true, rule: $0.id != sessions.last?.id) }
-                }
             }
         }
     }

@@ -6,7 +6,7 @@ import unittest
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from gym import by_hand, household, serve, starter
+from gym import by_hand, history, home, household, serve, starter
 from test_household import Home
 from trainer_client import Person
 
@@ -80,6 +80,27 @@ def lift(person, *, completed=None):
     finish = dict(endTime=end, discarded=False, totalDuration=5, activeDuration=5, restDuration=0,
                   totalMovements=1, totalSets=1, totalReps=1)
     return start, plan, result, finish
+
+
+class LiftHistoryTests(unittest.TestCase):
+    def test_home_keeps_personal_baselines_and_working_sets_by_local_day(self):
+        zone = timezone(timedelta(hours=-6))
+        now = datetime.now(zone).replace(hour=23, minute=0)
+        def session(days, weight, movement=ROW, off=False, **flags):
+            stamp = (now - timedelta(days=days)).astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
+            line = dict(beginTime=stamp, endTime=stamp, weight=weight, repCount=5, weightControlMode=10)
+            group = dict(movementId=movement, movementName='Row', offMachine=off, sets=[dict(line, **flags)])
+            return history.Entry(dict(id=uid(), UTCTimestamp=stamp, movementSets=[group]), [])
+        past = history.Past([session(300, 40), session(30, 35), session(29, 38), session(7, 42),
+                             session(0, 44), session(0, 43), session(0, 80, warmUp=True), session(0, 90, repCount=0),
+                             session(0, 92, weightControlMode=26), session(0, 95, off=True), session(-1, 99),
+                             session(80, 15, HANDLE)])
+        result = {row['movementId']: row for row in home.dashboard(past, zone, now)['bestHistory']}
+        self.assertEqual(15, result[HANDLE]['before'])
+        self.assertEqual([], result[HANDLE]['points'])
+        self.assertEqual(40, result[ROW]['before'])
+        self.assertEqual([[(now.date() - timedelta(days=days)).isoformat(), weight]
+                          for days, weight in [(29, 38), (7, 42), (0, 44)]], result[ROW]['points'])
 
 
 class RecordingTests(unittest.TestCase):

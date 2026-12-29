@@ -26,8 +26,9 @@ Take only what you have. The trainer and the bike each work on their own, and bo
 
 ## Lifting
 
-<p align="center"><img src="docs/pictures/lift.webp" width="100%" alt="Four pages of the trainer app: home, a set with lights that follow the music, a set of a partner, and the rest after it"></p>
+<p align="center"><img src="docs/pictures/lift.webp" width="100%" alt="Four pages of the trainer app: today's workout with your strength score and best lifts, a set with lights that follow the music, a set of a partner, and the rest after it"></p>
 
+- **Today first:** the next workout of your program, and how much stronger your best lifts got this week or this month, in percent.
 - **Your workouts:** free lift, workouts you build yourself, eight short ones, three programs of four weeks and 63 movements with drawings of our own.
 - **A ghost of last time** to race against, weight modes, a rep counter and a rest timer.
 - **Two people** take turns on one machine, each with their own weights and history. Add or remove someone in the middle of a workout.
@@ -74,18 +75,19 @@ Take only what you have. The trainer and the bike each work on their own, and bo
 
 ## On your phone
 
-<p align="center"><img src="docs/pictures/phone.webp" width="100%" alt="Five pages of the iPhone app: the week, progress, one workout, the rides and the coach"></p>
+<p align="center"><img src="docs/pictures/phone.webp" width="100%" alt="Five pages of the iPhone app: your time by activity, progress, one workout, the rides and the coach"></p>
 
-Every lift and every ride, your progress, a workout builder that sends to the trainer, and your gym.
+Your whole week in one ring: lifts, rides and, if you connect Apple Health, workouts from your other apps. Behind it are your progress, every
+workout set by set, and a builder that sends workouts to the trainer.
 
 **A coach, if you want one.** Pick the AI: a model at home, Claude, or any other. It plans the day, looks back at the last workout and answers questions. It never picks a
 weight. [docs/COACH.md](docs/COACH.md)
 
 ## On your wrist
 
-<p align="center"><img src="docs/pictures/watch.webp" width="100%" alt="Five pages of the Watch app: weight on, resting, the controls, music and the end of a lift"></p>
+<p align="center"><img src="docs/pictures/watch.webp" width="100%" alt="Five pages of the Watch app: weight on, resting, the controls, music and a ride"></p>
 
-Weight on and off, pause, skip, music and heart rate, on the trainer and on the bike. The Watch talks to the machines directly and needs neither the phone nor the server.
+The weight or your heart rate fills the screen. Swipe one way for pause, skip and end, the other way for music. It works on the trainer and on the bike. The Watch talks to the machines directly and needs neither the phone nor the server.
 
 There is no App Store version. You build the iPhone and Watch apps yourself with Xcode; a free Apple account is enough.
 

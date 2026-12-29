@@ -111,8 +111,10 @@ class Programs:
         held = self.current(uid)
         if held:
             body = self.day(uid, held['nextProgramWorkoutId'])
+            week, day = body['programWeek'], body['programDay']
+            chips = [{'label': f'Week {week}, day {day}'}] if week and day else []
             tiles.append({'workoutId': body['id'], 'type': 'PROGRAM_WORKOUT', 'title': body['title'], 'level': body['level'],
-                          'completed': False, 'chips': [], 'programWorkoutsData': {
+                          'completed': False, 'chips': chips, 'programWorkoutsData': {
                               'programWorkoutId': body['programWorkoutId'], 'programId': body['programId'],
                               'programName': self.one(body['programId'])['name']}})
         return {'dailySchedules': [{'date': today.isoformat(), 'tiles': tiles}]}
