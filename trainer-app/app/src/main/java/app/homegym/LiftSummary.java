@@ -8,11 +8,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import org.json.JSONArray;
@@ -60,6 +58,8 @@ final class LiftSummary extends FrameLayout {
     private int who,metric,body=1;                             // body 0 = how ready the muscles are, 1 = what this workout did
     private Runnable leave;                                    // closes the set page
     private TextView status;
+    private int muscleTop;
+    private boolean allRecords;
     private ScrollView scroll;
     private boolean shut;
     private boolean silent;                                // the home server did not answer for the sets
@@ -304,9 +304,17 @@ final class LiftSummary extends FrameLayout {
         FrameLayout p=new FrameLayout(a);
         scroll.addView(p,new ScrollView.LayoutParams(1080,LayoutParams.WRAP_CONTENT));
         int y=head(p,one);
-        y=numbers(p,one,y)+GAP;
+        List<SetBreakdown.Point> points=SetBreakdown.points(one.summary);
+        y=overview(p,one,y,points.size());
         y=bests(p,one,y);
-        y=heart(p,one,y);
+        if(points.size()>1) {
+            place(p,new SetBreakdown(a,points,one.color,(g,k)->set(one,g,k)),Look.SIDE,y,Look.WIDE,SetBreakdown.HEIGHT);
+            y+=SetBreakdown.HEIGHT+GAP;
+        }
+        float[][] pulse=beats(one.summary);
+        if(pulse!=null)y=heart(p,one,y,pulse);
+        y=numbers(p,one,y,pulse!=null)+GAP;
+        muscleTop=y;
         y=muscles(p,one,y);
         y=movements(p,one,y);
         y=week(p,one,y);
@@ -336,15 +344,23 @@ final class LiftSummary extends FrameLayout {
         int y=fresh?74:168;
         HistoryProjection.Label[] lifters=new HistoryProjection.Label[all.size()];
         for(int i=0;i<lifters.length;i++)lifters[i]=HistoryProjection.label(a.people,all.get(i).uid,all.get(i).name);
-        Look.words(p,fresh?"Great job, "+lifters[who].name:day(began(one)),Look.SIDE,y,fresh?900:Look.WIDE,34,25,Look.semi(a),Look.SECOND);
-        y=title(a,p,s.optString("name","Workout"),y+38,fresh?900:Look.WIDE);
-        status=Look.words(p,"",Look.SIDE,y+8,Look.WIDE,34,24,Look.medium(a),one.done!=null && one.done.simulated?Look.WARN:Look.SECOND);
+        int left=Look.SIDE;
+        if(fresh) {
+            Look.box(p,left,y+4,42,42,one.color,21);
+            place(p,new Look.Art(a,Look.Mark.TICK,Look.GROUND),left+2,y+6,38,38);
+            left+=58;
+        }
+        Look.words(p,fresh?"Workout complete · "+lifters[who].name:day(began(one)),left,y,932-left,50,32,Look.semi(a),fresh?one.color:Look.SECOND);
+        TextView name=Look.lines(p,Programs.title(s.optString("name","Workout")),Look.SIDE,y+57,Look.WIDE,2,78,Look.heavy(a),Look.LABEL);
+        if(Look.wide(name)>Look.WIDE)Look.fit(name,1800,78,.60f);
+        y+=57+Look.tall(name);
+        status=Look.words(p,"",Look.SIDE,y+9,Look.WIDE,40,28,Look.medium(a),one.done!=null && one.done.simulated?Look.WARN:Look.SECOND);
         tell();
-        y+=42;
-        if(all.size()<2)return y+38;
+        y+=50;
+        if(all.size()<2)return y+28;
         long total=0;
         for(Who lifter:all)total+=lifter.summary.optLong("totalVolume");
-        people(a,p,lifters,who,y+28,total,i->{who=i;render();main.removeCallbacks(watch);watch.run();});
+        people(a,p,lifters,who,y+28,total,i->{who=i;allRecords=false;render();main.removeCallbacks(watch);watch.run();});
         return y+28+64+44;
     }
     /** The name of the workout, on two lines when it is long. Returns where it ends. */
@@ -399,7 +415,7 @@ final class LiftSummary extends FrameLayout {
         /** An empty place for the next number. */
         FrameLayout next() {
             int i=n++,k=i-large;
-            if(k==0)Look.line(p,Look.SIDE,small()-14,Look.WIDE);
+            if(k==0 && large>0)Look.line(p,Look.SIDE,small()-14,Look.WIDE);
             return k<0?place(p,new FrameLayout(a),Look.SIDE-16+510*(i%2),top+140*(i/2),490,136)
                     :place(p,new FrameLayout(a),Look.SIDE-16+340*(k%3),small()+112*(k/3),336,108);
         }
@@ -425,74 +441,172 @@ final class LiftSummary extends FrameLayout {
         }
         int bottom(){return n<=large?top+140*((n+1)/2):small()+112*((n-large+2)/3);}
     }
-    private int numbers(FrameLayout p,Who w,int y) {
+    static long previousVolume(List<Record> history,String workout,String activity,long began) {
+        long last=0,value=0;
+        // All Free Lift sessions share one id, even when their movements have nothing in common.
+        if(workout.isEmpty() || FreeLift.WORKOUT.equals(workout))return 0;
+        for(Record r:history)if(r.startedMs>last && r.startedMs<began && r.finishedMs>0 && r.finishedMs<=began
+                && workout.equals(r.plan.id) && !activity.equals(LiftHistory.activity(r))){
+            value=r.volume(0);last=r.startedMs;
+        }
+        return value;
+    }
+    private static final String TIME_INFO="How long the workout ran. Pauses are left out.";
+    private static final String VOLUME_INFO="The weight you moved, added up over every repetition.";
+    private int overview(FrameLayout p,Who w,int y,int count) {
         JSONObject s=w.summary;
-        Figures f=new Figures(a,p,y,4);
-        long volume=s.optLong("totalVolume"),beat=0;
+        long volume=s.optLong("totalVolume"),reps=s.optLong("totalReps");
+        boolean weighted=volume>0;
+        String duration=span(s.optLong("duration"));
+        String title=weighted?"Total volume":"Duration",value=weighted?number(volume):duration;
+        long before=weighted?previousVolume(w.history,s.optString("workoutId"),w.activity,began(w)):0;
+        boolean map=false;
+        if(w.worked!=null)for(int v:w.worked)if(v>0)map=true;
+        int h=map?380:before>0?328:276;
+        if(map){
+            int[] colors=new int[w.worked.length];
+            for(int i=0;i<colors.length;i++)colors[i]=tint(w.color,w.worked[i]);
+            View bodies=place(p,new BodyArt(a,colors),650,y,392,380);
+            Look.tap(a,bodies,"View muscles worked and recovery",24,()->scroll.smoothScrollTo(0,muscleTop-170));
+        }
+        int width=map?590:Look.WIDE;
+        FrameLayout hero=Look.box(p,Look.SIDE,y,width,h,0,0);
+        int top=(h-(before>0?286:222))/2;
+        Look.words(hero,title,0,top,width,50,36,Look.semi(a),0xffbbbcc4);
+        TextView big=Look.words(hero,value,-4,top+45,width,172,146,Look.heavy(a),Look.LABEL);
+        Look.fit(big,width-(weighted?83:0),146,.44f);
+        if(weighted)Look.words(hero,"lb",Look.wide(big)+11,top+45+Math.round(.36f*(big.getTextSize()-56)),80,172,56,Look.semi(a),w.color);
+        if(before>0){
+            long delta=volume-before;
+            String change=delta==0?"Same volume as last time":(delta>0?"+":"−")+number(Math.abs(delta))+" lb vs. last time";
+            Look.fit(Look.words(hero,change,0,top+229,width,46,32,Look.semi(a),delta>0?0xff80dcad:Look.SECOND),width,32,.72f);
+        }
+        Look.tap(a,hero,title+" "+value+(weighted?" lb":"")+". More information",24,
+                ()->explain(title,(weighted?VOLUME_INFO:TIME_INFO)+(before>0?" Last time you lifted "+number(before)+" lb in this workout.":"")));
+        y+=h+34;
+        boolean target=!weighted && goals(s) && !s.isNull("repGoalPercentage");
+        int cells=(weighted?1:0)+(count>0?1:0)+(reps>0?1:0)+(w.burn!=null?1:0)+(target?1:0);
+        if(cells>0) {
+            int widthEach=Look.WIDE/cells,i=0;
+            Look.line(p,Look.SIDE,y,Look.WIDE);
+            if(weighted)stat(p,y,widthEach,i++,"Duration",duration,TIME_INFO);
+            if(count>0)stat(p,y,widthEach,i++,"Sets",number(count),"Completed sets, counting both sides of a paired movement together.");
+            if(reps>0)stat(p,y,widthEach,i++,"Reps",number(reps),"Every repetition of the workout, warm-ups too.");
+            if(target)stat(p,y,widthEach,i++,"Target",s.optInt("repGoalPercentage")+"%","How much of the planned repetitions and seconds you did.");
+            if(w.burn!=null)stat(p,y,widthEach,i,w.burn.estimated?"Est. calories":"Calories",number(w.burn.kcal),w.burn.words);
+            y+=185;
+        }
+        Look.line(p,Look.SIDE,y,Look.WIDE);
+        return y+56;
+    }
+    private void stat(FrameLayout p,int y,int width,int i,String label,String value,String explanation) {
+        FrameLayout cell=Look.box(p,Look.SIDE+i*width,y+8,width,168,0,0);
+        int left=i==0?0:28;
+        if(i>0)Look.box(cell,0,32,2,102,Look.LINE,0);
+        Look.words(cell,label,left,21,width-left,45,30,Look.medium(a),0xffbbbcc4);
+        Look.fit(Look.words(cell,value,left,66,width-left,80,64,Look.heavy(a),Look.LABEL),width-left-8,64,.6f);
+        Look.tap(a,cell,label+" "+value+". More information",24,()->explain(label,explanation));
+    }
+    private static int tint(int color,int percent){
+        return percent<=0?0xff42444a:Dashboard.blend(0xff42444a,color,.32f+.68f*Math.min(100,percent)/100f);
+    }
+    private void heading(FrameLayout p,String label,int y){
+        Look.words(p,label,Look.SIDE,y,Look.WIDE,62,45,Look.heavy(a),Look.LABEL);
+    }
+    private int numbers(FrameLayout p,Who w,int y,boolean hasPulse) {
+        JSONObject s=w.summary;
+        Figures f=new Figures(a,p,y+56,0);
         JSONObject heart=s.optJSONObject("workoutHeartRate");
-        if(heart!=null)beat=heart.optInt("avgHeartRate");
-        if(volume>0)volume(f,volume);
-        metric(f,"Duration","Time",span(s.optLong("duration")),"","","How long the workout ran. Pauses are left out.");
-        if(w.burn!=null)metric(f,"Calories Burned",w.burn.estimated?"Calories, estimated":"Calories",number(w.burn.kcal),"Cal","Cal",w.burn.words);
-        if(s.optLong("totalReps")>0)metric(f,"Reps","Reps",number(s.optLong("totalReps")),"","","Every repetition of the workout, warm-ups too.");
-        if(beat>0)metric(f,"Average Heart Rate","Average heart rate",number(beat),"bpm","bpm","Measured by your watch during the workout.");
+        if(heart!=null && heart.optInt("avgHeartRate")>0 && !hasPulse)
+            metric(f,"Average Heart Rate","Average heart rate",number(heart.optInt("avgHeartRate")),"bpm","bpm","Measured by your watch during the workout.");
         if(s.optLong("totalWork")>0){String[] j=joules(s.optLong("totalWork")).split(" ");metric(f,"Work","Work",j[0],j[1],j[1],"Work is the energy used to move resistance over a distance.");}
         if(s.optLong("timeUnderTension")>0)metric(f,"Time Under Tension","Time under tension",span(s.optLong("timeUnderTension")),"","","Time spent moving or holding a load. Rest is left out.");
-        if(goals(s) && !s.isNull("repGoalPercentage"))metric(f,"Movement Target","Movement target",s.optInt("repGoalPercentage")+"%","","","How much of the planned repetitions and seconds you did.");
-        if(detailed(s))metric(f,"Coaching Cues","Coaching cues",number(cues(s).size()),"","","Tips you got during your sets. Open a set to read them.");
-        if(volume<=0)volume(f,volume);
+        if(s.optLong("totalVolume")>0 && goals(s) && !s.isNull("repGoalPercentage"))metric(f,"Movement Target","Movement target",s.optInt("repGoalPercentage")+"%","","","How much of the planned repetitions and seconds you did.");
+        int tips=cues(s).size();
+        if(tips>0)metric(f,"Coaching Cues","Coaching cues",number(tips),"","","Tips you got during your sets. Open a set to read them.");
         if(w.burn==null && w.uid!=null && Burn.body(a.prefs,w.uid)==null)metric(f,"Calories Burned","Calories","—","","",Burn.blank(a.prefs,w.uid));
         StrengthPage.result(a,f,w.uid,w.activity,w.color,member->{
             StrengthPage page=place(this,new StrengthPage(a,member,this::back),0,0,1080,1920);
             leave=()->removeView(page);
         });
+        if(f.n==0)return y-GAP;
+        heading(p,"Workout details",y);
         return f.bottom();
     }
-    private void volume(Figures f,long lb){metric(f,"Volume","Volume",number(lb),"lb",lb==1?"lb":"lbs","The weight you moved, added up over every repetition.");}
     private void metric(Figures f,String title,String name,String value,String unit,String said,String info) {
-        Look.tap(a,f.add(value,unit,name),title+" "+value+" "+said+". More information",28,()->{
-            FrameLayout ask=Look.ask(a,this,title,info,new String[0],i->{},this::back);
-            leave=()->removeView(ask);
-        });
+        Look.tap(a,f.add(value,unit,name),title+" "+value+" "+said+". More information",28,()->explain(title,info));
+    }
+    private void explain(String title,String info){
+        FrameLayout ask=Look.ask(a,this,title,info,new String[0],i->{},this::back);
+        leave=()->removeView(ask);
     }
 
     // ---------------------------------------------------------------- new bests
 
-    /** One row for a movement, however many of its sets were better than ever. */
+    /** A PR is about a specific measurement. Its set weight may have little to do with it. */
+    static String recordValue(JSONObject group,JSONObject set,String kind) {
+        if(Records.POWER.equals(kind)) {
+            long watts=LiftHistory.round(set.optDouble("maxConPower",0)*LiftHistory.JOULE);
+            return watts>0?number(watts)+" W":"";
+        }
+        long value=Records.VOLUME.equals(kind)?group.optLong("totalVolume"):set.optLong("oneRepMax");
+        return value>0?number(value)+" lb":"";
+    }
     private int bests(FrameLayout p,Who w,int y) {
         List<JSONObject[]> best=records(w.summary);
         if(best.isEmpty())return y;
-        Look.heading(a,p,best.size()==1?"New Best":"New Bests",y,null);
-        y+=64;
-        for(int i=0,rows=0;i<best.size();rows++) {
-            JSONObject group=best.get(i)[0],most=best.get(i)[1];
-            List<String> sets=new ArrayList<>(),kinds=new ArrayList<>();
-            for(;i<best.size() && best.get(i)[0]==group;i++) {
-                JSONObject set=best.get(i)[1];
-                sets.add(best.get(i)[2].optString("n"));
-                JSONArray prs=set.optJSONArray("prs");
-                for(int k=0;k<prs.length();k++) {
-                    String kind=pr(prs.optString(k)).replace(" PR","").toLowerCase(Locale.US);
-                    if(!kinds.contains(kind))kinds.add(kind);
+        int n=0;
+        for(JSONObject[] item:best){
+            JSONObject group=item[0],result=item[1];
+            int index=item[2].optInt("n")-1;
+            JSONArray kinds=result.optJSONArray("prs");
+            for(int i=0;i<kinds.length();i++) {
+                if(++n>2 && !allRecords)continue;
+                String kind=kinds.optString(i);
+                String type=Records.POWER.equals(kind)?"Peak power":Records.VOLUME.equals(kind)?"Block volume":"Est. one-rep max";
+                String name=group.optString("movementName"),value=recordValue(group,result,kind);
+                boolean opens=result.optJSONArray("associatedSetActivityIds")!=null;
+                FrameLayout row=Look.box(p,Look.SIDE,y,Look.WIDE,137,0,0);
+                place(row,new Cup(a),0,26,78,82);
+                String caption="New best · "+type+" · Set "+(index+1);
+                Look.words(row,caption,106,11,595,46,28,Look.semi(a),GOLD);
+                TextView v=Look.right(row,value,657,8,opens?286:343,116,46,Look.heavy(a),Look.LABEL);
+                Look.fit(v,278,46,.66f);
+                int room=813-Look.wide(v);
+                Look.fit(Look.words(row,name,106,54,room,64,39,Look.title(a),Look.LABEL),room,39,.7f);
+                if(opens){
+                    place(row,new Look.Art(a,Look.Mark.NEXT,Look.SECOND),953,40,46,54);
+                    Look.tap(a,row,caption+", "+name+", "+value,20,()->set(w,group,index));
                 }
-                if(set.optInt("weight")>most.optInt("weight"))most=set;
+                y+=137;
             }
-            if(rows>0)Look.line(p,Look.SIDE,y,Look.WIDE);
-            TextView lb=Look.right(p,"",740,y,300,92,34,Look.heavy(a),Look.LABEL);
-            lb.setText(unit(lb(cell(group,most))));
-            int room=Look.WIDE-Look.wide(lb)-30;
-            Look.words(p,group.optString("movementName"),Look.SIDE,y+14,room,36,27,Look.semi(a),Look.LABEL);
-            Look.words(p,(sets.size()==1?"Set ":"Sets ")+and(sets)+" · best "+and(kinds),Look.SIDE,y+50,room,30,21,Look.medium(a),Look.SECOND);
-            y+=92;
         }
-        return y+GAP-10;
+        if(n>2){
+            String label=allRecords?"Show fewer records":"Show all "+n+" records";
+            TextView more=Look.words(p,label,Look.SIDE,y,Look.WIDE,84,30,Look.semi(a),w.color);
+            Look.tap(a,more,label,16,()->{allRecords=!allRecords;render();});
+            y+=84;
+        }
+        Look.line(p,Look.SIDE,y+31,Look.WIDE);
+        return y+84;
     }
-    /** "a", "a and b", "a, b and c" */
-    static String and(List<String> all) {
-        int n=all.size();
-        return n<2?TextUtils.join("",all):TextUtils.join(", ",all.subList(0,n-1))+" and "+all.get(n-1);
+    private static final int GOLD=0xffffcf61;
+    private static final class Cup extends View {
+        private final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
+        Cup(Context c){super(c);pen.setColor(GOLD);pen.setStrokeCap(Paint.Cap.ROUND);pen.setStrokeWidth(6);}
+        @Override protected void onDraw(Canvas canvas){
+            pen.setStyle(Paint.Style.STROKE);
+            canvas.drawRoundRect(5,14,73,42,13,13,pen);
+            canvas.drawLine(39,49,39,71,pen);
+            canvas.drawLine(22,72,56,72,pen);
+            pen.setStyle(Paint.Style.FILL);
+            canvas.drawRoundRect(17,6,61,55,22,22,pen);
+            canvas.drawRoundRect(17,6,61,33,4,4,pen);
+            pen.setColor(0xff86530e);
+            canvas.drawRoundRect(26,14,31,34,3,3,pen);
+            pen.setColor(GOLD);
+        }
     }
-
     // ---------------------------------------------------------------- the days before
 
     private static final String[] METRICS={"Volume","Work","Time Under Tension","Duration"},SHORT={"Volume","Work","Tension","Time"};
@@ -526,7 +640,7 @@ final class LiftSummary extends FrameLayout {
     }
 
     private int week(FrameLayout p,Who w,int y) {
-        Look.heading(a,p,"Last 8 Days",y,null);
+        heading(p,"Last 8 days",y);
         List<Day> days=days(w.history,w.summary,w.activity,began(w));
         FrameLayout box=place(p,new FrameLayout(a),0,y,1080,410);
         week(box,days,w.color);
@@ -534,7 +648,7 @@ final class LiftSummary extends FrameLayout {
     }
     private void week(FrameLayout box,List<Day> days,int color) {
         box.removeAllViews();
-        FrameLayout bar=Look.segments(a,box,SHORT,metric,500,0,540,56,i->{if(metric!=i){metric=i;week(box,days,color);}});
+        FrameLayout bar=Look.segments(a,box,SHORT,metric,442,0,598,66,i->{if(metric!=i){metric=i;week(box,days,color);}});
         for(int i=0;i<METRICS.length;i++)bar.getChildAt(i).setContentDescription(METRICS[i]+" chart");
         place(box,new Bars(a,days,metric,color),Look.SIDE,80,Look.WIDE,330).setContentDescription(spoken(days));
     }
@@ -585,12 +699,12 @@ final class LiftSummary extends FrameLayout {
         JSONArray groups=w.summary.optJSONArray("movementSets");
         int sets=0;
         for(int i=0;groups!=null && i<groups.length();i++)sets+=groups.optJSONObject(i).optJSONArray("sets").length();
-        Look.heading(a,p,"Movements",y,null);
+        heading(p,"Movements",y);
         if(sets==0) {
             Look.words(p,groups==null?silent?"The sets are on your home server. It does not answer now":"Loading the sets":"No sets were saved for this workout",Look.SIDE,y+66,Look.WIDE,40,24,Look.medium(a),Look.SECOND);
             return y+120+GAP;
         }
-        Look.right(p,sets+(sets==1?" set":" sets"),640,y,400,52,22,Look.medium(a),Look.SECOND);
+        Look.right(p,sets+(sets==1?" set":" sets"),640,y,400,62,28,Look.medium(a),Look.SECOND);
         y+=76;
         for(int i=0;i<groups.length();) {
             int block=groups.optJSONObject(i).optInt("blockNumber"),end=i;
@@ -598,7 +712,7 @@ final class LiftSummary extends FrameLayout {
             for(;end<groups.length() && groups.optJSONObject(end).optInt("blockNumber")==block;end++) {
                 pounds+=groups.optJSONObject(end).optLong("totalVolume");work+=groups.optJSONObject(end).optLong("totalWork");
             }
-            Look.words(p,"Block "+block,Look.SIDE,y,400,44,28,Look.title(a),Look.LABEL);
+            Look.words(p,"Block "+block,Look.SIDE,y,400,44,30,Look.semi(a),Look.SECOND);
             if(end-i>1)Look.right(p,sum(pounds,work),440,y,600,44,22,Look.medium(a),Look.SECOND);      // of one movement it stands beside its name
             y+=50;
             for(int first=i;i<end;i++)y=movement(p,w,groups.optJSONObject(i),y,i>first);
@@ -618,32 +732,35 @@ final class LiftSummary extends FrameLayout {
         View cover=place(frame,PiMedia.cover(a,new Model.Move(name,1,1,0,g.optString("movementId"),row==null?"":row.optString("asset"))),0,4,104,84);
         cover.setBackgroundColor(Look.FILL);
         if(cover instanceof android.widget.ImageView)((android.widget.ImageView)cover).setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        Look.fit(Look.words(p,name,166,y+18,874,38,27,Look.semi(a),Look.LABEL),874,27,.8f);
+        Look.fit(Look.words(p,name,166,y+18,874,43,34,Look.title(a),Look.LABEL),874,34,.74f);
         String sum=g.optBoolean("offMachine")?"Off the machine":sum(g.optLong("totalVolume"),g.optLong("totalWork"));
-        if(!sum.isEmpty())Look.words(p,sum,166,y+56,874,30,21,Look.medium(a),Look.SECOND);
-        y+=sum.isEmpty()?66:100;
+        if(!sum.isEmpty())Look.words(p,sum,166,y+62,874,35,25,Look.medium(a),Look.SECOND);
+        y+=sum.isEmpty()?76:111;
         JSONArray sets=g.optJSONArray("sets");
         for(int k=0;k<sets.length();k+=ROW) {
             int most=0;
             for(int i=k;i<Math.min(k+ROW,sets.length());i++)most=Math.max(most,set(p,w,g,sets.optJSONObject(i),i,166+COLUMN*(i-k),y));
             y+=most;
         }
-        return y+10;
+        return y+30;
     }
     /** One set. Returns how high it is. */
     private int set(FrameLayout p,Who w,JSONObject g,JSONObject set,int k,int x,int y) {
         FrameLayout cell=place(p,new FrameLayout(a),x-12,y,COLUMN,0);
         String reps=reps(g,set);
-        Look.words(cell,lb(cell(g,set)),12,6,COLUMN-14,36,26,Look.semi(a),0xffe5e5ea);
-        int at=42;
-        if(!reps.isEmpty()){Look.words(cell,reps,12,at,COLUMN-14,28,21,Look.medium(a),Look.SECOND);at+=30;}
+        boolean opens=set.optJSONArray("associatedSetActivityIds")!=null;
+        TextView name=Look.words(cell,"Set "+(k+1),12,4,COLUMN-40,34,24,Look.medium(a),opens?w.color:Look.SECOND);
+        if(opens)place(cell,new Look.Art(a,Look.Mark.NEXT,w.color,.68f),10+Look.wide(name),4,32,34);
+        Look.fit(Look.words(cell,lb(cell(g,set)),12,39,COLUMN-14,42,31,Look.semi(a),Look.LABEL),COLUMN-17,31,.65f);
+        int at=81;
+        if(!reps.isEmpty()){Look.words(cell,reps,12,at,COLUMN-14,34,25,Look.medium(a),Look.SECOND);at+=36;}
         for(String c:chips(set)) {
             boolean best=c.endsWith("PR");
             Look.words(cell,calm(c),12,at,COLUMN-14,26,20,best?Look.semi(a):Look.medium(a),best?w.color:Look.SECOND);
             at+=26;
         }
         cell.getLayoutParams().height=at+=8;
-        if(set.optJSONArray("associatedSetActivityIds")!=null)
+        if(opens)
             Look.tap(a,cell,g.optString("movementName")+" set "+(k+1)+", "+cell(g,set)+", "+reps+" "+TextUtils.join(", ",chips(set)),18,()->set(w,g,k));
         return at+6;
     }
@@ -781,20 +898,20 @@ final class LiftSummary extends FrameLayout {
     // ---------------------------------------------------------------- muscles
 
     private int muscles(FrameLayout p,Who w,int y) {
-        Look.heading(a,p,"Muscles",y,null);
+        heading(p,"Muscles",y);
         if(!detailed(w.summary) || w.worked==null) {
             Look.words(p,"The sets of this workout are not here yet",Look.SIDE,y+66,Look.WIDE,40,24,Look.medium(a),Look.SECOND);
             return y+120+GAP;
         }
-        muscles(place(p,new FrameLayout(a),0,y,1080,590),w);
-        return y+590+GAP-40;
+        muscles(place(p,new FrameLayout(a),0,y,1080,606),w);
+        return y+606+GAP;
     }
     private static final int FRESH=0xff3dc97b,HALF=0xff8b8f92,TIRED=0xffdb353c;
     /** The body, and beside it the six muscles that worked most or are the least ready. */
     private void muscles(FrameLayout box,Who w) {
         box.removeAllViews();
         boolean ready=body==0;
-        FrameLayout bar=Look.segments(a,box,new String[]{"Worked","Recovery"},ready?1:0,680,0,360,56,i->turn(box,w,1-i));
+        FrameLayout bar=Look.segments(a,box,new String[]{"Worked","Recovery"},ready?1:0,610,0,430,66,i->turn(box,w,1-i));
         bar.getChildAt(0).setContentDescription("Targeted muscles");
         bar.getChildAt(1).setContentDescription("Muscle readiness");
         int[] v=ready?w.ready:w.worked;
@@ -802,7 +919,7 @@ final class LiftSummary extends FrameLayout {
         List<Integer> order=new ArrayList<>();
         StringBuilder spoken=new StringBuilder(ready?"Muscle readiness":"Targeted muscles");
         for(int g=0;g<colors.length;g++) {
-            colors[g]=!ready?shade(v[g]):state(v[g]);
+            colors[g]=!ready?tint(w.color,v[g]):state(v[g]);
             if(!ready && v[g]==0)continue;
             order.add(g);
             spoken.append(", ").append(Muscles.GROUPS[g]).append(' ').append(v[g]).append(" percent");
@@ -814,9 +931,9 @@ final class LiftSummary extends FrameLayout {
         if(order.isEmpty())Look.lines(box,"No muscles are known for these movements",540,280,500,2,24,Look.medium(a),Look.SECOND);
         for(int i=0;i<Math.min(6,order.size());i++) {
             int g=order.get(i),y=92+76*i;
-            Look.words(box,Muscles.GROUPS[g],540,y,340,36,24,Look.medium(a),Look.LABEL);
-            Look.right(box,v[g]+"%",880,y,160,36,24,Look.semi(a),Look.LABEL);
-            place(box,new Look.Bar(a,v[g],100,ready?state(v[g]):w.color),540,y+44,500,8);
+            Look.words(box,Muscles.GROUPS[g],540,y,340,40,28,Look.medium(a),Look.LABEL);
+            Look.right(box,v[g]+"%",880,y,160,40,28,Look.semi(a),Look.LABEL);
+            place(box,new Look.Bar(a,v[g],100,ready?state(v[g]):w.color),540,y+48,500,10);
         }
         if(!ready)return;
         int x=540;
@@ -828,10 +945,6 @@ final class LiftSummary extends FrameLayout {
         Look.box(p,x,561,12,12,color,6);
         TextView t=Look.words(p,name,x+20,552,220,30,20,Look.medium(a),Look.SECOND);
         return x+20+Look.wide(t)+30;
-    }
-    static int shade(int percent) {
-        int v=Math.round(0x45+(0xff-0x45)*Math.min(100,Math.max(0,percent))/100f);
-        return 0xff000000|v<<16|v<<8|v;
     }
     private final class Swipe implements OnTouchListener {
         private final FrameLayout box;
@@ -875,16 +988,16 @@ final class LiftSummary extends FrameLayout {
             return f.parse(utc).getTime();
         } catch(java.text.ParseException bad){return 0;}
     }
-    private int heart(FrameLayout p,Who w,int y) {
-        float[][] beats=beats(w.summary);
-        if(beats==null)return y;
+    private int heart(FrameLayout p,Who w,int y,float[][] beats) {
         JSONObject h=w.summary.optJSONObject("workoutHeartRate");
-        Look.heading(a,p,"Heart Rate",y,null);
-        TextView n=Look.words(p,Integer.toString(h.optInt("avgHeartRate")),Look.SIDE,y+58,300,72,60,Look.heavy(a),Look.LABEL);
+        heading(p,"Heart rate",y);
+        TextView n=Look.words(p,Integer.toString(h.optInt("avgHeartRate")),Look.SIDE,y+68,300,72,60,Look.heavy(a),Look.LABEL);
         n.setLetterSpacing(0);
-        Look.words(p,"bpm average",Look.SIDE+Look.wide(n)+10,y+71,300,72,24,Look.medium(a),Look.SECOND);
-        Look.right(p,h.optInt("minHeartRate")+" to "+h.optInt("maxHeartRate"),740,y+71,300,72,24,Look.medium(a),Look.SECOND);
-        place(p,new Pulse(a,beats,w.color),Look.SIDE,y+150,Look.WIDE,310).setContentDescription("Heart rate between "+h.optInt("minHeartRate")+" and "
+        Look.words(p,"bpm average",Look.SIDE+Look.wide(n)+10,y+81,300,72,28,Look.medium(a),Look.SECOND);
+        Look.tap(a,place(p,new View(a),Look.SIDE,y+64,535,84),"Average heart rate "+h.optInt("avgHeartRate")+" bpm. More information",24,
+                ()->explain("Average heart rate","Average of the heart rate measurements recorded during this workout."));
+        Look.right(p,h.optInt("minHeartRate")+" to "+h.optInt("maxHeartRate"),740,y+81,300,72,28,Look.medium(a),Look.SECOND);
+        place(p,new Pulse(a,beats,0xffff657a),Look.SIDE,y+150,Look.WIDE,310).setContentDescription("Heart rate between "+h.optInt("minHeartRate")+" and "
                 +h.optInt("maxHeartRate")+" beats per minute");
         return y+460+GAP-10;
     }

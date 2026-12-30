@@ -474,11 +474,19 @@ def workout():
     tablet.tap(WORKOUT)
     done = finish(begin('Start workout'), PEOPLE[:1])
     tablet.tap('Done')
+    review_workout(done[0])
+    return '%d reps, in the history and on the server' % done[0]
+
+
+def review_workout(reps):
     tablet.open(PEOPLE[0])
-    tablet.tap('Weight lifted over', 20)
+    tablet.tap('Week streak,', 20)
     tablet.see(WORKOUT, 20)
     tablet.picture('history')
-    return '%d reps, in the history and on the server' % done[0]
+    tablet.tap(WORKOUT)
+    tablet.see('Set by set', 20)
+    tablet.see('Reps %d.' % reps)
+    tablet.picture('saved_summary')
 
 
 @step

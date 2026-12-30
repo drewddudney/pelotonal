@@ -51,6 +51,47 @@ public class LiftSummaryTest {
         return o;
     }
 
+    @Test public void comparisonUsesMostRecentEarlierSessionOfSamePlan() throws Exception {
+        Record old=row(workout("a","Press",at(2018,1,1,7,0),110,2000,1,2));
+        Record last=row(workout("b","Press",at(2018,1,2,7,0),110,900,1,2));
+        Record other=row(workout("c","Row",at(2018,1,3,7,0),110,3000,1,2));
+        Record later=row(workout("d","Press",at(2018,1,5,7,0),110,5000,1,2));
+        List<Record> history=Arrays.asList(last,later,other,old);
+        assertEquals(900,LiftSummary.previousVolume(history,"w-Press","current",at(2018,1,4,7,0).getTimeInMillis()));
+        assertEquals(0,LiftSummary.previousVolume(history,"w-Press","a",old.startedMs+1000));
+        assertEquals(0,LiftSummary.previousVolume(history,"w-Pull","new",later.finishedMs));
+    }
+
+    @Test public void chartInterleavesRoundsAndKeepsSetIdentityWithoutGuessingVolume() throws Exception {
+        JSONObject paired=set("beginTime","10:05","weight",24,"repCount",12,"volume",258,
+                "associatedSetActivityIds",new JSONArray().put("left").put("right"));
+        JSONObject skipped=set("repCount",0,"weight",30,"duration",0);
+        JSONObject floor=set("beginTime","10:02","duration",26,"offMachineModifiedRepCount",11);
+        JSONObject first=set("beginTime","10:00","repCount",10,"weight",30,"maxConPower",1000);
+        JSONObject group=set("movementName","Press","sets",new JSONArray().put(first).put(skipped).put(paired));
+        JSONObject other=set("movementName","Floor","offMachine",true,"sets",new JSONArray().put(floor));
+        List<SetBreakdown.Point> p=SetBreakdown.points(set("movementSets",new JSONArray().put(group).put(other)));
+        assertEquals(3,p.size());
+        assertEquals(-1,p.get(0).value(SetBreakdown.Metric.VOLUME));
+        assertEquals(113,p.get(0).value(SetBreakdown.Metric.POWER));
+        assertEquals(11,p.get(1).value(SetBreakdown.Metric.REPS));
+        assertEquals(26,p.get(1).value(SetBreakdown.Metric.TIME));
+        assertSame(group,p.get(2).group);
+        assertEquals(2,p.get(2).index);
+        assertTrue(p.get(2).opens());
+        assertEquals(258,p.get(2).value(SetBreakdown.Metric.VOLUME));
+        assertTrue(SetBreakdown.points(new JSONObject()).isEmpty());
+    }
+
+    @Test public void recordsUsePeakWattsEstimatedMaxAndBlockVolumeInsteadOfDialWeight() throws Exception {
+        JSONObject group=set("totalVolume",1785);
+        JSONObject result=set("weight",55,"oneRepMax",71,"maxConPower",1000,"volume",490);
+        assertEquals("113 W",LiftSummary.recordValue(group,result,Records.POWER));
+        assertEquals("71 lb",LiftSummary.recordValue(group,result,Records.STRENGTH));
+        assertEquals("1,785 lb",LiftSummary.recordValue(group,result,Records.VOLUME));
+        assertEquals("",LiftSummary.recordValue(group,set("weight",55),Records.POWER));
+    }
+
     private static JSONArray burnt(Object... kv) throws Exception {
         JSONArray all=new JSONArray();
         for(int i=0;i<kv.length;i+=2)all.put(new JSONObject().put("algorithm",kv[i]).put("caloriesBurned",kv[i+1]));

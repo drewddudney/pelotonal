@@ -24,7 +24,7 @@ This page is about the trainer. For the bike, read [Safety in bike/app/README.md
 - The number of pounds that can be set is limited. On a trainer that was just set up the limit is 5 lb, until you raise it. After an update that controls weight in a new way it is 5 lb again.
 - The optional watch app can turn weight on too, but only during your own set, and one tap counts once. The trainer decides.
 
-The app does this on our own trainer, the only one we can speak for. Version 0.19.2 is installed there, and we have only just started to lift with it. The tool that installs it has only been tried on an emulator. **None of it is a safety system.** A program can't promise that a motor stops.
+The app does this on our own trainer, the only one we can speak for. Version 0.19.3 is installed there, and we have only just started to lift with 0.19. The tool that installs it has only been tried on an emulator. **None of it is a safety system.** A program can't promise that a motor stops.
 
 ## Rules we follow and ask you to follow
 
