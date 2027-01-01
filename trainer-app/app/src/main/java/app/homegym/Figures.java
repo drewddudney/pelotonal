@@ -112,6 +112,8 @@ final class Figures {
         Move poses(Pose... p){poses=new float[p.length][];for(int i=0;i<p.length;i++)poses[i]=p[i].v;return this;}
         /** Seconds there, wait, back, wait. */
         Move pace(float go,float wait,float back,float rest){this.go=new float[]{go,back};stay=new float[]{wait,rest};return this;}
+        /** Only there and back again, for a drawing made from one that changes sides. */
+        Move once(float go,float wait,float back,float rest){order=new int[]{0,1};via=new int[]{-1,-1};return pace(go,wait,back,rest);}
         /** The way from each pose to the next passes through these. */
         Move through(int... poses){via=poses;return this;}
         /** One side, then the other: 0 1 0 2. */
@@ -161,7 +163,7 @@ final class Figures {
     /** The same drawing with other things in the hands or another stance, for one movement only. */
     private static Move like(String figure,String movement) {
         Move m=ALL.get(figure).copy(movement);
-        ALL.put(figure+"/"+movement,m);
+        ALL.put(figure.split("/")[0]+"/"+movement,m);
         OWN.put(id(movement),m);
         return m;
     }
@@ -198,6 +200,7 @@ final class Figures {
         pull();
         legs();
         core();
+        more();
     }
 
     private static void press() {
@@ -408,6 +411,82 @@ final class Figures {
         add("hip-stretch").oneSide().view(20,9).legs(ANGLES,PLACE).arms(PLACE|OPEN,PLACE|OPEN).mat(-.62f,.72f).help(QUADS,GLUTES).pinNear(-.10f,.052f)
                 .poses(p.but().lean(2).hand(B,.42f,.62f,.05f).leg(N,-4,2,-89,0,-60),p.but().lean(-7,-3).hand(B,.47f,.63f,.05f).leg(N,-36,2,-89,0,-60)).pace(1.7f,1.1f,1.5f,.4f);
     }
+
+    /** Movements that differ from a drawing above only in what the hands hold, in the side that works or in the direction. */
+    private static void more() {
+        // lying and standing presses
+        Pose p=lying(.30f,BENCH).foot(B,.80f,.24f,10).elbow(B,.45f,-1,.55f);
+        Pose low=p.but().hand(B,-.05f,.70f,.29f);
+        like("lying-press","alternating-bench-press").tintOff(SHOULDERS).help(OBLIQUES)
+                .poses(low,low.but().hand(N,-.13f,1.145f,.17f),low.but().hand(F,-.13f,1.145f,.17f)).sides(1.05f,.2f,1.1f,.12f);
+        like("lying-press","single-arm-bench-press").gear(HANDLES,ONE).tintOff(SHOULDERS).help(OBLIQUES).oneSide()
+                .poses(p.but().hand(N,-.05f,.70f,.29f).hand(F,.18f,.66f,.12f),p.but().hand(N,-.13f,1.145f,.17f).hand(F,.18f,.66f,.12f));
+        like("lying-press","wide-grip-barbell-bench-press").gear(BAR,BOTH)
+                .poses(p.but().hand(B,-.05f,.71f,.36f),p.but().hand(B,-.13f,1.09f,.36f));
+        like("lying-press","close-grip-barbell-bench-press").gear(BAR,BOTH).main(TRICEPS).help(CHEST_)
+                .poses(p.but().hand(B,-.03f,.71f,.17f).elbow(B,.9f,-1,.1f),p.but().hand(B,-.13f,1.14f,.17f).elbow(B,.9f,-1,.1f));
+        like("lying-extension","handle-skull-crusher").gear(HANDLES,BOTH);
+        p=split().lean(8).elbow(B,-.5f,-.6f,.9f);
+        like("standing-press","standing-incline-press").trainer(BACK,1.0f,.30f,0).main(SHOULDERS).tintOff(ABS)
+                .poses(p.but().hand(B,.22f,1.22f,.27f),p.but().hand(B,.57f,1.58f,.13f));
+        like("standing-press","standing-decline-chest-press").trainer(BACK,1.0f,1.82f,-20).tintOff(SHOULDERS,ABS)
+                .poses(p.but().hand(B,.22f,1.18f,.27f),p.but().hand(B,.60f,.98f,.13f));
+        p=split().lean(8);
+        like("standing-fly","incline-chest-fly").trainer(BACK,1.0f,.30f,0)
+                .poses(p.but().arm(B,50,62,58,48),p.but().arm(B,112,3,116,-20));
+        like("standing-fly","decline-chest-fly").trainer(BACK,1.0f,1.82f,-20)
+                .poses(p.but().arm(B,88,78,92,62),p.but().arm(B,48,3,54,-20));
+
+        // overhead, standing and seated
+        Pose s=new Pose().hip(0,BENCH+.108f).lean(1).foot(B,.50f,.17f,10).elbow(B,.15f,-1,.35f);
+        low=s.but().hand(B,.13f,1.09f,.27f);
+        like("overhead-press","seated-alternating-overhead-press").tintOff(ABS).bench(0,.42f,false)
+                .poses(low,low.but().hand(N,.03f,1.61f,.17f),low.but().hand(F,.03f,1.61f,.17f)).sides(1.05f,.2f,1.1f,.12f);
+        like("overhead-press","seated-single-arm-overhead-press").gear(HANDLES,ONE).tintOff(ABS).help(OBLIQUES).bench(0,.42f,false).oneSide()
+                .poses(s.but().hand(N,.13f,1.09f,.27f).hand(F,.24f,.64f,.14f),s.but().hand(N,.03f,1.61f,.17f).hand(F,.24f,.64f,.14f));
+        like("overhead-press","barbell-seated-overhead-press").gear(BAR,BOTH).tintOff(ABS).bench(0,.42f,false)
+                .poses(s.but().hand(B,.17f,1.07f,.24f).elbow(B,.5f,-1,.3f),s.but().hand(B,.03f,1.595f,.24f).elbow(B,.5f,-1,.3f).head(8),
+                        s.but().hand(B,.15f,1.33f,.24f).elbow(B,.5f,-1,.3f).head(-6)).through(2,2);
+        p=stand().arm(B,4,7,10,5);
+        like("front-raise","barbell-front-raise").gear(BAR,BOTH).tintOff(CHEST_).help(ABS)
+                .poses(p.but().lean(3).arm(B,10,6,14,5),p.but().lean(0).arm(B,88,6,92,5)).once(1.25f,.3f,1.45f,.25f);
+
+        // pulls
+        p=new Pose().hip(-.20f,.80f).lean(56,2).head(-22).foot(B,.10f,.12f,6).elbow(B,-.6f,.8f,.35f);
+        like("bent-row","bent-over-row").gear(HANDLES,BOTH).grip(0,1,0).tintOff(HAMSTRINGS).help(ABS)
+                .poses(p.but().hand(B,.26f,.46f,.20f).reach(.02f,.02f),p.but().hand(B,.08f,.80f,.20f).reach(-.03f,-.03f));
+        p=stand().hip(-.03f,.885f).elbow(B,-.7f,-1,.3f);
+        like("standing-row","standing-single-arm-row").gear(HANDLES,ONE).help(OBLIQUES).oneSide()
+                .poses(p.but().lean(5).hand(N,.56f,1.18f,.14f).reach(.03f,0).elbow(F,-.7f,-1,.3f).hand(F,.10f,.90f,.26f),p.but().lean(0).hand(N,.15f,1.13f,.20f).reach(-.03f,0).elbow(F,-.7f,-1,.3f).hand(F,.10f,.90f,.26f));
+        like("pulldown","neutral-lat-pulldown").gear(HANDLES,BOTH).help(ABS);
+        like("pulldown","barbell-chinup").main(BICEPS).help(ABS);
+        like("straight-arm","handle-straight-arm-pulldown").gear(HANDLES,BOTH).tintOff(ABS).help(SHOULDERS);
+        like("shrug","shoulder-shrug").gear(HANDLES,BOTH).help(SHOULDERS);
+        like("curl","reverse-grip-barbell-biceps-curl").gear(BAR,BOTH).main(FOREARMS)
+                .poses(stand().arm(B,4,7,12,7),stand().arm(B,10,7,136,7));
+        like("curl","reverse-grip-biceps-curl").main(FOREARMS);
+        s=new Pose().hip(0,BENCH+.108f).lean(1).foot(B,.50f,.17f,10);
+        low=s.but().arm(B,-4,20,4,14);
+        like("curl","seated-biceps-curl").bench(0,.30f,false).poses(low,s.but().arm(B,6,16,140,8));
+        like("curl","seated-alternating-biceps-curl").bench(0,.30f,false)
+                .poses(low,low.but().arm(N,6,16,140,8),low.but().arm(F,6,16,140,8)).sides(1.05f,.2f,1.1f,.12f);
+
+        // legs with handles, and the same ones without the trainer
+        like("hinge","rdl").gear(HANDLES,BOTH).main(GLUTES);
+        like("deadlift","neutral-grip-deadlift").gear(HANDLES,BOTH).grip(1,0,0).tintOff(BACKM).help(ABS);
+        like("calf-raise","resisted-calf-raise").gear(HANDLES,BOTH);
+        like("single-leg-hinge","single-arm-single-leg-rdl").tintOff(ABS).help(OBLIQUES);
+        like("split-squat","suitcase-split-squat").gear(HANDLES,ONE).main(GLUTES).help(OBLIQUES);
+        free(like("split-squat","bodyweight-split-squat")).main(GLUTES).help(OBLIQUES);
+        free(like("split-squat/reverse-lunge","bodyweight-alternating-reverse-lunge"));
+        Move m=free(like("split-squat/reverse-lunge","bodyweight-reverse-lunge"));
+        m.poses=new float[][]{m.poses[0],m.poses[1],m.poses[3]};
+        m.once(1.25f,.15f,1.15f,.3f).through(2,2);
+        free(like("side-lunge","bodyweight-lateral-lunge")).main(QUADS).help(HAMSTRINGS);
+        free(like("single-leg-hinge","bodyweight-single-leg-rdl")).tintOff(ABS);
+    }
+    /** Without the trainer and with empty hands. */
+    private static Move free(Move m){return m.trainer(0,m.away,0,0).gear(NONE,BOTH);}
 
     private static void core() {
         Pose p=stand().foot(B,.08f,.15f,8).hip(-.02f,.89f).lean(3).elbow(B,-.4f,-1,.8f);

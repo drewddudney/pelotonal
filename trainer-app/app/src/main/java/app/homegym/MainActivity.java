@@ -24,12 +24,12 @@ import app.homegym.Model.Record;
 public final class MainActivity extends GymScreen {
     // Practice mode: samples that need no server.
     private static final Plan[] SAMPLES = {
-        new Plan("Push and Pull",new Move("Bench Press",4,10,20),new Move("Bar Bench Press",4,10,25),
+        new Plan("Push and Pull",new Move("Bench Press",4,10,20),new Move("Barbell Bench Press",4,10,25),
                 new Move("Standing Chest Press",4,10,20),new Move("Seated Row",4,10,25)),
         new Plan("Press and Curl",new Move("Bench Press",4,8,20),new Move("Triceps Pressdown",4,10,15),
                 new Move("Seated Row",4,10,20),new Move("Biceps Curl",4,8,12)),
         new Plan("Upper Body",new Move("Bench Press",2,8,20),new Move("Seated Row",2,8,25),new Move("Biceps Curl",1,10,12)),
-        new Plan("Lower Body",new Move("Goblet Squat",2,8,30),new Move("Bar Deadlift",2,6,40),new Move("Calf Raise",2,10,20)),
+        new Plan("Lower Body",new Move("Goblet Squat",2,8,30),new Move("Barbell Deadlift",2,6,40),new Move("Barbell Calf Raise",2,10,20)),
         new Plan("Three Minutes",new Move("Bench Press",1,3,20),new Move("Biceps Curl",1,3,12))
     };
     private static final int[] MINUTES={27,48,12,15,3};

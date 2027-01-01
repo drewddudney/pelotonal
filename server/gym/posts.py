@@ -41,7 +41,8 @@ NAMES = {
     'pallof-press': 'Pallof Press', 'high-chop': 'Standing Woodchopper', 'low-lift': 'Standing Lift', 'rotation': 'Middle Chop',
     'kneeling-crunch': 'Kneeling Cable Crunch', 'squat': 'Bodyweight Squat', 'plank': 'Pillar Bridge',
     'side-plank': 'Lateral Bridge', 'dead-bug': 'Dead Bug', 'bird-dog': 'Bird Dog', 'crunch': 'Crunch',
-    'mountain-climber': 'Mountain Climber', 'jumping-jack': 'Jumping Jack', 'cat-cow': 'Cat-Cow'}
+    'mountain-climber': 'Mountain Climber', 'jumping-jack': 'Jumping Jack', 'cat-cow': 'Cat-Cow',
+    'bodyweight-reverse-lunge': 'Reverse Lunge', 'bodyweight-glute-bridge': 'Glute Bridge'}
 # Swonal's words for the handles and the weight modes both programs have.
 HANDLES = {'Handles': 'HANDLES', 'StraightBar': 'BAR', 'Rope': 'ROPE', 'AnkleStraps': 'ANKLE_STRAPS'}
 MODES = {'eccentric': 'eccentric', 'chains': 'chains', 'spotter': 'spotter', 'burnout': 'burnout'}
@@ -278,9 +279,7 @@ def _finder(event, found, catalog):
             return ident
         ref = refs.get(ident) if isinstance(ident, str) else None
         said = spoken((ref or {}).get('name'))
-        # "Reverse Lunge" and "Glute Bridge" are other movements there, so our own names count only for our own posts.
-        hits = [own and ours.get(spoken((ref or {}).get('ownName'))), theirs.get(said),
-                said not in map(spoken, ('Reverse Lunge', 'Glute Bridge')) and ours.get(said)]
+        hits = [own and ours.get(spoken((ref or {}).get('ownName'))), theirs.get(said), ours.get(said)]
         hit = _same_equipment([each for each in hits if each], (ref or {}).get('accessory'), catalog)
         if not hit:
             missing.append(plain((ref or {}).get('name'), MOST_TITLE, 'one without a name'))

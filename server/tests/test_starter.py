@@ -62,13 +62,18 @@ class StarterTests(unittest.TestCase):
             by_name = {row['name']: row for row in rows}
             for row in source:
                 served = by_name[row['name']]
-                self.assertEqual(row['sides'] != 'none', served['onMachine'])
+                self.assertEqual(bool(row['accessory']), served['onMachine'])
                 self.assertEqual(row['seconds'] is None, served['countReps'])
-                self.assertEqual(row['sides'] == 'one', served['isTwoSided'])
+                self.assertEqual(row['sides'] in ('one', 'legs'), served['isTwoSided'])
                 self.assertEqual(row['sides'] == 'alt', served['isAlternating'])
                 info = served['onMachineInfo']
                 if info is None:
                     continue
+                self.assertEqual(row['sides'] in ('both', 'legs'), info['trainerArmsPulledAtSameTime'])
+                self.assertEqual(row['far'], not info['repStartsOnMin'])
+                # To the limit only where it is easy to stop, and never by the clock.
+                self.assertEqual(row['level'] == 1 and row['seconds'] is None, not info['dropSetsDisabled'])
+                self.assertEqual(info['dropSetsDisabled'], info['burnoutDisabled'])
                 # Whatever adds weight, or takes help away, is off for a movement nobody has tried on this machine.
                 self.assertEqual([True] * 5, [info[key] for key in (
                     'eccentricDisabled', 'chainsDisabled', 'smartFlexDisabled', 'isometricDisabled', 'isokineticDisabled')])

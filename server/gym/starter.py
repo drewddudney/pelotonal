@@ -22,9 +22,6 @@ SUPPORT = {'lying': 'Supine', 'prone': 'Prone', 'seated': 'Seated', 'split': 'St
 # Where the arms belong. The trainer's own detents: height 1 (floor) to 9 (top), angle 2 (down) to 6 (up).
 HEIGHT = {'low': ('Low', 1), 'mid': ('Middle', 5), 'high': ('High', 9)}
 ANGLE = {'down': ('Low', 2), 'flat': ('Middle', 4), 'up': ('High', 6)}
-# These begin with long cables: the first way of a repetition goes back toward the trainer.
-FAR_START = frozenset(('lying-fly', 'lying-extension', 'goblet-squat', 'front-squat', 'split-squat', 'side-lunge',
-                       'hinge', 'single-leg-hinge'))
 _PROGRAMS = uuid.UUID('b0c6a1de-52a7-4c0e-9d3f-6e1b7f2a9c84')
 WARM_UP = 'ActiveRecovery'          # the family word for stretches, which are never offered in place of an exercise
 
@@ -59,18 +56,18 @@ def _movement(source, order):
     main = sorted((name for name, much in source['muscles'].items() if much > 1 or strongest == 1),
                   key=lambda name: -source['muscles'][name])
     region, shown = REGIONS[source['region']]
-    machine, sides, counts = source['sides'] != 'none', source['sides'], source['seconds'] is None
+    machine, sides, counts = bool(source['accessory']), source['sides'], source['seconds'] is None
     family, title = (WARM_UP, 'Warm-Up') if strongest == 1 else (main[0], main[0])
     return _row(
         source['id'], source['name'], order, descriptionHow=source['how'], muscleGroups=main, onMachine=machine,
         onMachineInfo=_machine(source['id'], source['accessory'], height=source['height'], arm=source['arm'],
-                               together=sides == 'both', far=source['figure'] in FAR_START,
-                               to_failure=source['level'] == 1) if machine else None,
-        countReps=counts, isTwoSided=sides == 'one', isBilateral=sides != 'one', isAlternating=sides == 'alt',
+                               together=sides in ('both', 'legs'), far=source['far'],
+                               to_failure=source['level'] == 1 and counts) if machine else None,
+        countReps=counts, isTwoSided=sides in ('one', 'legs'), isBilateral=sides not in ('one', 'legs'), isAlternating=sides == 'alt',
         inFreeLift=machine, skillLevel=source['level'], family=family, familyDisplay=title, bodyRegion=region,
         bodyRegionDisplay=shown, pushPull=source['direction'].title(),
         baseOfSupport=SUPPORT.get(source['stance'], 'BasePosition'),
-        offMachineAccessories=[source['needs']] if source['needs'] else [])
+        offMachineAccessories=source['needs'].split(', ') if source['needs'] else [])
 
 
 def _read(name):

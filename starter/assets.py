@@ -19,14 +19,14 @@ def muscles(rows):
 
 
 def figures(rows):
-    return {'version': 1, 'figures': {m['id']: m['figure'] for m in rows}}
+    return {'version': 1, 'figures': {m['id']: m['figure'] for m in rows if m['figure']}}
 
 
 def main():
     rows = json.loads((HERE / 'movements.json').read_text(encoding='utf-8'))['movements']
     for name, value in (('muscles.json', muscles(rows)), ('figures.json', figures(rows))):
         (TO / name).write_text(json.dumps(value, separators=(',', ':')) + '\n', encoding='utf-8')
-        print(name, len(rows), 'movements')
+        print(name, len(value.get('perRep') or value['figures']), 'of', len(rows), 'movements')
 
 
 if __name__ == '__main__':

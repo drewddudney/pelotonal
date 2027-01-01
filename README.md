@@ -29,7 +29,7 @@ Take only what you have. The trainer and the bike each work on their own, and bo
 <p align="center"><img src="docs/pictures/lift.webp" width="100%" alt="Four pages of the trainer app: today's workout with your strength score and best lifts, a set with lights that follow the music, a set of a partner, and the rest after it"></p>
 
 - **Today first:** the next workout of your program, and how much stronger your best lifts got this week or this month, in percent.
-- **Your workouts:** free lift, workouts you build yourself, eight short ones, three programs of four weeks and 63 movements with drawings of our own.
+- **Your workouts:** free lift, workouts you build yourself, eight short ones, three programs of four weeks and 353 movements, 96 of them with moving drawings of our own.
 - **A ghost of last time** to race against, weight modes, a rep counter and a rest timer.
 - **Two people** take turns on one machine, each with their own weights and history. Add or remove someone in the middle of a workout.
 - **Your heart rate** from an Apple Watch or a Bluetooth strap.

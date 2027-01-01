@@ -21,7 +21,7 @@ Run all commands from the top folder of this repository.
   `python3 server/manage_gym.py --data ~/pelotonal-data trainer YOUR_SERIAL`
 - `--trainer-only`: no access for phones. That can come later, see step 5.
 
-Everybody begins with the same 63 movements, eight short workouts and three programs, and with no weights: see
+Everybody begins with the same 353 movements, eight short workouts and three programs, and with no weights: see
 [MOVEMENTS.md](MOVEMENTS.md).
 
 ## 2. Start it

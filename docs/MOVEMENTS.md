@@ -1,6 +1,6 @@
 # Movements, starter workouts and programs
 
-Every new household begins with 63 movements, eight short workouts and three programs. The lists are in `starter/`, in words. The
+Every new household begins with 353 movements, eight short workouts and three programs. The lists are in `starter/`, in words. The
 server turns the words into the numbers the trainer and the app work with (`server/gym/starter.py`).
 
 ## How weight behaves in these movements
@@ -16,11 +16,11 @@ value was taken. The dial on the trainer always has the last word.
 | Speed limit and hold modes | off for every movement | They need a tested range of motion |
 | Weight that changes along the way | off | The same reason |
 | Spotter | allowed | It only takes weight away when you slow down |
-| Burnout and drop sets | only for movements of level 1 | They only take weight away, but they take you to your limit. That belongs in movements that are easy to stop |
+| Burnout and drop sets | only for counted movements of level 1 | They only take weight away, but they take you to your limit. That belongs in movements that are easy to stop |
 | Weight goes off by itself | always on | No movement turns this off |
-| Both cables together or one at a time | from the column "sides" | With one side at a time the app counts and saves each side |
-| Where a repetition begins | near the trainer. For squats, hinges, lunges, lying flies and lying triceps extensions it begins with long cables | This tells the counter which way is the first half. It never turns weight on or off |
-| Counting | off for movements by time and without a cable | There is nothing to count |
+| Both cables together or one at a time | from the column "sides" | With one side at a time the app counts and saves each side. "legs" is both cables with one leg after the other |
+| Where a repetition begins | near the trainer. With the word "far" it begins with long cables: most squats, hinges and lunges, lying flies, pullovers and lying triceps extensions | This tells the counter which way is the first half. It never turns weight on or off |
+| Counting | off for movements by time, with or without a cable | There is nothing to count |
 
 Want eccentric or chains for a movement you know well? Change `_machine` in `server/gym/starter.py` for your own server.
 Please don't send that as a change for everybody.
@@ -47,11 +47,12 @@ Add one line to the table in `starter/build.py`. The columns are explained at it
 
 Restart the server, and everybody has it. For the muscles and the drawing, build the app again.
 
-- Write the name and the text yourself. Don't take them from an app, a website or a video.
+- Use the name people know the exercise by. Write the text yourself. Don't take it from an app, a website or a video.
 - The first column is the key. The id is made from it, so never change the key of a movement somebody has used: their
   history would no longer find it. The name can change at any time.
 - `level` 1 also allows burnout and drop sets. When you aren't sure, take 2.
-- Look at the drawings that exist (the column "figure") before you ask for a new one.
+- Look at the drawings that exist (the column "figure") before you ask for a new one. Leave the column empty when none shows
+  this movement: 257 have none yet, and the app lights up their muscles on a body instead. A wrong drawing is worse than none.
 
 ## Starter workouts
 

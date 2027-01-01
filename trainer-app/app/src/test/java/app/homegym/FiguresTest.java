@@ -13,13 +13,19 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
-/** The moving drawings: one for every movement, with a body that keeps its shape and stays on the floor. */
+/** The moving drawings: the right one or none for every movement, with a body that keeps its shape and stays on the floor. */
 public class FiguresTest {
     /** In the order of the numbers in Figures. */
     private static final List<String> MUSCLES=Arrays.asList("Back","Forearms","Shoulders","Triceps","Chest","Biceps","Abs","Obliques","Quads","Glutes","Hamstrings","Calves");
     private static final int STEPS=90;
 
+    /** Those with a drawing. */
     private static JSONArray movements() throws Exception {
+        JSONArray all=list(),drawn=new JSONArray();
+        for(int i=0;i<all.length();i++)if(!all.getJSONObject(i).getString("figure").isEmpty())drawn.put(all.getJSONObject(i));
+        return drawn;
+    }
+    private static JSONArray list() throws Exception {
         for(File at=new File("").getAbsoluteFile();at!=null;at=at.getParentFile()) {
             File list=new File(at,"starter/movements.json");
             if(list.isFile())return new JSONObject(new String(Files.readAllBytes(list.toPath()),StandardCharsets.UTF_8)).getJSONArray("movements");
@@ -28,7 +34,7 @@ public class FiguresTest {
     }
     private static Figures.Move of(JSONObject m) throws Exception {return Figures.get(m.getString("figure"),m.getString("id"));}
 
-    @Test public void everyMovementHasItsDrawing() throws Exception {
+    @Test public void everyNamedDrawingIsThere() throws Exception {
         JSONArray all=movements();
         Set<Figures.Move> used=new HashSet<>();
         for(int i=0;i<all.length();i++) {
@@ -38,6 +44,7 @@ public class FiguresTest {
             assertNotNull(key,of(m));
             used.add(of(m));
         }
+        assertTrue(all.length()+" drawn",all.length()>63);
         for(String key:Figures.keys())assertTrue(key+" belongs to no movement",used.contains(Figures.get(key)));
     }
     @Test public void unknownOnesHaveNone() {

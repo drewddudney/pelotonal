@@ -466,14 +466,14 @@ class WorkoutTests(FriendsTest):
             {'blockType': 'STRAIGHT_SET', 'restSeconds': 60, 'items': [item('Barbell Deadlift', 3, 5), item('Pillar Bridge', 2, 0, targetSeconds=40)]},
             {'blockType': 'CIRCUIT', 'restSeconds': 0, 'items': [item('Single-Arm Bent Over Row', 3, 10), item('Single-Arm Bent Over Row', 3, 10)]},
         ], ['Standing Chest Press', 'Seated Cable Row', 'Barbell Deadlift', 'Pillar Bridge', 'Single-Arm Bent Over Row'])
-        self.assertEqual([(2, [('Standing Chest Press', 8, 0), ('Seated Row', 8, 45)]), (3, [('Bar Deadlift', 5, 60)]), (2, [('Plank', -40, 60)]),
-                          (3, [('Single-Arm Row', 10, 0)])], self.adopted(event))
+        self.assertEqual([(2, [('Standing Chest Press', 8, 0), ('Seated Row', 8, 45)]), (3, [('Barbell Deadlift', 5, 60)]), (2, [('Plank', -40, 60)]),
+                          (3, [('Single-Arm Bent Over Row', 10, 0)])], self.adopted(event))
 
     def test_a_movement_that_is_not_here_refuses_the_whole_workout(self):
         item = {'sets': 2, 'targetReps': 8, 'mode': 'standard'}
-        event = self.shared([{'blockType': 'SUPERSET', 'items': [{**item, 'exerciseId': name} for name in ('Bench Press', 'Turkish Swing', 'Reverse Lunge')]}],
-                            ['Bench Press', 'Turkish Swing', 'Reverse Lunge'])
-        with self.assertRaisesRegex(ValueError, r'^This workout needs movements you do not have: Turkish Swing, Reverse Lunge$'):
+        event = self.shared([{'blockType': 'SUPERSET', 'items': [{**item, 'exerciseId': name} for name in ('Bench Press', 'Turkish Swing', 'Moon Walk')]}],
+                            ['Bench Press', 'Turkish Swing', 'Moon Walk'])
+        with self.assertRaisesRegex(ValueError, r'^This workout needs movements you do not have: Turkish Swing, Moon Walk$'):
             self.adopted(event)
         for broken in ('x', [1], [{'items': 5}], [{'items': [{}]}], []):
             with self.subTest(broken), self.assertRaises(ValueError):
