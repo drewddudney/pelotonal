@@ -29,6 +29,9 @@ import sys
 import time
 import uuid
 
+if sys.version_info < (3, 11):
+    raise SystemExit('This needs Python 3.11 or newer, and here it is %d.%d. Get one from https://www.python.org/downloads/' % sys.version_info[:2])
+
 import release
 from release import PACKAGE, need
 

@@ -13,11 +13,20 @@ struct ProfilePickerView: View {
     @State private var editing: Bool
     @State private var there = false
     @State private var visiting = false
+    /// The way to a gym somebody scanned: in the Camera app, then it waits for Connect, or here.
+    @Binding private var link: GymLink?
+    @State private var joining: UUID?
+    @State private var failure: Error?
+    /// The one this page read itself: whoever points the camera here wants in.
+    @State private var scannedHere: GymLink?
+    @State private var wrongCode = false
+    @StateObject private var camera = CameraAccess()
 
     /// `connecting` opens the way to a gym at once.
-    init(gym: HomeGymStore, connecting: Bool = false, pick: @escaping (Rider) -> Void, cancel: (() -> Void)?, openTime: (() -> Void)?) {
+    init(gym: HomeGymStore, connecting: Bool = false, link: Binding<GymLink?> = .constant(nil), pick: @escaping (Rider) -> Void, cancel: (() -> Void)?, openTime: (() -> Void)?) {
         self.gym = gym; self.pick = pick; self.cancel = cancel; self.openTime = openTime
-        _editing = State(initialValue: connecting || Demo.flag("-demoSetup"))
+        _link = link
+        _editing = State(initialValue: connecting || link.wrappedValue != nil || Demo.flag("-demoSetup"))
     }
 
     private var isNew: Bool { gym.server.isEmpty && !editing }
@@ -45,11 +54,18 @@ struct ProfilePickerView: View {
                     if let cancel {
                         ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: cancel) }
                     } else if editing {
-                        ToolbarItem(placement: .cancellationAction) { Button("Back") { editing = false } }
+                        ToolbarItem(placement: .cancellationAction) { Button("Back") { link = nil; editing = false } }
                     }
                 }
                 .tint(Theme.text)
         }
+        .onChange(of: link) { _, new in
+            failure = nil
+            joining = new != nil && new == scannedHere ? UUID() : nil
+            scannedHere = nil
+            if new != nil { editing = true }
+        }
+        .task(id: joining) { if joining != nil { await join() } }
     }
 
     // MARK: Who
@@ -221,19 +237,84 @@ struct ProfilePickerView: View {
         ScrollView {
             VStack(spacing: 30) {
                 VStack(spacing: 8) {
-                    Image("Mark").resizable().scaledToFit().frame(height: 108).accessibilityHidden(true)
+                    Image("Mark").resizable().scaledToFit().frame(height: link == nil && camera.state != .unavailable ? 64 : 108).accessibilityHidden(true)
                     Text("Connect Your Gym").font(.largeTitle.bold()).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
-                    Text("Your gym’s own page shows the address. If your gym uses a private network, connect to it first.")
-                        .font(.subheadline).foregroundStyle(Theme.secondary)
+                    if let link {
+                        Text(link.address.url.absoluteString.replacingOccurrences(of: "https://", with: ""))
+                            .font(.title3).foregroundStyle(Theme.secondary)
+                    } else {
+                        Text(camera.state == .unavailable ? "Your gym’s own page shows the address. If your gym uses a private network, connect to it first."
+                             : "Scan the code on your gym’s page. You get it there with Add a Phone.")
+                            .font(.subheadline).foregroundStyle(Theme.secondary)
+                    }
                 }
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                ServerConnection(gym: gym) { editing = false }
+                if let link { confirm(link) } else { scanOrType }
             }
             .padding(.horizontal, Gym.margin).padding(.top, 12).padding(.bottom, 32)
             .frame(maxWidth: 540).frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    @ViewBuilder private var scanOrType: some View {
+        VStack(spacing: 12) {
+            QRViewfinder(camera: camera, onCode: scanned)
+            if wrongCode { Text("That code isn’t from a gym’s page.").font(.subheadline).foregroundStyle(Theme.red) }
+        }
+        .task { await camera.check() }
+        VStack(alignment: .leading, spacing: 18) {
+            if camera.state != .unavailable { Gym.SectionHeader(title: "Or Type It") }
+            ServerConnection(gym: gym) { editing = false }
+        }
+    }
+
+    /// The gym of a code: connecting, or why not. One from outside the app waits here until somebody taps Connect.
+    private func confirm(_ link: GymLink) -> some View {
+        VStack(spacing: 12) {
+            if let failure {
+                Label(failure.localizedDescription, systemImage: "exclamationmark.circle")
+                    .font(.subheadline).foregroundStyle(Theme.red).fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
+                if (failure as? HomeGymError)?.needsTailscale == true, link.address.url.host?.hasSuffix(".ts.net") == true {
+                    Button { Tailscale.open() } label: { Text("Open Tailscale").frame(maxWidth: .infinity) }.buttonStyle(.pill)
+                }
+            }
+            Button { joining = UUID() } label: {
+                HStack(spacing: 8) {
+                    if joining != nil { ProgressView().tint(Theme.onAccent).controlSize(.small) }
+                    Text(joining != nil ? "Connecting…" : failure == nil ? "Connect" : "Try Again")
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.filledPill).disabled(joining != nil)
+            Button { self.link = nil } label: { Text("Use Another Code").frame(maxWidth: .infinity) }.buttonStyle(.pill).disabled(joining != nil)
+        }
+    }
+
+    private func scanned(_ text: String) {
+        guard link == nil else { return }
+        guard let found = GymLink(text) else { wrongCode = true; return }
+        wrongCode = false
+        scannedHere = found
+        link = found
+    }
+
+    private func join() async {
+        guard let link else { return }
+        failure = nil
+        do {
+            try await gym.connect(to: link.address.url.absoluteString, useToken: true, secret: link.key)
+            guard !Task.isCancelled else { return }
+            self.link = nil
+            editing = false
+            // The key was made for somebody: no need to ask who this is.
+            if let directory, let owner = directory.rider(id: directory.suggestedID) { pick(owner) }
+        } catch {
+            guard !Task.isCancelled else { return }
+            failure = error
+            joining = nil
+        }
     }
 }
 

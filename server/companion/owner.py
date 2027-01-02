@@ -8,7 +8,7 @@ from my_gym.tables import note
 
 from .companion_api import ApiError
 from .household import text
-from .installation import https_address
+from .installation import https_address, phone_code
 
 
 def answer(home, method, body):
@@ -78,7 +78,7 @@ def apply(home, request):
             raise ValueError('Enter the Tailscale login')
         token = home.grant(request['owner'], read=_people(request, 'read'), write=_people(request, 'write'),
                            read_only=_flag(request, 'readOnly'), label=request.get('label'), login=login, whole_home=_flag(request, 'wholeHome'))
-        return {'token': token} if token else {}
+        return {'token': token, 'scan': phone_code(home.network['url'], token)} if token else {}
     elif action == 'permissions':
         home.permissions(request['id'], read=_people(request, 'read'), write=_people(request, 'write'),
                          whole_home=_flag(request, 'wholeHome') if 'wholeHome' in request else None)

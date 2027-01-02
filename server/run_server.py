@@ -6,6 +6,8 @@
 The trainer's port stays on this computer and has no password: never put it on the internet. When phone access is
 installed, a second service with its own keys starts beside it.
 """
+import needs  # noqa: F401 - first: it stops an old Python with words instead of a traceback
+
 import argparse
 import contextlib
 import os
@@ -47,8 +49,6 @@ def phone_access(data, dashboard, read_only):
 
 
 def main():
-    if sys.version_info < (3, 11):
-        raise SystemExit('Python 3.11 or newer is needed.')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--version', action='version', version='Pelotonal server ' + VERSION)
     parser.add_argument('--data', required=True, type=Path, help='the private folder of the household')

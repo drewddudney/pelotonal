@@ -3,7 +3,7 @@
 The server keeps the people, the workouts, the history and the suggested weights of one household. It runs on a computer
 in your home: a Mac, a Linux computer or a Raspberry Pi. Ours is a Raspberry Pi 5 with Debian 12, and it was tried on a Mac and on
 Ubuntu 24.04 (64-bit ARM). The tunnel steps below are written from the manuals and not tried. It needs Python 3.11 or newer and
-nothing else. The trainer app also works while the server is off; it sends its workouts later.
+nothing else; the Python that comes with a Mac is too old. The trainer app also works while the server is off; it sends its workouts later.
 
 Run all commands from the top folder of this repository.
 
@@ -80,9 +80,10 @@ Nothing on the trainer needs this. It's for the [iPhone app](../phone/README.md)
 a second service with its own port, where every device needs a key. If you want to write an app of your own, the interface is
 described in [server/companion/README.md](../server/companion/README.md).
 
-    python3 server/setup_server.py --data ~/pelotonal-data --upgrade --tailscale
+    python3 server/manage_gym.py --data ~/pelotonal-data network --tailscale
 
-Do this while the server is stopped. Choose one way to reach it, always with HTTPS:
+Then start the server again. Made your household with `--trainer-only`? Then stop the server and run this once instead:
+`python3 server/setup_server.py --data ~/pelotonal-data --upgrade --tailscale`. Choose one way to reach it, always with HTTPS:
 
 | Option | For |
 | --- | --- |
@@ -91,7 +92,7 @@ Do this while the server is stopped. Choose one way to reach it, always with HTT
 | `--url ... --bind ... --cert ... --key ...` | HTTPS straight from this server on a private address, with your own certificate |
 | none of them | Only programs on this computer |
 
-You can change it later with `manage_gym.py ... network` and one of the first three.
+You can change it later in the same way, with one of the first three.
 
 **Open the page of your home.** One page shows who trained this week, the machines and the race, and it is where you change things. This
 prints a link that works once, on this computer only:
@@ -101,7 +102,10 @@ prints a link that works once, on this computer only:
 On a computer without a screen, add `--port 8790` and open the link on your own computer through
 `ssh -L 127.0.0.1:8790:127.0.0.1:8790 you@your-server`.
 
-There you add and rename people, make a key for a phone, choose whose workouts it may see or change, and take a key back when a phone
+**A phone** gets in with a code: *Phones*, *Add a Phone*, and scan it in the app under *Connect Your Gym*. The code holds the address and a key for
+this phone, so show it to nobody else. Without a screen, `manage_gym.py ... phone Alex` prints the same code in the terminal.
+
+There you also add and rename people, change whose workouts a phone may see or change, and take its key back when a phone
 gets lost. Taking it back can't delete what is already on that phone. You also choose who gets the two places for watches on each
 machine.
 

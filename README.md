@@ -89,7 +89,7 @@ weight. [docs/COACH.md](docs/COACH.md)
 
 The weight or your heart rate fills the screen. Swipe one way for pause, skip and end, the other way for music. It works on the trainer and on the bike. The Watch talks to the machines directly and needs neither the phone nor the server.
 
-There is no App Store version. You build the iPhone and Watch apps yourself with Xcode; a free Apple account is enough.
+There is no App Store version. You build the iPhone and Watch apps yourself with Xcode, on a Mac.
 
 ## Look around first
 
@@ -99,28 +99,65 @@ There is no App Store version. You build the iPhone and Watch apps yourself with
 
 ## Set it up
 
-| | Runs on |
-| --- | --- |
-| [**Trainer app**](trainer-app/) | The first Tonal ("Tonal 1"), with root |
-| [**Bike app**](bike/app/) | Peloton Bike+ |
-| [**iPhone and Watch app**](phone/) | iOS 17 and watchOS 10 or newer |
-| [**Server**](server/) | A Mac, a Linux computer or a Raspberry Pi |
+**What do you have?** Each one works without the others.
 
-1. **Get the code and make your household.** Python 3.11 or newer, nothing else to install:
+| | What it takes | Begin with |
+| --- | --- | --- |
+| **iPhone and Apple Watch** | The server. A Mac with Xcode, because there is no App Store version | [The server](#the-server), then [your phone](#your-iphone-and-watch) |
+| **Peloton Bike+** | A computer with `adb` and a cable, once. No root and no server. Not the first Peloton Bike | [Your bike](#your-bike) |
+| **The first Tonal ("Tonal 1")** | **Root on the Tonal, which this project doesn't explain how to get,** the server, a computer with `adb`, and a second person for the first tests. Not a Tonal 2 | [Your Tonal](#your-tonal) |
 
-       git clone https://github.com/drewddudney/pelotonal.git && cd pelotonal
-       python3 server/setup_server.py --data ~/pelotonal-data --time-zone Europe/London --person Alex --person Sam
-       python3 server/run_server.py --data ~/pelotonal-data
+No root on your Tonal? Then the trainer app is not for you, and nothing else here needs it.
 
-   All about the server, starting it by itself and backups: [docs/HOUSEHOLD.md](docs/HOUSEHOLD.md).
-2. **The trainer**, only if you are used to `adb` and root. A tool on your computer fetches the newest release and puts it on the trainer. The app starts **read-only**, and
-   each step towards real weight has to be proven before the next one opens: [docs/TRAINER.md](docs/TRAINER.md).
-3. **The bike.** [Download the app](https://github.com/drewddudney/pelotonal/releases?q=bike) or build it, and install it with `adb`. No root: [bike/app/README.md](bike/app/README.md).
-4. **Phones and the bike's connection to the server.** One command opens the page of your home, where you make a key for each phone and a code for the bike:
-   [step 5 of docs/HOUSEHOLD.md](docs/HOUSEHOLD.md#5-phones-and-bikes-optional). Then build the [iPhone app](phone/README.md).
-5. **Watches.** The [Watch app](phone/README.md) comes with the iPhone app.
-6. **An AI coach**, if you like, with a model of your choice: at home, Claude, or any other. It plans, comments and answers on the phone: [docs/COACH.md](docs/COACH.md).
-7. **Music**, if you like: with a small Linux computer the trainer shows up as an AirPlay speaker, with lights and lyrics that follow the song: [extras/airplay](extras/airplay/README.md).
+### The server
+
+It runs on a Mac, a Linux computer or a Raspberry Pi that stays on, with Python 3.11 or newer and nothing else. `python3 --version` says which one you have; the
+one that comes with a Mac is too old, so get a newer one from [python.org](https://www.python.org/downloads/).
+
+    git clone https://github.com/drewddudney/pelotonal.git && cd pelotonal
+    python3 server/setup_server.py --data ~/pelotonal-data --time-zone Europe/London --person Alex --person Sam
+    python3 server/run_server.py --data ~/pelotonal-data
+
+Use your own time zone and names. Starting it by itself, backups and everything else: [docs/HOUSEHOLD.md](docs/HOUSEHOLD.md).
+
+### Your iPhone and Watch
+
+1. **Give the server an address.** The easiest is [Tailscale](https://tailscale.com), a private network: sign in on the server's computer and on the iPhone. Then, on
+   the server, run this and start the server again. [Ways without Tailscale](docs/HOUSEHOLD.md#5-phones-and-bikes-optional).
+
+       python3 server/manage_gym.py --data ~/pelotonal-data network --tailscale
+
+2. **Build the app** with Xcode and put it on your iPhone: [phone/README.md](phone/README.md#put-it-on-your-own-iphone). The Watch app comes with it. We use a paid Apple
+   account. A free one should do, but nobody has tried it, and the app then stops every 7 days until you press Run again.
+3. **Scan the code.** This prints a link to the page of your home. There choose **Phones**, **Add a Phone**, and point the app's camera at the code:
+
+       python3 server/manage_gym.py --data ~/pelotonal-data dashboard
+
+4. **The Watch:** open Pelotonal on it once and allow Health and Bluetooth. Then choose whose Watch each machine knows:
+   [phone/README.md](phone/README.md#the-watch).
+
+### Your bike
+
+1. Read [Safety](bike/app/README.md#safety). Then download the newest **bike app** from [Releases](https://github.com/drewddudney/pelotonal/releases?q=bike) and install it
+   with `adb`: [bike/app/README.md](bike/app/README.md#put-it-on-the-bike).
+2. Make a profile on the bike and ride. That's all it needs.
+3. With a server: [open a door for the bike](docs/HOUSEHOLD.md#5-phones-and-bikes-optional), then choose **Add Machine** on the page of your home and type its code on the bike.
+
+### Your Tonal
+
+1. **Check first that yours fits:** [What you need](docs/TRAINER.md#what-you-need) in docs/TRAINER.md. It has to be a first Tonal with root, with the same motor service and
+   firmware as ours. Read [SAFETY.md](SAFETY.md).
+2. Tell [the server](#the-server) which Tonal it is, while the server is stopped. Without this no workout is saved there:
+
+       python3 server/manage_gym.py --data ~/pelotonal-data trainer "$(adb shell getprop ro.serialno | tr -d '\r')"
+
+3. Follow [docs/TRAINER.md](docs/TRAINER.md). A tool on your computer fetches the newest release and puts it on the Tonal. The app starts **read-only**, and each step
+   towards real weight has to be proven before the next one opens. The tool has only been tried on an emulator.
+
+### If you like
+
+- **An AI coach,** with a model of your choice: at home, Claude, or any other. It plans, comments and answers on the phone: [docs/COACH.md](docs/COACH.md).
+- **Music:** with a small Linux computer the trainer shows up as an AirPlay speaker, with lights and lyrics that follow the song: [extras/airplay](extras/airplay/README.md).
 
 ## How it fits together
 

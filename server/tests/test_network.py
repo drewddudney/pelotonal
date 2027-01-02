@@ -2,6 +2,8 @@
 from argparse import ArgumentParser
 from email.message import Message
 import os
+import shlex
+import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -13,6 +15,36 @@ from companion import installation, service
 from companion.companion_api import ApiError, Companion
 from companion.household import local_household
 from test_household import Home
+import needs
+
+
+class PhoneLinkTests(unittest.TestCase):
+    token = 'hgc_' + 'aZ9_-' * 8 + 'abc'
+
+    def test_what_a_phone_scans(self):
+        # The same text as in phone/Core/Tests/RideCoreTests/GymLinkTests.swift.
+        self.assertEqual('homegym://connect/gym.example.ts.net:8443#' + self.token,
+                         installation.phone_link('https://gym.example.ts.net:8443', self.token))
+        rows = installation.phone_code('https://gym.example.ts.net:8443', self.token)
+        self.assertEqual({len(rows)}, set(map(len, rows)))
+        self.assertIsNone(installation.phone_code(None, self.token))
+        self.assertIsNone(installation.phone_code('https://gym.example.org/' + 'a' * 120, self.token))
+
+    def test_a_home_with_phone_access_says_how_to_get_an_address(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home = Home(folder)
+            home.setup()
+            before = {path: path.read_bytes() for path in home.data.rglob('*.json')}
+            done = subprocess.run(home.command('setup_server.py', '--upgrade', '--tailscale'), capture_output=True, text=True, timeout=25)
+            self.assertNotEqual(0, done.returncode)
+            self.assertIn('manage_gym.py --data %s network --tailscale' % shlex.quote(str(home.data.resolve())), done.stderr)
+            self.assertEqual(before, {path: path.read_bytes() for path in home.data.rglob('*.json')})
+
+    def test_an_old_python_is_told_what_to_do(self):
+        self.assertIsNone(needs.wanted((3, 11, 0), 'darwin'))
+        for version in ((3, 9, 6), (3, 10, 1)):
+            self.assertIn('python.org', needs.wanted(version, 'darwin'))
+            self.assertIn('python3.11', needs.wanted(version, 'linux'))
 
 
 class NetworkTests(unittest.TestCase):

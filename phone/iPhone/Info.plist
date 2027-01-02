@@ -47,7 +47,7 @@
 		<string>_ridearcade._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan the pairing code on the bike’s screen, or a friend’s code. Nothing is recorded or saved.</string>
+	<string>Scan the code of your gym’s page or of the bike, or a friend’s code. Nothing is recorded or saved.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Show your workouts, rings and steps on Home for this profile on this iPhone. Check for workouts your watch already recorded, so Tonal lifts and bike rides aren't saved twice, count your active calories for the household's monthly race (only the month's total is shared, with the other phone and the bike), read your step count so walking earns app time, and read the rides and lifts you track so they earn app time too.</string>
 	<key>NSHealthUpdateUsageDescription</key>
