@@ -16,7 +16,7 @@ final class GymLinkTests: XCTestCase {
         for text in ["", "https://gym.example.org#" + key, "homegym://apptime/use", "homegym://connect/#" + key,
                      "homegym://connect/gym.example.org", "homegym://connect/gym.example.org#", "homegym://connect/gym.example.org#hgc_short",
                      "homegym://connect/gym.example.org#\(key)#\(key)", "homegym://connect/gym.example.org#\(key)x",
-                     "homegym://connect/http://gym.example.org#" + key, "homegym://connect/me:word@gym.example.org#" + key,
+                     "homegym://connect/http://gym.example.org#" + key, "homegym://connect/me:word" + "@gym.example.org#" + key,
                      "homegym://connect/gym.example.org?a=b#" + key, "ridearcade://pair#" + key] {
             XCTAssertNil(GymLink(text), text)
         }

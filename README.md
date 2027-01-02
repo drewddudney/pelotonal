@@ -105,9 +105,9 @@ There is no App Store version. You build the iPhone and Watch apps yourself with
 | --- | --- | --- |
 | **iPhone and Apple Watch** | The server. A Mac with Xcode, because there is no App Store version | [The server](#the-server), then [your phone](#your-iphone-and-watch) |
 | **Peloton Bike+** | A computer with `adb` and a cable, once. No root and no server. Not the first Peloton Bike | [Your bike](#your-bike) |
-| **The first Tonal ("Tonal 1")** | **Root on the Tonal, which this project doesn't explain how to get,** the server, a computer with `adb`, and a second person for the first tests. Not a Tonal 2 | [Your Tonal](#your-tonal) |
+| **The first Tonal ("Tonal 1")** | **Root on the Tonal:** you open it, connect a cable and change its startup software. Also the server, a computer with `adb`, and a second person for the first tests. Not a Tonal 2 | [Root your Tonal](#root-your-tonal), then [your Tonal](#your-tonal) |
 
-No root on your Tonal? Then the trainer app is not for you, and nothing else here needs it.
+Only the trainer app needs root. Nothing else here does.
 
 ### The server
 
@@ -142,6 +142,50 @@ Use your own time zone and names. Starting it by itself, backups and everything 
    with `adb`: [bike/app/README.md](bike/app/README.md#put-it-on-the-bike).
 2. Make a profile on the bike and ride. That's all it needs.
 3. With a server: [open a door for the bike](docs/HOUSEHOLD.md#5-phones-and-bikes-optional), then choose **Add Machine** on the page of your home and type its code on the bike.
+
+### Root your Tonal
+
+Root means full access to the Android computer inside the Tonal. Other people worked out how to get it and share it as open source. We link to their work and
+**have not tried these steps ourselves**.
+
+> [!WARNING]
+> **Your Tonal may turn out not to fit, and you can only see that after the work.** Our app accepts one motor board, `500-0102` with firmware `5.2.18.0`. The guide below
+> reports `500-0104`, which our app refuses. We know of no way to read the number before `adb` works.
+>
+> There is high voltage inside, and the arms can move when the power comes on. A mistake can leave the Tonal unable to start. It can also cost you the warranty, and Tonal may
+> block your account or the machine. Only do this on a Tonal you own, and look up whether it is allowed where you live.
+
+| Project | What it is for |
+| --- | --- |
+| [Rooting guide of swonal-ui](https://github.com/brombomb/swonal-ui/blob/main/RUNBOOK-Tonal%20V1%20Rooting%20%26%20On-Device%20Setup%20Guide.md) | **Follow this one.** Every step with pictures, for Linux and Mac |
+| [tonal-freedom](https://github.com/sedwardsnowden-hub/tonal-freedom) | The shorter guide it builds on, after work by [voided404](https://github.com/voided404/MagiskScripts). For Linux |
+| [mtkclient](https://github.com/bkerler/mtkclient) | Reads and writes the Tonal's storage over the cable |
+| [Magisk](https://github.com/topjohnwu/Magisk) | Gives the root access. The guide needs version 27.0 |
+
+You need a Linux computer or a Mac, a spare Android phone or tablet for step 3, a micro-USB cable that carries data, a security Torx screwdriver, and about 30 GB of free space
+in two places. Plan several hours. This is the way through the guide; the commands are there:
+
+1. **Open it with the power off and the plug out.** Touch only the Android board on the inside of the door. Connect the cable, lead it out and close the door again before
+   the power comes back.
+2. **Copy everything that is on it,** which takes about three hours. Check the copy and keep a second one somewhere else. It is your way back. Don't go on without it.
+3. **Change a copy of `boot.bin`,** never the original. Take the guide's **Option B**: it keeps the Tonal closed to computers it doesn't know. The script of tonal-freedom
+   by itself turns that check off, and then anybody on your Wi-Fi could get in once `adb` works over Wi-Fi.
+4. **Write it to the Tonal** and start it. If it doesn't start, write your original `boot.bin` back.
+5. **Finish Magisk.** Open it on the Tonal and say OK to "Requires Additional Setup". Without that our helper doesn't start with the Tonal.
+6. **Switch off the maker's updates,** as in the guide's Phase 2. An update can take root away again.
+7. **Stop before Phase 3.** It installs another app with its own motor program. Ours needs the motor service that came with the Tonal, and the two must not run together.
+
+Then check it from your computer:
+
+    adb shell "su -c id"
+    adb shell "su -c 'grep CapEff /proc/self/status'"
+    adb shell "su -c 'ls /data/adb/magisk'"
+    adb shell "cat /sys/bus/usb/devices/*/product"
+
+The first has to say `uid=0(root)`. The second must not be all zeros: [one owner](https://github.com/SedwardSnowdenthe2nd/Tonal-Freedom-2) got a root that could do nothing. The
+third lists Magisk's files. Among the lines of the last is the motor board. **If it doesn't begin with `500-0102`, stop here.**
+
+Stuck on a step? Ask in the project whose guide it is. We can't help with rooting.
 
 ### Your Tonal
 

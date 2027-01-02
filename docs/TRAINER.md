@@ -24,7 +24,7 @@ tool opens a stage only when the one before it was checked by you, on this train
 - **A first Tonal ("Tonal 1")**, the one with Android 6 (`mt8163`). Not a Tonal 2. It has to come with the motor service `com.riptlabs.mcb.service` and the motor board `500-0102` with
   firmware `5.2.18.0`. The tool and the app check this and refuse everything else. If yours is different, please stop here: the
   messages to the motor may mean something else on it.
-- **Root on the trainer**, with `su -c "command"` working from `adb shell`. How to get it isn't part of this project. Make a full backup of
+- **Root on the trainer**, with `su -c "command"` working from `adb shell`. [Root your Tonal](../README.md#root-your-tonal) links to the guides of others and says how to check it. Make a full backup of
   the trainer first, and try to put it back.
 - **The maker's own app stays installed.** It's your way back. The tool only switches it off and on.
 - A computer with a USB cable to the trainer, Python 3.11 or newer, and `adb` from Android's "SDK Platform Tools", in the PATH or below `ANDROID_HOME`. Nothing else: no
