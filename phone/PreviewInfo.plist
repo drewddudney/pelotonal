@@ -48,7 +48,7 @@
 		<string>_ridearcade._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan the pairing code on the bike’s screen, or a friend’s code. Nothing is recorded or saved.</string>
+	<string>Scan the code of your gym’s page or of the bike, or a friend’s code. Nothing is recorded or saved.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Ride Companion looks for Ride Arcade on your home Wi-Fi so this iPhone can steer the game on your bike. It only talks to the bike, never the internet.</string>
 	<key>NSSupportsLiveActivities</key>

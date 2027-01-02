@@ -110,6 +110,7 @@ class DashboardTests(unittest.TestCase):
         reply = self.change('phone', owner=sky, label='Sky phone', read=[river])
         token, (grant,) = reply['token'], reply['state']['access']
         self.assertNotIn('digest', grant)
+        self.assertIsNone(reply['scan'])                            # no address yet: nothing to scan
         self.assertFalse(token in json.dumps(reply['state']))
         self.assertTrue(self.change('permissions', id=grant['id'], read=[sky], write=[sky], wholeHome=True)['state']['access'][0]['owner'])
         with self.h.running():

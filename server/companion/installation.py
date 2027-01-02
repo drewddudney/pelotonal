@@ -4,14 +4,17 @@ import ipaddress
 import json
 from pathlib import Path
 import re
+import shlex
 import ssl
 import subprocess
 from urllib.parse import urlsplit
 
-from gym import household
+from gym import household, qr
 
 CONFIG = 'companion.json'
 SCHEMA = 'homegym-server/1'
+HERE_ALREADY = ('Phones and bikes can have access here already, so there is nothing to upgrade. To give this home an address for them:\n'
+                'python3 server/manage_gym.py --data %s network --tailscale')
 NO_PHONES = 'This home has no access for phones and bikes yet. Stop the server and run setup_server.py with --upgrade.'
 
 
@@ -145,7 +148,7 @@ def validate_data(data):
     if data.is_relative_to(Path(__file__).resolve().parents[1]):
         raise ValueError('Use a private household data folder outside this checkout')
     if (data / CONFIG).exists():
-        raise ValueError('Phone access is installed here already. Use manage_gym.py to make changes.')
+        raise ValueError(HERE_ALREADY % shlex.quote(str(data)))
 
 
 def install(data, network):
@@ -179,6 +182,19 @@ def set_door(data, chosen):
     if chosen:
         config['network']['door'] = chosen
     household.write_private(data / CONFIG, config)
+
+
+def phone_link(url, token):
+    """What a phone scans: the address, always https, and behind the # its key. RideCore's GymLink reads it."""
+    return 'homegym://connect/%s#%s' % (url.removeprefix('https://'), token)
+
+
+def phone_code(url, token):
+    """The rows of its QR code. None without an address, or with one that is too long for a code."""
+    try:
+        return qr.rows(phone_link(url, token)) if url else None
+    except ValueError:
+        return None
 
 
 def reconfigure(data, args):

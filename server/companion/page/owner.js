@@ -240,12 +240,28 @@ function showNewPhone(byLogin) {
   draw();
   who.box.addEventListener('change', draw);
   const read = () => ({...rights.read(), owner: owner(), ...(byLogin ? {login: typed.value.trim()} : {label: typed.value.trim() || typed.placeholder})});
-  open(() => [el('h2', {}, byLogin ? 'Allow a Login' : 'Add a Phone'), filled(byLogin ? 'Allow Login' : 'Make a Key', read, async given => {
+  open(() => [el('h2', {}, byLogin ? 'Allow a Login' : 'Add a Phone'), filled(byLogin ? 'Allow Login' : home.url ? 'Show the Code' : 'Make a Key', read, async given => {
     const body = {action: byLogin ? 'login' : 'phone', ...given, readOnly: !given.write.includes(given.owner)};
-    if (!byLogin) return amendAndTell(body, ({token}) => showKey(`Key for ${given.label}`, token, 'Enter it on the phone now.',
+    if (!byLogin) return amendAndTell(body, ({token, scan}) => scan ? showScan(given.label, token, scan) : showKey(`Key for ${given.label}`, token, 'Enter it on the phone now.',
       ['On the iPhone, open the app’s page for your gym’s server.', 'Enter the address.', 'Turn on Access Token and enter the key.']));
     if (await amend(body)) showPhones();
   }, [home.people.length > 1 && who.box, name, box], true)], {back: showPhones, owner: true});
+}
+
+/** Dark squares with the light edge a camera needs. */
+function scanPicture(rows) {
+  const size = rows.length + 8;
+  const d = rows.flatMap((row, y) => [...row.matchAll(/1+/g)].map(({0: run, index}) => `M${index + 4} ${y + 4}h${run.length}v1h-${run.length}z`)).join('');
+  return svg('svg', {class: 'scan', viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': 'Code to scan with the iPhone', 'shape-rendering': 'crispEdges'}, svg('path', {d}));
+}
+
+/** The address and the key of a new phone in one picture, once. By hand they are there as well. */
+function showScan(name, key, rows) {
+  const steps = [/\.ts\.net(:|\/|$)/.test(home.url) && 'Sign in to Tailscale on the iPhone.', 'Open Pelotonal and tap Connect Your Gym.', 'Point the camera at this code.'];
+  open(() => [el('h2', {}, `Connect ${name}`), scanPicture(rows), el('ol.steps', {}, steps.filter(Boolean).map(step => el('li', {}, step))),
+    hint('This code works like a password and is shown only this once.'),
+    el('details.byhand', {}, el('summary', {}, 'Type it instead'), addressPart(), copied('Key', key)),
+    el('div.buttons', {}, el('button.pill.main', {onclick: () => sheet.close()}, 'Done'))], {bare: true, stay: true, owner: true});
 }
 
 /** A key, once. Nothing but Done takes it away. */

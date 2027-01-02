@@ -7,6 +7,8 @@
 Everybody begins with the starter movements and workouts. Phones and bikes are optional: --trainer-only leaves them out,
 --upgrade adds them later to a folder made without them.
 """
+import needs  # noqa: F401 - first: it stops an old Python with words instead of a traceback
+
 import argparse
 import os
 from pathlib import Path
@@ -75,6 +77,8 @@ def main():
         parser.error('--upgrade keeps the people and the settings of the trainer')
     try:
         outside(data)
+        if args.upgrade and (data / installation.CONFIG).is_file():
+            parser.error(installation.HERE_ALREADY % shlex.quote(str(data)))
         if args.upgrade:
             port = household.load(data)['port']
         else:

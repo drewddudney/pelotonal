@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Household administration. Run on the computer holding the private data folder."""
+import needs  # noqa: F401 - first: it stops an old Python with words instead of a traceback
+
 import argparse
 import json
 import os
 from pathlib import Path
 import sqlite3
+import sys
 
 from companion import dashboard, installation, owner
 from companion.household import local_household
-from gym import friends as gym_friends
+from gym import friends as gym_friends, qr
 from gym.bring import Bring
 from gym.serve import Gym
 from gym.updates import NOWHERE, Busy, Updates
@@ -47,6 +50,19 @@ def overview(home):
         print(f"  {grant['id']}  {grant['kind']}  {grant['login'] or grant['name']}   {permissions}")
     if not state['access']:
         print('  No devices or accounts have access yet.')
+
+
+def show_phone_code(home, token):
+    """For whoever sits at the terminal. A program that reads the key gets the key alone."""
+    if not home.network['url']:
+        print('\nPhones cannot reach this home yet. Give it an address with  manage_gym.py --data %s network --tailscale' % home.data)
+        return
+    print('\nAddress', home.network['url'])
+    try:
+        print('\nOr scan this in the app, under Connect Your Gym. It holds the key: show it to nobody else.\n')
+        print(qr.printed(installation.phone_link(home.network['url'], token)))
+    except ValueError:
+        print('The address is too long for a code. Type it, and paste the key.')
 
 
 def look_for_updates(updates, what, repository):
@@ -281,6 +297,8 @@ def main():
             token = home.grant(args.owner, read=args.read, write=args.write, label=args.name,
                                read_only=args.read_only, login=getattr(args, 'login', None), whole_home=args.whole_home)
             print(token or 'Login allowed.')
+            if token and sys.stdout.isatty():
+                show_phone_code(home, token)
         elif args.action == 'revoke':
             home.revoke(args.id)
             print('Access revoked.')

@@ -7,7 +7,6 @@ import RideCore
 struct PairingView: View {
     let arcade: ArcadeController
     @StateObject private var camera = CameraAccess()
-    @Environment(\.openURL) private var openURL
     @RowScale private var scale
     @State private var selected: String?
     @State private var host = ""
@@ -125,32 +124,8 @@ struct PairingView: View {
 
     // MARK: Scan
 
-    @ViewBuilder private var scan: some View {
-        switch camera.state {
-        case .unavailable: EmptyView()
-        case .denied:
-            VStack(alignment: .leading, spacing: 6) {
-                Gym.Notice(title: "No Camera Access", detail: "Allow it in Settings to scan the code, or enter it below.")
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    Button("Open Settings") { openURL(url) }.buttonStyle(.pill)
-                }
-            }
-        case .unknown, .allowed:
-            ZStack {
-                Theme.card
-                if camera.state == .allowed { QRScannerView { payload in scanned(payload) } }
-                ViewfinderCorners(color: Theme.text).padding(26).allowsHitTesting(false)
-                if arcade.pairingBusy {
-                    Color.black.opacity(0.7)
-                    VStack(spacing: 10) {
-                        ProgressView().tint(Theme.text)
-                        Text(busyWords).font(.headline).foregroundStyle(Theme.text)
-                    }
-                }
-            }
-            .aspectRatio(1.5, contentMode: .fit)
-            .clipShape(.rect(cornerRadius: 24, style: .continuous))
-        }
+    private var scan: some View {
+        QRViewfinder(camera: camera, busy: arcade.pairingBusy ? busyWords : nil, onCode: scanned)
     }
 
     /// A scan names a specific bike. Repeated frames of the same code leave typed digits alone.
@@ -278,27 +253,5 @@ struct PairingView: View {
             }
         }
         .disabled(arcade.pairingBusy)
-    }
-}
-
-/// Corner brackets marking the scan area.
-private struct ViewfinderCorners: View {
-    let color: Color
-    var body: some View {
-        GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height)
-            let rect = CGRect(x: (proxy.size.width - side) / 2, y: (proxy.size.height - side) / 2, width: side, height: side)
-            let arm: CGFloat = 26
-            Path { path in
-                for (corner, dx, dy) in [(CGPoint(x: rect.minX, y: rect.minY), 1.0, 1.0), (CGPoint(x: rect.maxX, y: rect.minY), -1.0, 1.0),
-                                         (CGPoint(x: rect.minX, y: rect.maxY), 1.0, -1.0), (CGPoint(x: rect.maxX, y: rect.maxY), -1.0, -1.0)] {
-                    path.move(to: CGPoint(x: corner.x, y: corner.y + dy * arm))
-                    path.addLine(to: corner)
-                    path.addLine(to: CGPoint(x: corner.x + dx * arm, y: corner.y))
-                }
-            }
-            .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-        }
-        .accessibilityHidden(true)
     }
 }

@@ -89,7 +89,7 @@ weight. [docs/COACH.md](docs/COACH.md)
 
 The weight or your heart rate fills the screen. Swipe one way for pause, skip and end, the other way for music. It works on the trainer and on the bike. The Watch talks to the machines directly and needs neither the phone nor the server.
 
-There is no App Store version. You build the iPhone and Watch apps yourself with Xcode; a free Apple account is enough.
+There is no App Store version. You build the iPhone and Watch apps yourself with Xcode, on a Mac.
 
 ## Look around first
 
@@ -99,28 +99,109 @@ There is no App Store version. You build the iPhone and Watch apps yourself with
 
 ## Set it up
 
-| | Runs on |
+**What do you have?** Each one works without the others.
+
+| | What it takes | Begin with |
+| --- | --- | --- |
+| **iPhone and Apple Watch** | The server. A Mac with Xcode, because there is no App Store version | [The server](#the-server), then [your phone](#your-iphone-and-watch) |
+| **Peloton Bike+** | A computer with `adb` and a cable, once. No root and no server. Not the first Peloton Bike | [Your bike](#your-bike) |
+| **The first Tonal ("Tonal 1")** | **Root on the Tonal:** you open it, connect a cable and change its startup software. Also the server, a computer with `adb`, and a second person for the first tests. Not a Tonal 2 | [Root your Tonal](#root-your-tonal), then [your Tonal](#your-tonal) |
+
+Only the trainer app needs root. Nothing else here does.
+
+### The server
+
+It runs on a Mac, a Linux computer or a Raspberry Pi that stays on, with Python 3.11 or newer and nothing else. `python3 --version` says which one you have; the
+one that comes with a Mac is too old, so get a newer one from [python.org](https://www.python.org/downloads/).
+
+    git clone https://github.com/drewddudney/pelotonal.git && cd pelotonal
+    python3 server/setup_server.py --data ~/pelotonal-data --time-zone Europe/London --person Alex --person Sam
+    python3 server/run_server.py --data ~/pelotonal-data
+
+Use your own time zone and names. Starting it by itself, backups and everything else: [docs/HOUSEHOLD.md](docs/HOUSEHOLD.md).
+
+### Your iPhone and Watch
+
+1. **Give the server an address.** The easiest is [Tailscale](https://tailscale.com), a private network: sign in on the server's computer and on the iPhone. Then, on
+   the server, run this and start the server again. [Ways without Tailscale](docs/HOUSEHOLD.md#5-phones-and-bikes-optional).
+
+       python3 server/manage_gym.py --data ~/pelotonal-data network --tailscale
+
+2. **Build the app** with Xcode and put it on your iPhone: [phone/README.md](phone/README.md#put-it-on-your-own-iphone). The Watch app comes with it. We use a paid Apple
+   account. A free one should do, but nobody has tried it, and the app then stops every 7 days until you press Run again.
+3. **Scan the code.** This prints a link to the page of your home. There choose **Phones**, **Add a Phone**, and point the app's camera at the code:
+
+       python3 server/manage_gym.py --data ~/pelotonal-data dashboard
+
+4. **The Watch:** open Pelotonal on it once and allow Health and Bluetooth. Then choose whose Watch each machine knows:
+   [phone/README.md](phone/README.md#the-watch).
+
+### Your bike
+
+1. Read [Safety](bike/app/README.md#safety). Then download the newest **bike app** from [Releases](https://github.com/drewddudney/pelotonal/releases?q=bike) and install it
+   with `adb`: [bike/app/README.md](bike/app/README.md#put-it-on-the-bike).
+2. Make a profile on the bike and ride. That's all it needs.
+3. With a server: [open a door for the bike](docs/HOUSEHOLD.md#5-phones-and-bikes-optional), then choose **Add Machine** on the page of your home and type its code on the bike.
+
+### Root your Tonal
+
+Root means full access to the Android computer inside the Tonal. Other people worked out how to get it and share it as open source. We link to their work and
+**have not tried these steps ourselves**.
+
+> [!WARNING]
+> **Your Tonal may turn out not to fit, and you can only see that after the work.** Our app accepts one motor board, `500-0102` with firmware `5.2.18.0`. The guide below
+> reports `500-0104`, which our app refuses. We know of no way to read the number before `adb` works.
+>
+> There is high voltage inside, and the arms can move when the power comes on. A mistake can leave the Tonal unable to start. It can also cost you the warranty, and Tonal may
+> block your account or the machine. Only do this on a Tonal you own, and look up whether it is allowed where you live.
+
+| Project | What it is for |
 | --- | --- |
-| [**Trainer app**](trainer-app/) | The first Tonal ("Tonal 1"), with root |
-| [**Bike app**](bike/app/) | Peloton Bike+ |
-| [**iPhone and Watch app**](phone/) | iOS 17 and watchOS 10 or newer |
-| [**Server**](server/) | A Mac, a Linux computer or a Raspberry Pi |
+| [Rooting guide of swonal-ui](https://github.com/brombomb/swonal-ui/blob/main/RUNBOOK-Tonal%20V1%20Rooting%20%26%20On-Device%20Setup%20Guide.md) | **Follow this one.** Every step with pictures, for Linux and Mac |
+| [tonal-freedom](https://github.com/sedwardsnowden-hub/tonal-freedom) | The shorter guide it builds on, after work by [voided404](https://github.com/voided404/MagiskScripts). For Linux |
+| [mtkclient](https://github.com/bkerler/mtkclient) | Reads and writes the Tonal's storage over the cable |
+| [Magisk](https://github.com/topjohnwu/Magisk) | Gives the root access. The guide needs version 27.0 |
 
-1. **Get the code and make your household.** Python 3.11 or newer, nothing else to install:
+You need a Linux computer or a Mac, a spare Android phone or tablet for step 3, a micro-USB cable that carries data, a security Torx screwdriver, and about 30 GB of free space
+in two places. Plan several hours. This is the way through the guide; the commands are there:
 
-       git clone https://github.com/drewddudney/pelotonal.git && cd pelotonal
-       python3 server/setup_server.py --data ~/pelotonal-data --time-zone Europe/London --person Alex --person Sam
-       python3 server/run_server.py --data ~/pelotonal-data
+1. **Open it with the power off and the plug out.** Touch only the Android board on the inside of the door. Connect the cable, lead it out and close the door again before
+   the power comes back.
+2. **Copy everything that is on it,** which takes about three hours. Check the copy and keep a second one somewhere else. It is your way back. Don't go on without it.
+3. **Change a copy of `boot.bin`,** never the original. Take the guide's **Option B**: it keeps the Tonal closed to computers it doesn't know. The script of tonal-freedom
+   by itself turns that check off, and then anybody on your Wi-Fi could get in once `adb` works over Wi-Fi.
+4. **Write it to the Tonal** and start it. If it doesn't start, write your original `boot.bin` back.
+5. **Finish Magisk.** Open it on the Tonal and say OK to "Requires Additional Setup". Without that our helper doesn't start with the Tonal.
+6. **Switch off the maker's updates,** as in the guide's Phase 2. An update can take root away again.
+7. **Stop before Phase 3.** It installs another app with its own motor program. Ours needs the motor service that came with the Tonal, and the two must not run together.
 
-   All about the server, starting it by itself and backups: [docs/HOUSEHOLD.md](docs/HOUSEHOLD.md).
-2. **The trainer**, only if you are used to `adb` and root. A tool on your computer fetches the newest release and puts it on the trainer. The app starts **read-only**, and
-   each step towards real weight has to be proven before the next one opens: [docs/TRAINER.md](docs/TRAINER.md).
-3. **The bike.** [Download the app](https://github.com/drewddudney/pelotonal/releases?q=bike) or build it, and install it with `adb`. No root: [bike/app/README.md](bike/app/README.md).
-4. **Phones and the bike's connection to the server.** One command opens the page of your home, where you make a key for each phone and a code for the bike:
-   [step 5 of docs/HOUSEHOLD.md](docs/HOUSEHOLD.md#5-phones-and-bikes-optional). Then build the [iPhone app](phone/README.md).
-5. **Watches.** The [Watch app](phone/README.md) comes with the iPhone app.
-6. **An AI coach**, if you like, with a model of your choice: at home, Claude, or any other. It plans, comments and answers on the phone: [docs/COACH.md](docs/COACH.md).
-7. **Music**, if you like: with a small Linux computer the trainer shows up as an AirPlay speaker, with lights and lyrics that follow the song: [extras/airplay](extras/airplay/README.md).
+Then check it from your computer:
+
+    adb shell "su -c id"
+    adb shell "su -c 'grep CapEff /proc/self/status'"
+    adb shell "su -c 'ls /data/adb/magisk'"
+    adb shell "cat /sys/bus/usb/devices/*/product"
+
+The first has to say `uid=0(root)`. The second must not be all zeros: [one owner](https://github.com/SedwardSnowdenthe2nd/Tonal-Freedom-2) got a root that could do nothing. The
+third lists Magisk's files. Among the lines of the last is the motor board. **If it doesn't begin with `500-0102`, stop here.**
+
+Stuck on a step? Ask in the project whose guide it is. We can't help with rooting.
+
+### Your Tonal
+
+1. **Check first that yours fits:** [What you need](docs/TRAINER.md#what-you-need) in docs/TRAINER.md. It has to be a first Tonal with root, with the same motor service and
+   firmware as ours. Read [SAFETY.md](SAFETY.md).
+2. Tell [the server](#the-server) which Tonal it is, while the server is stopped. Without this no workout is saved there:
+
+       python3 server/manage_gym.py --data ~/pelotonal-data trainer "$(adb shell getprop ro.serialno | tr -d '\r')"
+
+3. Follow [docs/TRAINER.md](docs/TRAINER.md). A tool on your computer fetches the newest release and puts it on the Tonal. The app starts **read-only**, and each step
+   towards real weight has to be proven before the next one opens. The tool has only been tried on an emulator.
+
+### If you like
+
+- **An AI coach,** with a model of your choice: at home, Claude, or any other. It plans, comments and answers on the phone: [docs/COACH.md](docs/COACH.md).
+- **Music:** with a small Linux computer the trainer shows up as an AirPlay speaker, with lights and lyrics that follow the song: [extras/airplay](extras/airplay/README.md).
 
 ## How it fits together
 

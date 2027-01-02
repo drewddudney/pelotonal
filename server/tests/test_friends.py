@@ -69,6 +69,15 @@ class SignatureTests(unittest.TestCase):
         self.assertEqual((37, {37}), (len(rows), set(map(len, rows))))
         self.assertEqual(READ_BY_A_PHONE, sum(int(row, 2) << 37 * at for at, row in enumerate(rows)) % (2 ** 61 - 1))
 
+    def test_longer_codes_get_a_larger_picture(self):
+        text = 'homegym://connect/gym.example.org#hgc_' + 'aB3_-xYz' * 30
+        for length, (size, read) in LARGER_READ_BY_A_MAC.items():
+            rows = qr.rows(text[:length])
+            self.assertEqual((size, {size}), (len(rows), set(map(len, rows))))
+            self.assertEqual(read, sum(int(row, 2) << size * at for at, row in enumerate(rows)) % (2 ** 61 - 1))
+        with self.assertRaises(ValueError):
+            qr.rows(text[:181])
+
 
 class Bench:
     """A household without the web, with its own clock."""
@@ -581,6 +590,8 @@ class TakenOutTests(unittest.TestCase):
 
 
 READ_BY_A_PHONE = 122482091456449445          # this picture was read back with the reader of an iPhone
+# The same for versions 6 to 9: {letters: (size, sum)}, each read back with Core Image.
+LARGER_READ_BY_A_MAC = {106: (41, 1349256461693398166), 122: (45, 1153457439831284461), 152: (49, 1692958581593606741), 180: (53, 1353964126055859786)}
 
 if __name__ == '__main__':
     unittest.main()

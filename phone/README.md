@@ -89,10 +89,12 @@ the ways to an address. The easiest is a private [Tailscale](https://tailscale.c
 
        python3 server/manage_gym.py --data ~/pelotonal-data dashboard
 
-   It shows the address. Make a key for the phone there and choose whose workouts it may see and change. You see the key one single time.
-2. In the app tap **Connect Your Gym** and enter the address. Turn on **Access Token** and paste the key. A server that knows you by your
-   Tailscale login needs no key.
-3. Choose who you are. The first choice also decides who wears this iPhone's Watch; both can change later under **Profile**.
+   There choose **Phones** and **Add a Phone**, and whose workouts it may see and change. You see the code one single time.
+2. In the app tap **Connect Your Gym** and scan the code. It holds the address and the key, and the app opens as the person you made it for, who
+   also wears this iPhone's Watch. Both can change later under **Profile**. The Camera app can scan it too; the app then asks before it connects.
+
+Without a camera, type the address, turn on **Access Token** and paste the key: they are on the same page under **Type it instead**. A server that
+knows you by your Tailscale login needs no key.
 
 Plain `http` works only for a server on the same Mac, from the simulator. Is the phone lost? Take its key back on the same page.
 

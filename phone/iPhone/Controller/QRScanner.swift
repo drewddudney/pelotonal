@@ -145,3 +145,62 @@ final class CameraAccess: ObservableObject {
         }
     }
 }
+
+/// The camera between its corners, above a place to type the same: what it is for, or why it is not there. Nothing without a camera.
+struct QRViewfinder: View {
+    @ObservedObject var camera: CameraAccess
+    /// What is being done with the code it read.
+    var busy: String?
+    let onCode: (String) -> Void
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        switch camera.state {
+        case .unavailable: EmptyView()
+        case .denied:
+            VStack(alignment: .leading, spacing: 6) {
+                Gym.Notice(title: "No Camera Access", detail: "Allow it in Settings to scan the code, or enter it below.")
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    Button("Open Settings") { openURL(url) }.buttonStyle(.pill)
+                }
+            }
+        case .unknown, .allowed:
+            ZStack {
+                Theme.card
+                if camera.state == .allowed { QRScannerView(onCode: onCode) }
+                ViewfinderCorners(color: Theme.text).padding(26).allowsHitTesting(false)
+                if let busy {
+                    Color.black.opacity(0.7)
+                    VStack(spacing: 10) {
+                        ProgressView().tint(Theme.text)
+                        Text(busy).font(.headline).foregroundStyle(Theme.text)
+                    }
+                }
+            }
+            .aspectRatio(1.5, contentMode: .fit)
+            .clipShape(.rect(cornerRadius: 24, style: .continuous))
+        }
+    }
+}
+
+/// Corner brackets marking the scan area.
+private struct ViewfinderCorners: View {
+    let color: Color
+    var body: some View {
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height)
+            let rect = CGRect(x: (proxy.size.width - side) / 2, y: (proxy.size.height - side) / 2, width: side, height: side)
+            let arm: CGFloat = 26
+            Path { path in
+                for (corner, dx, dy) in [(CGPoint(x: rect.minX, y: rect.minY), 1.0, 1.0), (CGPoint(x: rect.maxX, y: rect.minY), -1.0, 1.0),
+                                         (CGPoint(x: rect.minX, y: rect.maxY), 1.0, -1.0), (CGPoint(x: rect.maxX, y: rect.maxY), -1.0, -1.0)] {
+                    path.move(to: CGPoint(x: corner.x, y: corner.y + dy * arm))
+                    path.addLine(to: corner)
+                    path.addLine(to: CGPoint(x: corner.x + dx * arm, y: corner.y))
+                }
+            }
+            .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+        }
+        .accessibilityHidden(true)
+    }
+}

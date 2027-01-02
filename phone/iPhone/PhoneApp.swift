@@ -82,6 +82,8 @@ struct PhoneHome: View {
     @State private var choosingProfile = false
     /// From the made-up gym on the way to a real one.
     @State private var connecting = false
+    /// The way to a gym, from its code in the Camera app.
+    @State private var gymLink: GymLink?
     /// The workout a "Lift done" / "Ride done" notification opened.
     @State private var finished: WorkoutSummary?
     /// The coach's sheet, opened by the star on any tab or a tap on the coach's morning note.
@@ -102,11 +104,11 @@ struct PhoneHome: View {
             if showingPicker && tab == .time && hasLocalTime {
                 ScreenTimeView(earned: earned, gym: gym, cloud: household, close: { tab = .home })
             } else if showingPicker {
-                ProfilePickerView(gym: gym, connecting: connecting, pick: { rider in
+                ProfilePickerView(gym: gym, connecting: connecting, link: $gymLink, pick: { rider in
                     gym.select(rider)
                     choosingProfile = false
                     connecting = false
-                }, cancel: gym.hasProfile ? { choosingProfile = false; connecting = false } : nil,
+                }, cancel: gym.hasProfile ? { choosingProfile = false; connecting = false; gymLink = nil } : nil,
                    openTime: hasLocalTime ? { tab = .time } : nil)
             } else {
                 tabs.id(store.rider.id + (store.directory?.accessID?.uuidString ?? ""))
@@ -130,9 +132,14 @@ struct PhoneHome: View {
         .animation(Motion.choose(.easeInOut(duration: 0.2), reduce: reduceMotion), value: showingPicker)
         .onOpenURL { url in
             // homegym://apptime opens Screen Time; homegym://apptime/use also asks how long (widgets, the Live Activity);
-            // homegym://apptime/code puts up the entry for the partner's code.
+            // homegym://apptime/code puts up the entry for the partner's code. homegym://connect is the code of a gym's page:
+            // it only shows which gym that is, because any page or message can hold such a link.
             if url.scheme == "homegym" {
-                if url.host == "apptime" {
+                if let link = GymLink(url.absoluteString) {
+                    gymLink = link
+                    choosingProfile = true
+                    tab = .home
+                } else if url.host == "apptime" {
                     tab = .time
                     if url.path.hasPrefix("/use") { earned.wantsPicker = true }
                     if url.path.hasPrefix("/code") { earned.openCodeEntry(from: "a link") }
